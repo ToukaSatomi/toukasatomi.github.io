@@ -3,12 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eef4fa" />
   <title>TM_Sharweek | Personal Blog</title>
   <meta name="description" content="TM_Sharweek 个人站点 —— 技术博客、文学作品、迷你游戏与资源仓库" />
+  <link rel="preconnect" href="https://cdn.luogu.com.cn" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <!-- 统一引用根目录独立样式表 style.css -->
-  <link rel="stylesheet" href="./style.css?v=20261125c" />
+  <link rel="stylesheet" href="./style.css?v=20261129c" />
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">跳至主内容</a>
 
   <!-- 1. 左上角隐蔽式侧边栏触发按钮 -->
   <button
@@ -17,8 +21,10 @@
     class="stealth-sidebar-btn"
     title="个人简介、联系方式与友链"
     aria-label="打开个人侧边栏"
+    aria-expanded="false"
+    aria-controls="sidebarDrawer"
   >
-    <svg viewBox="0 0 24 24">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <line x1="4" y1="7" x2="20" y2="7"></line>
       <line x1="4" y1="12" x2="16" y2="12"></line>
       <line x1="4" y1="17" x2="12" y2="17"></line>
@@ -28,24 +34,31 @@
   <!-- 2. 左上角抽屉遮罩与侧边栏本体 -->
   <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
-  <aside id="sidebarDrawer" class="sidebar-drawer" aria-label="个人资料与导航抽屉">
+  <aside id="sidebarDrawer" class="sidebar-drawer" aria-label="个人资料与导航抽屉" aria-hidden="true">
     <div class="sidebar-header">
       <div class="sidebar-profile">
-        <div class="profile-avatar">TM</div>
+        <div class="profile-avatar" translate="no">TM</div>
         <div class="profile-meta">
-          <h2>TM_Sharweek</h2>
-          <p>Code · Literature · Mini Games</p>
+          <h2 translate="no">TM_Sharweek</h2>
+          <p translate="no">Code · Literature · Mini Games</p>
         </div>
       </div>
       <button type="button" id="closeSidebarBtn" class="sidebar-close-btn" aria-label="关闭侧边栏">
-        ✕
+        <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
     </div>
 
     <!-- 个人介绍 -->
     <div class="sidebar-section">
       <div class="sidebar-section-title">
-        <span>✦ 个人介绍 / ABOUT ME</span>
+        <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"></circle>
+          <path d="M4 20a8 8 0 0 1 16 0"></path>
+        </svg>
+        <span>个人介绍 · About Me</span>
       </div>
       <div id="sidebarBioText" class="sidebar-bio-card">
         热爱算法、工程架构、文字创作与交互设计的开发者。这里记录我的技术思考、文学随笔、原创网页小游戏以及常用开源资源。
@@ -55,7 +68,10 @@
     <!-- 联系方式 -->
     <div class="sidebar-section">
       <div class="sidebar-section-title">
-        <span>✦ 联系方式 / CONTACT</span>
+        <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.86 19.86 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.86 19.86 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"></path>
+        </svg>
+        <span>联系方式 · Contact</span>
       </div>
       <div class="contact-list">
         <a
@@ -64,8 +80,14 @@
           rel="noopener noreferrer"
           class="contact-item"
         >
-          <span class="contact-label">📘 博客园 (CnBlogs)</span>
-          <span class="contact-value">@sharweek</span>
+          <span class="contact-label">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            </svg>
+            <span>博客园 (CnBlogs)</span>
+          </span>
+          <span class="contact-value" translate="no">@sharweek</span>
         </a>
         <a
           id="githubProfileLink"
@@ -74,8 +96,13 @@
           rel="noopener noreferrer"
           class="contact-item"
         >
-          <span class="contact-label">🐙 GitHub</span>
-          <span id="githubHandleText" class="contact-value">ToukaSatomi</span>
+          <span class="contact-label">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+            <span>GitHub</span>
+          </span>
+          <span id="githubHandleText" class="contact-value" translate="no">ToukaSatomi</span>
         </a>
         <a
           href="mailto:sharweek@qq.com"
@@ -83,8 +110,14 @@
           class="contact-item"
           data-email="sharweek@qq.com"
         >
-          <span class="contact-label">✉️ 电子邮箱 (点击复制)</span>
-          <span class="contact-value">sharweek@qq.com</span>
+          <span class="contact-label">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span>电子邮箱 (点击复制)</span>
+          </span>
+          <span class="contact-value" translate="no">sharweek@qq.com</span>
         </a>
       </div>
     </div>
@@ -92,7 +125,11 @@
     <!-- 友链列表 -->
     <div class="sidebar-section">
       <div class="sidebar-section-title">
-        <span>✦ 友情链接 / FRIENDS</span>
+        <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+        </svg>
+        <span>友情链接 · Friends</span>
       </div>
       <div id="friendLinksContainer" class="friend-links-grid"></div>
     </div>
@@ -100,90 +137,175 @@
     <!-- 背景图片权重池状态 -->
     <div class="sidebar-section">
       <div class="sidebar-section-title">
-        <span>✦ 随机背景权重池 / BG POOL</span>
+        <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>随机背景权重池 · BG Pool</span>
       </div>
       <div id="bgWeightListContainer" class="bg-weight-list"></div>
     </div>
   </aside>
 
   <!-- 3. 居中主舞台（仅主框体内部应用日间毛玻璃，四周背景保持高清原画） -->
-  <main class="main-stage">
+  <main id="mainContent" class="main-stage">
     <div class="glass-main-frame">
 
-      <!-- 顶部徽标、大标题 TM_Sharweek 与随机句子 -->
+      <!-- 顶部秩序栏 + 非对称双栏主视觉（左：标题与衬线句卡 / 右：高清原画透视窗） -->
       <header class="hero-header">
         <div class="status-pill-row">
-          <div class="hero-badge">
-            <span class="hero-badge-dot"></span>
-            <span>DAY MODE · FROSTED GLASS</span>
+          <div class="status-pill-group">
+            <div class="hero-badge" title="实时本地时间问候">
+              <span class="hero-badge-dot" aria-hidden="true"></span>
+              <span id="liveGreetingClock">Crystal Glass · 准备就绪</span>
+            </div>
+            <button
+              type="button"
+              id="quickProfileBtn"
+              class="hero-badge hero-badge-btn"
+              title="打开个人简介、联系方式与友链侧边栏"
+            >
+              <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20a8 8 0 0 1 16 0"></path>
+              </svg>
+              <span>档案 · 友链</span>
+            </button>
           </div>
           <button
             type="button"
             id="randomBgBtn"
             class="hero-badge hero-badge-btn"
-            title="按照设定权重重新随机抽取一张高清背景图"
+            title="按照设定权重重新随机抽取一张高清背景图 (快捷键: B)"
           >
-            <span>🎨 背景：<strong id="currentBgLabel">默认背景</strong></span>
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+              <circle cx="8.5" cy="8.5" r="1.5"></circle>
+              <polyline points="21 15 16 10 5 21"></polyline>
+            </svg>
+            <span>壁纸：<strong id="currentBgLabel">默认背景</strong></span>
           </button>
         </div>
 
-        <h1 class="hero-title">
-          <span>TM_</span>Sharweek
-        </h1>
+        <div class="atelier-hero-grid">
+          <div class="atelier-hero-main">
+            <div class="hero-title-wrap">
+              <h1 id="heroTitle" class="hero-title" aria-label="TM_Sharweek" translate="no">
+                <span class="hero-brand-prefix">TM_</span>Sharweek
+              </h1>
+              <p class="hero-subtitle">算法笔记、文学随笔、网页小游戏与开源资料的晶体玻璃工坊。</p>
+            </div>
 
-        <div
-          id="randomQuoteBtn"
-          class="hero-quote-box"
-          role="button"
-          tabindex="0"
-          title="点击随机切换一句签名"
-        >
-          <span id="randomQuoteText">“ 正在加载随机句子... ”</span>
-          <svg class="quote-refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 2v6h-6"></path>
-            <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
-            <path d="M3 22v-6h6"></path>
-            <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
-          </svg>
+            <div
+              id="randomQuoteBtn"
+              class="hero-quote-box"
+              role="button"
+              tabindex="0"
+              title="点击随机切换一句签名 (快捷键: Q)"
+              aria-label="随机签名，点击或按回车切换"
+            >
+              <div class="hero-quote-content">
+                <span id="quoteIndexMeta" class="hero-quote-meta" translate="no">QUOTE · #01</span>
+                <span id="randomQuoteText" class="hero-quote-text" aria-live="polite">“ 正在加载随机句子… ”</span>
+              </div>
+              <div class="hero-quote-actions">
+                <button
+                  type="button"
+                  id="copyQuoteBtn"
+                  class="quote-mini-btn"
+                  title="复制当前签名"
+                  aria-label="复制当前签名"
+                >
+                  <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+                <span class="quote-refresh-badge" aria-hidden="true">
+                  <svg class="quote-refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 2v6h-6"></path>
+                    <path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+                    <path d="M3 22v-6h6"></path>
+                    <path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：高清原画无模糊透视窗 -->
+          <div class="artwork-lens-card" aria-label="当前背景原画透视窗">
+            <div class="artwork-lens-viewport">
+              <div class="artwork-lens-scrim">
+                <span class="artwork-lens-tag" translate="no">Backdrop Lens</span>
+                <div class="artwork-lens-footer">
+                  <div>
+                    <div id="artworkLensName" class="artwork-lens-name">默认背景</div>
+                    <div id="artworkLensMeta" class="artwork-lens-meta">权重抽取</div>
+                  </div>
+                  <button type="button" id="artworkLensNextBtn" class="artwork-lens-next-btn" title="按权重随机切换下一张壁纸">
+                    换一张
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </header>
 
-      <!-- 四个主分类毛玻璃按钮：技术博客、文学作品、迷你游戏、资源仓库 -->
+      <!-- 四个核心分区非对称 Bento 卡片 (7/5 + 5/7) -->
       <section id="portalGridSection" class="portal-grid" aria-label="站点四大核心分区">
-        <!-- 1. 技术博客 -->
+        <!-- 1. 技术博客 (宽幅 7) -->
         <a
           href="#tech"
-          class="portal-card"
+          class="portal-card is-wide"
           data-section="tech"
-          style="--card-accent: linear-gradient(90deg, #2563eb, #0ea5e9); --icon-color: #2563eb;"
+          style="--card-accent: linear-gradient(90deg, #2563eb, #0ea5e9); --card-tint: rgba(235, 245, 255, 0.64); --card-shadow: rgba(37, 99, 235, 0.24); --icon-color: #2563eb; --icon-bg: rgba(37, 99, 235, 0.12);"
         >
+          <div class="portal-watermark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <polyline points="16 18 22 12 16 6"></polyline>
+              <polyline points="8 6 2 12 8 18"></polyline>
+            </svg>
+          </div>
           <div class="portal-card-top">
-            <div class="portal-icon">
+            <div class="portal-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <polyline points="16 18 22 12 16 6"></polyline>
                 <polyline points="8 6 2 12 8 18"></polyline>
               </svg>
             </div>
-            <span class="portal-route-tag">/tech/*</span>
+            <span class="portal-route-tag" translate="no">/tech/*</span>
           </div>
           <div class="portal-card-body">
             <h3>
               <span>技术博客</span>
-              <span class="portal-arrow">→</span>
+              <span class="portal-arrow-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
             </h3>
             <p>算法笔记、工程实践与技术专题归纳。</p>
           </div>
         </a>
 
-        <!-- 2. 文学作品 -->
+        <!-- 2. 文学作品 (紧凑 5) -->
         <a
           href="#literature"
-          class="portal-card"
+          class="portal-card is-compact"
           data-section="literature"
-          style="--card-accent: linear-gradient(90deg, #0d9488, #10b981); --icon-color: #0d9488;"
+          style="--card-accent: linear-gradient(90deg, #0d9488, #10b981); --card-tint: rgba(236, 253, 245, 0.64); --card-shadow: rgba(13, 148, 136, 0.22); --icon-color: #0d9488; --icon-bg: rgba(13, 148, 136, 0.12);"
         >
+          <div class="portal-watermark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+              <circle cx="11" cy="11" r="2"></circle>
+            </svg>
+          </div>
           <div class="portal-card-top">
-            <div class="portal-icon">
+            <div class="portal-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
                 <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
@@ -191,26 +313,71 @@
                 <circle cx="11" cy="11" r="2"></circle>
               </svg>
             </div>
-            <span class="portal-route-tag">/literature/*</span>
+            <span class="portal-route-tag" translate="no">/literature/*</span>
           </div>
           <div class="portal-card-body">
             <h3>
               <span>文学作品</span>
-              <span class="portal-arrow">→</span>
+              <span class="portal-arrow-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
             </h3>
             <p>随笔、短篇故事与个人文学创作归档。</p>
           </div>
         </a>
 
-        <!-- 3. 迷你游戏 -->
+        <!-- 3. 资源仓库 (紧凑 5) -->
+        <a
+          href="#resources"
+          class="portal-card is-compact"
+          data-section="resources"
+          style="--card-accent: linear-gradient(90deg, #ea580c, #f59e0b); --card-tint: rgba(255, 247, 237, 0.66); --card-shadow: rgba(234, 88, 12, 0.22); --icon-color: #ea580c; --icon-bg: rgba(234, 88, 12, 0.12);"
+        >
+          <div class="portal-watermark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+          </div>
+          <div class="portal-card-top">
+            <div class="portal-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </div>
+            <span class="portal-route-tag" translate="no">/resources/*</span>
+          </div>
+          <div class="portal-card-body">
+            <h3>
+              <span>资源仓库</span>
+              <span class="portal-arrow-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
+            </h3>
+            <p>常用工具配置、模板文件与开源资料整理。</p>
+          </div>
+        </a>
+
+        <!-- 4. 迷你游戏 (宽幅 7) -->
         <a
           href="#games"
-          class="portal-card"
+          class="portal-card is-wide"
           data-section="games"
-          style="--card-accent: linear-gradient(90deg, #7c3aed, #6366f1); --icon-color: #7c3aed;"
+          style="--card-accent: linear-gradient(90deg, #7c3aed, #6366f1); --card-tint: rgba(243, 240, 255, 0.66); --card-shadow: rgba(124, 58, 237, 0.24); --icon-color: #7c3aed; --icon-bg: rgba(124, 58, 237, 0.12);"
         >
+          <div class="portal-watermark" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <path d="M6 12h4m-2-2v4"></path>
+              <line x1="15" y1="11" x2="15.01" y2="11"></line>
+              <line x1="18" y1="13" x2="18.01" y2="13"></line>
+            </svg>
+          </div>
           <div class="portal-card-top">
-            <div class="portal-icon">
+            <div class="portal-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <rect x="2" y="6" width="20" height="12" rx="2"></rect>
                 <path d="M6 12h4m-2-2v4"></path>
@@ -218,40 +385,16 @@
                 <line x1="18" y1="13" x2="18.01" y2="13"></line>
               </svg>
             </div>
-            <span class="portal-route-tag">/games/*</span>
+            <span class="portal-route-tag" translate="no">/games/*</span>
           </div>
           <div class="portal-card-body">
             <h3>
               <span>迷你游戏</span>
-              <span class="portal-arrow">→</span>
+              <span class="portal-arrow-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+              </span>
             </h3>
             <p>纯网页端轻量级互动小游戏合集。</p>
-          </div>
-        </a>
-
-        <!-- 4. 资源仓库 -->
-        <a
-          href="#resources"
-          class="portal-card"
-          data-section="resources"
-          style="--card-accent: linear-gradient(90deg, #ea580c, #f59e0b); --icon-color: #ea580c;"
-        >
-          <div class="portal-card-top">
-            <div class="portal-icon">
-              <svg viewBox="0 0 24 24">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-            </div>
-            <span class="portal-route-tag">/resources/*</span>
-          </div>
-          <div class="portal-card-body">
-            <h3>
-              <span>资源仓库</span>
-              <span class="portal-arrow">→</span>
-            </h3>
-            <p>常用工具配置、模板文件与开源资料整理。</p>
           </div>
         </a>
       </section>
@@ -265,22 +408,57 @@
           </div>
           <div class="subpage-actions">
             <button type="button" id="copySubpageTemplateBtn" class="back-home-btn" title="复制子文件夹文章页 index.html 标准模板">
-              📋 复制子页面 HTML 模板
+              <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>复制子页面 HTML 模板</span>
             </button>
             <button type="button" id="rescanFolderBtn" class="back-home-btn">
-              ↻ 重新扫描子文件夹
+              <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>重新扫描子文件夹</span>
             </button>
             <button type="button" id="backHomeBtn" class="back-home-btn is-primary">
-              ← 返回四分区导航
+              <span>← 返回四分区导航</span>
             </button>
           </div>
         </div>
 
+        <div class="subpage-toolbar">
+          <div class="subpage-search-box">
+            <label for="subpageSearchInput" class="sr-only">筛选当前分区子页面</label>
+            <svg class="subpage-search-icon ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              id="subpageSearchInput"
+              type="search"
+              class="subpage-search-input"
+              placeholder="筛选标题、简介或标签…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" id="subpageSearchClear" class="subpage-search-clear" aria-label="清空筛选">
+              ✕
+            </button>
+          </div>
+          <span id="subpageCountPill" class="subpage-count-pill">0 项内容</span>
+        </div>
+
         <div class="crawler-status-bar">
-          <span>
-            📂 规则：每个子文件夹代表一篇独立内容，自动读取 <span id="crawlerPathBadge" class="crawler-path-badge">/tech</span> 下各子文件夹的 <code>index.html</code>
+          <span class="crawler-status-label">
+            <svg class="ui-icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>规则：每个子文件夹代表一篇独立内容，自动读取</span>
+            <span id="crawlerPathBadge" class="crawler-path-badge" translate="no">/tech</span>
+            <span>下各子文件夹的 <code translate="no">index.html</code></span>
           </span>
-          <span id="crawlerSourceInfo">正在扫描子文件夹...</span>
+          <span id="crawlerSourceInfo">正在扫描子文件夹…</span>
         </div>
 
         <div id="subpageContent"></div>
@@ -288,8 +466,8 @@
 
       <!-- 页脚 -->
       <footer class="footer-note">
-        © <span id="currentYear">2026</span> TM_Sharweek · Style inspired by
-        <a href="https://www.cnblogs.com/sharweek" target="_blank" rel="noopener noreferrer">cnblogs.com/sharweek</a>
+        © <span id="currentYear">2026</span> <span translate="no">TM_Sharweek</span> · Style inspired by
+        <a href="https://www.cnblogs.com/sharweek" target="_blank" rel="noopener noreferrer" translate="no">cnblogs.com/sharweek</a>
       </footer>
 
     </div>
@@ -577,8 +755,14 @@
     (function initBlog() {
       const quoteTextEl = document.getElementById("randomQuoteText");
       const quoteBtnEl = document.getElementById("randomQuoteBtn");
+      const quoteIndexMeta = document.getElementById("quoteIndexMeta");
+      const copyQuoteBtn = document.getElementById("copyQuoteBtn");
       const randomBgBtn = document.getElementById("randomBgBtn");
       const currentBgLabel = document.getElementById("currentBgLabel");
+      const artworkLensName = document.getElementById("artworkLensName");
+      const artworkLensMeta = document.getElementById("artworkLensMeta");
+      const artworkLensNextBtn = document.getElementById("artworkLensNextBtn");
+      const liveGreetingClock = document.getElementById("liveGreetingClock");
       const bgWeightListContainer = document.getElementById("bgWeightListContainer");
       const stealthBtn = document.getElementById("stealthSidebarBtn");
       const closeSidebarBtn = document.getElementById("closeSidebarBtn");
@@ -591,6 +775,9 @@
       const subpageTitle = document.getElementById("subpageTitle");
       const subpageSubtitle = document.getElementById("subpageSubtitle");
       const subpageContent = document.getElementById("subpageContent");
+      const subpageSearchInput = document.getElementById("subpageSearchInput");
+      const subpageSearchClear = document.getElementById("subpageSearchClear");
+      const subpageCountPill = document.getElementById("subpageCountPill");
       const backHomeBtn = document.getElementById("backHomeBtn");
       const rescanFolderBtn = document.getElementById("rescanFolderBtn");
       const copySubpageTemplateBtn = document.getElementById("copySubpageTemplateBtn");
@@ -601,6 +788,65 @@
       let lastQuoteIndex = -1;
       let toastTimer = null;
       let currentActiveSection = null;
+      let currentSectionItems = [];
+      let currentSectionData = null;
+
+      // 实时本地时间问候（使用 Intl.DateTimeFormat）
+      function updateLiveGreetingClock() {
+        if (!liveGreetingClock) return;
+        const now = new Date();
+        const hour = now.getHours();
+        let greeting = "夜深好";
+        if (hour >= 5 && hour < 11) greeting = "早安";
+        else if (hour >= 11 && hour < 14) greeting = "午安";
+        else if (hour >= 14 && hour < 18) greeting = "下午好";
+        else if (hour >= 18 && hour < 23) greeting = "晚安";
+        const timeStr = new Intl.DateTimeFormat("zh-CN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        }).format(now);
+        liveGreetingClock.textContent = greeting + " · " + timeStr;
+      }
+      updateLiveGreetingClock();
+      setInterval(updateLiveGreetingClock, 30000);
+
+      // WAAPI-first 轻量动效控制器（尊重 prefers-reduced-motion，自动取消未完成动效并释放 fill 状态）
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const activeAnimations = new WeakMap();
+
+      function animateElement(el, keyframes, options) {
+        if (!el || reducedMotionQuery.matches || typeof el.animate !== "function") {
+          return null;
+        }
+        const prev = activeAnimations.get(el);
+        if (prev) {
+          try { prev.cancel(); } catch (err) {}
+        }
+        const anim = el.animate(keyframes, Object.assign({
+          duration: 320,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "both"
+        }, options || {}));
+        activeAnimations.set(el, anim);
+        anim.finished.then(function () {
+          if (activeAnimations.get(el) === anim) {
+            try { anim.commitStyles(); } catch (err) {}
+            anim.cancel();
+            activeAnimations.delete(el);
+          }
+        }).catch(function () {});
+        return anim;
+      }
+
+      function staggerElements(elements, keyframes, baseOptions, stepMs) {
+        const list = Array.from(elements || []);
+        const delayStep = typeof stepMs === "number" ? stepMs : 45;
+        list.forEach(function (el, idx) {
+          const delay = Math.min(idx, 10) * delayStep;
+          animateElement(el, keyframes, Object.assign({}, baseOptions, { delay: delay }));
+        });
+      }
 
       function showToast(message) {
         if (!toastNotice) return;
@@ -612,17 +858,44 @@
         }, 2800);
       }
 
-      // 1. 按照权重随机抽取背景图片
+      // 1. 按照权重随机抽取或直接点选背景图片
+      let currentBgName = "";
+      function getTotalBgWeight(pool) {
+        return pool.reduce(function (sum, item) {
+          return sum + Number(item.weight);
+        }, 0);
+      }
+
+      function applyBackground(chosen, totalWeight, noticePrefix) {
+        if (!chosen || !chosen.url) return;
+        currentBgName = chosen.name;
+        document.documentElement.style.setProperty("--bg-image", 'url("' + chosen.url + '")');
+
+        const probability = totalWeight > 0 ? Math.round((Number(chosen.weight) / totalWeight) * 100) : 0;
+        if (currentBgLabel) {
+          currentBgLabel.textContent = chosen.name + " (" + probability + "%)";
+        }
+        if (artworkLensName) {
+          artworkLensName.textContent = chosen.name;
+        }
+        if (artworkLensMeta) {
+          artworkLensMeta.textContent = "权重 " + chosen.weight + "/" + totalWeight + " · " + probability + "%";
+        }
+
+        renderBgWeightPool(chosen.name, totalWeight);
+
+        if (noticePrefix) {
+          showToast(noticePrefix + "：「" + chosen.name + "」(" + probability + "% 概率)");
+        }
+      }
+
       function pickWeightedBackground(manualClick) {
         const pool = (BLOG_CONFIG.backgrounds || []).filter(function (item) {
           return item && item.url && Number(item.weight) > 0;
         });
         if (pool.length === 0) return;
 
-        const totalWeight = pool.reduce(function (sum, item) {
-          return sum + Number(item.weight);
-        }, 0);
-
+        const totalWeight = getTotalBgWeight(pool);
         let rand = Math.random() * totalWeight;
         let chosen = pool[0];
 
@@ -634,18 +907,14 @@
           }
         }
 
-        document.documentElement.style.setProperty("--bg-image", 'url("' + chosen.url + '")');
-
-        const probability = Math.round((Number(chosen.weight) / totalWeight) * 100);
-        if (currentBgLabel) {
-          currentBgLabel.textContent = chosen.name + " (权重 " + chosen.weight + "/" + totalWeight + " · " + probability + "%)";
+        if (manualClick && pool.length > 1 && chosen.name === currentBgName) {
+          const altPool = pool.filter(function (item) { return item.name !== currentBgName; });
+          if (altPool.length > 0) {
+            chosen = altPool[Math.floor(Math.random() * altPool.length)];
+          }
         }
 
-        renderBgWeightPool(chosen.name, totalWeight);
-
-        if (manualClick) {
-          showToast("已按权重随机切换背景：「" + chosen.name + "」(" + probability + "% 概率)");
-        }
+        applyBackground(chosen, totalWeight, manualClick ? "已按权重随机切换背景" : "");
       }
 
       function renderBgWeightPool(activeName, totalWeight) {
@@ -653,11 +922,24 @@
         bgWeightListContainer.innerHTML = "";
         (BLOG_CONFIG.backgrounds || []).forEach(function (bg) {
           const pct = totalWeight > 0 ? Math.round((Number(bg.weight) / totalWeight) * 100) : 0;
-          const row = document.createElement("div");
+          const row = document.createElement("button");
+          row.type = "button";
           row.className = "bg-weight-item" + (bg.name === activeName ? " is-current" : "");
-          row.innerHTML =
-            "<span>" + (bg.name === activeName ? "● " : "○ ") + bg.name + "</span>" +
-            "<span>权重 " + bg.weight + " (" + pct + "%)</span>";
+          row.style.setProperty("--bg-pct", Math.max(pct, 2) + "%");
+          row.setAttribute("aria-pressed", bg.name === activeName ? "true" : "false");
+          row.title = "点击直接切换为「" + bg.name + "」壁纸";
+
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = (bg.name === activeName ? "● " : "○ ") + bg.name;
+
+          const statSpan = document.createElement("span");
+          statSpan.textContent = "权重 " + bg.weight + " (" + pct + "%)";
+
+          row.appendChild(nameSpan);
+          row.appendChild(statSpan);
+          row.addEventListener("click", function () {
+            applyBackground(bg, totalWeight, "已手动切换背景");
+          });
           bgWeightListContainer.appendChild(row);
         });
       }
@@ -668,9 +950,15 @@
           pickWeightedBackground(true);
         });
       }
+      if (artworkLensNextBtn) {
+        artworkLensNextBtn.addEventListener("click", function () {
+          pickWeightedBackground(true);
+        });
+      }
 
-      // 2. 随机句子抽取
-      function pickRandomQuote() {
+      // 2. 随机句子抽取与复制（带 WAAPI 微动效与图标回旋）
+      const quoteRefreshIcon = quoteBtnEl ? quoteBtnEl.querySelector(".quote-refresh-icon") : null;
+      function pickRandomQuote(isManual) {
         const list = BLOG_CONFIG.quotes || [];
         if (list.length === 0) return;
         let idx = Math.floor(Math.random() * list.length);
@@ -679,16 +967,46 @@
         }
         lastQuoteIndex = idx;
         quoteTextEl.textContent = "“ " + list[idx] + " ”";
+        if (quoteIndexMeta) {
+          const padIdx = String(idx + 1).padStart(2, "0");
+          quoteIndexMeta.textContent = "QUOTE · #" + padIdx + " / " + list.length;
+        }
+        if (isManual) {
+          animateElement(quoteTextEl, [
+            { opacity: 0.3, transform: "translateY(6px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ], { duration: 260 });
+          if (quoteRefreshIcon) {
+            animateElement(quoteRefreshIcon, [
+              { transform: "rotate(0deg)" },
+              { transform: "rotate(180deg)" }
+            ], { duration: 340 });
+          }
+        }
       }
 
-      pickRandomQuote();
-      quoteBtnEl.addEventListener("click", pickRandomQuote);
+      pickRandomQuote(false);
+      quoteBtnEl.addEventListener("click", function () { pickRandomQuote(true); });
       quoteBtnEl.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
+          if (document.activeElement === copyQuoteBtn) return;
           e.preventDefault();
-          pickRandomQuote();
+          pickRandomQuote(true);
         }
       });
+
+      if (copyQuoteBtn) {
+        copyQuoteBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          const list = BLOG_CONFIG.quotes || [];
+          const rawQuote = (lastQuoteIndex >= 0 && list[lastQuoteIndex]) ? list[lastQuoteIndex] : quoteTextEl.textContent;
+          if (navigator.clipboard && rawQuote) {
+            navigator.clipboard.writeText(rawQuote).then(function () {
+              showToast("已复制当前句子到剪贴板");
+            });
+          }
+        });
+      }
 
       // 3. 侧边栏开关与友链渲染
       function renderFriends() {
@@ -699,12 +1017,26 @@
           a.target = "_blank";
           a.rel = "noopener noreferrer";
           a.className = "friend-link-card";
-          a.innerHTML =
-            '<div class="friend-avatar">' + (f.avatarText || "友") + "</div>" +
-            '<div class="friend-info">' +
-              '<span class="friend-name">' + f.name + "</span>" +
-              '<span class="friend-desc">' + f.desc + "</span>" +
-            "</div>";
+
+          const avatar = document.createElement("div");
+          avatar.className = "friend-avatar";
+          avatar.textContent = f.avatarText || "友";
+
+          const info = document.createElement("div");
+          info.className = "friend-info";
+
+          const nameEl = document.createElement("span");
+          nameEl.className = "friend-name";
+          nameEl.textContent = f.name;
+
+          const descEl = document.createElement("span");
+          descEl.className = "friend-desc";
+          descEl.textContent = f.desc;
+
+          info.appendChild(nameEl);
+          info.appendChild(descEl);
+          a.appendChild(avatar);
+          a.appendChild(info);
           friendLinksContainer.appendChild(a);
         });
       }
@@ -714,26 +1046,60 @@
         sidebarDrawer.classList.add("is-open");
         sidebarBackdrop.classList.add("is-open");
         stealthBtn.classList.add("is-active");
+        stealthBtn.setAttribute("aria-expanded", "true");
+        sidebarDrawer.setAttribute("aria-hidden", "false");
+        staggerElements(
+          sidebarDrawer.querySelectorAll(".sidebar-section"),
+          [
+            { opacity: 0, transform: "translateX(-10px)" },
+            { opacity: 1, transform: "translateX(0)" }
+          ],
+          { duration: 250 },
+          35
+        );
+        closeSidebarBtn.focus({ preventScroll: true });
       }
 
-      function closeSidebar() {
+      function closeSidebar(restoreFocus) {
         sidebarDrawer.classList.remove("is-open");
         sidebarBackdrop.classList.remove("is-open");
         stealthBtn.classList.remove("is-active");
+        stealthBtn.setAttribute("aria-expanded", "false");
+        sidebarDrawer.setAttribute("aria-hidden", "true");
+        if (restoreFocus) {
+          stealthBtn.focus({ preventScroll: true });
+        }
+      }
+
+      const quickProfileBtn = document.getElementById("quickProfileBtn");
+      if (quickProfileBtn) {
+        quickProfileBtn.addEventListener("click", function () {
+          openSidebar();
+        });
       }
 
       stealthBtn.addEventListener("click", function () {
         if (sidebarDrawer.classList.contains("is-open")) {
-          closeSidebar();
+          closeSidebar(false);
         } else {
           openSidebar();
         }
       });
-      closeSidebarBtn.addEventListener("click", closeSidebar);
-      sidebarBackdrop.addEventListener("click", closeSidebar);
+      closeSidebarBtn.addEventListener("click", function () { closeSidebar(true); });
+      sidebarBackdrop.addEventListener("click", function () { closeSidebar(true); });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape" && sidebarDrawer.classList.contains("is-open")) {
-          closeSidebar();
+          closeSidebar(true);
+          return;
+        }
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || e.ctrlKey || e.metaKey || e.altKey) {
+          return;
+        }
+        if (e.key === "b" || e.key === "B") {
+          pickWeightedBackground(true);
+        } else if (e.key === "q" || e.key === "Q") {
+          pickRandomQuote(true);
         }
       });
 
@@ -761,7 +1127,7 @@
         '  <meta name="description" content="在此填写简短摘要，主页会自动抓取并显示在毛玻璃按钮上。" />',
         '  <meta name="post-date" content="2026-11-22" />',
         '  <meta name="post-tags" content="标签1,标签2" />',
-        '  <link rel="stylesheet" href="../../style.css?v=20261125c" />',
+        '  <link rel="stylesheet" href="../../style.css?v=20261129c" />',
         "</head>",
         "<body>",
         '  <main class="main-stage">',
@@ -937,97 +1303,311 @@
         };
       }
 
-      function renderSubfolderArticleButtons(items, sectionData) {
+      function renderSubfolderArticleButtons(items, sectionData, filterKeyword) {
         subpageContent.innerHTML = "";
 
-        if (!items || items.length === 0) {
+        const allItems = items || [];
+        const query = (filterKeyword || "").trim().toLowerCase();
+        const visibleItems = query
+          ? allItems.filter(function (item) {
+              const hay = [
+                item.articleTitle || "",
+                item.desc || "",
+                item.name || "",
+                (item.tags || []).join(" ")
+              ].join(" ").toLowerCase();
+              return hay.includes(query);
+            })
+          : allItems;
+
+        if (subpageCountPill) {
+          subpageCountPill.textContent = query
+            ? ("匹配 " + visibleItems.length + " / " + allItems.length + " 项")
+            : ("共 " + allItems.length + " 项内容");
+        }
+
+        if (allItems.length === 0) {
           const emptyCard = document.createElement("div");
           emptyCard.className = "article-subpage-card";
           emptyCard.innerHTML =
             '<p style="color:var(--text-secondary);font-size:0.92rem;line-height:1.7;">' +
               "当前 <code>/" + sectionData.folder + "</code> 目录下暂无已爬取到的子文件夹。<br/>" +
-              "请确认已将 <code>/" + sectionData.folder + "/子文件夹名/index.html</code> 提交并 <code>git push</code> 到 GitHub 仓库（或在本地使用 Live Server 打开）。" +
+              "请确认已将 <code>/" + sectionData.folder + "/子文件夹名/index.html</code> 提交并 <code>git push</code> 到 GitHub 仓库（或在本地使用本地 HTTP 服务器打开）。" +
             "</p>";
           subpageContent.appendChild(emptyCard);
+          return;
+        }
+
+        if (visibleItems.length === 0) {
+          const noMatchCard = document.createElement("div");
+          noMatchCard.className = "article-subpage-card";
+          const p = document.createElement("p");
+          p.style.color = "var(--text-secondary)";
+          p.style.fontSize = "0.92rem";
+          p.textContent = "没有找到匹配「" + filterKeyword + "」的内容，可以清空关键词看看其他项目。";
+          noMatchCard.appendChild(p);
+          subpageContent.appendChild(noMatchCard);
           return;
         }
 
         const grid = document.createElement("div");
         grid.className = "subfolder-grid";
 
-        items.forEach(function (item) {
+        visibleItems.forEach(function (item) {
           const btn = document.createElement("a");
           btn.className = "subfolder-glass-btn";
           btn.href = item.targetUrl;
 
-          const tagsHtml = (item.tags || []).map(function (t) {
-            return '<span class="mini-tag">#' + t + "</span>";
-          }).join("");
+          const topWrap = document.createElement("div");
+          const metaRow = document.createElement("div");
+          metaRow.className = "subfolder-meta-row";
+          metaRow.style.marginBottom = "8px";
 
-          btn.innerHTML =
-            "<div>" +
-              '<div class="subfolder-meta-row" style="margin-bottom:8px;">' +
-                '<span class="subfolder-type-tag">' + (sectionData.itemTypeLabel || "子页面") + " · " + item.date + "</span>" +
-                '<span class="subfolder-path-pill">/' + item.path + "</span>" +
-              "</div>" +
-              '<h4 class="subfolder-article-title">' + item.articleTitle + "</h4>" +
-              '<p class="subfolder-desc" style="margin-top:6px;">' + item.desc + "</p>" +
-            "</div>" +
-            "<div>" +
-              '<div class="subfolder-tags-row" style="margin-bottom:10px;">' + tagsHtml + "</div>" +
-              '<div class="subfolder-footer">' +
-                "<span>" + (sectionData.actionText || "打开子页面") + " (" + item.name + "/index.html)</span>" +
-                "<span>→</span>" +
-              "</div>" +
-            "</div>";
+          const typeTag = document.createElement("span");
+          typeTag.className = "subfolder-type-tag";
+          typeTag.textContent = (sectionData.itemTypeLabel || "子页面") + " · " + item.date;
 
+          const pathPill = document.createElement("span");
+          pathPill.className = "subfolder-path-pill";
+          pathPill.setAttribute("translate", "no");
+          pathPill.textContent = "/" + item.path;
+
+          metaRow.appendChild(typeTag);
+          metaRow.appendChild(pathPill);
+
+          const titleEl = document.createElement("h4");
+          titleEl.className = "subfolder-article-title";
+          titleEl.textContent = item.articleTitle;
+
+          const descEl = document.createElement("p");
+          descEl.className = "subfolder-desc";
+          descEl.style.marginTop = "6px";
+          descEl.textContent = item.desc;
+
+          topWrap.appendChild(metaRow);
+          topWrap.appendChild(titleEl);
+          topWrap.appendChild(descEl);
+
+          const bottomWrap = document.createElement("div");
+          const tagsRow = document.createElement("div");
+          tagsRow.className = "subfolder-tags-row";
+          tagsRow.style.marginBottom = "10px";
+          (item.tags || []).forEach(function (t) {
+            const tagSpan = document.createElement("span");
+            tagSpan.className = "mini-tag";
+            tagSpan.textContent = "#" + t;
+            tagsRow.appendChild(tagSpan);
+          });
+
+          const footer = document.createElement("div");
+          footer.className = "subfolder-footer";
+
+          const actionSpan = document.createElement("span");
+          actionSpan.textContent = (sectionData.actionText || "打开子页面") + " (" + item.name + "/index.html)";
+          const arrowSpan = document.createElement("span");
+          arrowSpan.setAttribute("aria-hidden", "true");
+          arrowSpan.textContent = "→";
+
+          footer.appendChild(actionSpan);
+          footer.appendChild(arrowSpan);
+
+          bottomWrap.appendChild(tagsRow);
+          bottomWrap.appendChild(footer);
+
+          btn.appendChild(topWrap);
+          btn.appendChild(bottomWrap);
           grid.appendChild(btn);
         });
 
         subpageContent.appendChild(grid);
+        staggerElements(
+          grid.querySelectorAll(".subfolder-glass-btn"),
+          [
+            { opacity: 0, transform: "translateY(10px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          { duration: 300 },
+          38
+        );
       }
 
-      async function openSection(sectionKey) {
+      if (subpageSearchInput) {
+        subpageSearchInput.addEventListener("input", function () {
+          const val = subpageSearchInput.value || "";
+          if (subpageSearchClear) {
+            subpageSearchClear.classList.toggle("is-visible", val.length > 0);
+          }
+          if (currentSectionData) {
+            renderSubfolderArticleButtons(currentSectionItems, currentSectionData, val);
+          }
+        });
+      }
+
+      if (subpageSearchClear) {
+        subpageSearchClear.addEventListener("click", function () {
+          if (!subpageSearchInput) return;
+          subpageSearchInput.value = "";
+          subpageSearchClear.classList.remove("is-visible");
+          if (currentSectionData) {
+            renderSubfolderArticleButtons(currentSectionItems, currentSectionData, "");
+          }
+          subpageSearchInput.focus();
+        });
+      }
+
+      async function openSection(sectionKey, syncHash) {
         const sectionData = BLOG_CONFIG.sections[sectionKey];
         if (!sectionData) return;
 
         currentActiveSection = sectionKey;
+        currentSectionData = sectionData;
+        currentSectionItems = [];
         const folderName = sectionData.folder || sectionKey;
+
+        if (subpageSearchInput) subpageSearchInput.value = "";
+        if (subpageSearchClear) subpageSearchClear.classList.remove("is-visible");
+        if (subpageCountPill) subpageCountPill.textContent = "检索中…";
+
+        if (syncHash !== false && window.location.hash !== "#" + sectionKey) {
+          try {
+            history.replaceState(null, "", "#" + sectionKey);
+          } catch (err) {}
+        }
 
         portalGridSection.style.display = "none";
         subpageContainer.classList.add("is-active");
         subpageTitle.textContent = sectionData.title;
         subpageSubtitle.textContent = sectionData.subtitle;
         crawlerPathBadge.textContent = "/" + folderName;
-        crawlerSourceInfo.textContent = "正在检索 /" + folderName + " 下的子文件夹...";
+        crawlerSourceInfo.textContent = "正在检索 /" + folderName + " 下的子文件夹…";
         subpageContent.innerHTML = "";
 
         const result = await crawlSubfoldersAsArticles(sectionKey, sectionData);
-        crawlerSourceInfo.textContent = result.source + " · 共 " + result.items.length + " 项";
-        renderSubfolderArticleButtons(result.items, sectionData);
+        currentSectionItems = result.items || [];
+        crawlerSourceInfo.textContent = result.source + " · 共 " + currentSectionItems.length + " 项";
+        renderSubfolderArticleButtons(currentSectionItems, sectionData, "");
       }
 
       function returnHome() {
         currentActiveSection = null;
+        currentSectionData = null;
+        currentSectionItems = [];
         subpageContainer.classList.remove("is-active");
         portalGridSection.style.display = "grid";
+        staggerElements(
+          portalGridSection.querySelectorAll(".portal-card"),
+          [
+            { opacity: 0, transform: "translateY(10px) scale(0.985)" },
+            { opacity: 1, transform: "translateY(0) scale(1)" }
+          ],
+          { duration: 300 },
+          45
+        );
         if (window.location.hash) {
-          history.replaceState(null, "", window.location.pathname);
+          try {
+            history.replaceState(null, "", window.location.pathname);
+          } catch (err) {}
         }
       }
 
-      document.querySelectorAll(".portal-card").forEach(function (card) {
+      // 指针高光跟踪与首次加载 WAAPI 编排入场（含 accessible splitText 字符序幕）
+      function runHeroSplitReveal() {
+        const heroTitleEl = document.getElementById("heroTitle");
+        if (!heroTitleEl || reducedMotionQuery.matches || typeof heroTitleEl.animate !== "function") {
+          return;
+        }
+        const prefixText = "TM_";
+        const restText = "Sharweek";
+        heroTitleEl.innerHTML = "";
+
+        const prefixWrap = document.createElement("span");
+        prefixWrap.className = "hero-brand-prefix";
+        prefixWrap.setAttribute("aria-hidden", "true");
+
+        const chars = [];
+        prefixText.split("").forEach(function (ch) {
+          const span = document.createElement("span");
+          span.className = "hero-title-char";
+          span.textContent = ch;
+          prefixWrap.appendChild(span);
+          chars.push(span);
+        });
+
+        const restWrap = document.createElement("span");
+        restWrap.setAttribute("aria-hidden", "true");
+        restText.split("").forEach(function (ch) {
+          const span = document.createElement("span");
+          span.className = "hero-title-char";
+          span.textContent = ch;
+          restWrap.appendChild(span);
+          chars.push(span);
+        });
+
+        heroTitleEl.appendChild(prefixWrap);
+        heroTitleEl.appendChild(restWrap);
+
+        staggerElements(
+          chars,
+          [
+            { opacity: 0, transform: "translateY(14px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ],
+          { duration: 360 },
+          28
+        );
+      }
+
+      const portalCards = document.querySelectorAll(".portal-card");
+      portalCards.forEach(function (card) {
+        let glowRaf = 0;
+        card.addEventListener("pointermove", function (e) {
+          if (reducedMotionQuery.matches) return;
+          const clientX = e.clientX;
+          const clientY = e.clientY;
+          if (glowRaf) cancelAnimationFrame(glowRaf);
+          glowRaf = requestAnimationFrame(function () {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty("--mx", (clientX - rect.left) + "px");
+            card.style.setProperty("--my", (clientY - rect.top) + "px");
+          });
+        });
+
         card.addEventListener("click", function (e) {
           const sectionKey = card.getAttribute("data-section");
           e.preventDefault();
-          openSection(sectionKey);
+          openSection(sectionKey, true);
         });
+      });
+
+      const mainGlassFrame = document.querySelector(".glass-main-frame");
+      const initialHash = (window.location.hash || "").replace(/^#/, "");
+      if (initialHash && BLOG_CONFIG.sections[initialHash]) {
+        openSection(initialHash, false);
+      } else {
+        animateElement(mainGlassFrame, [
+          { opacity: 0, transform: "translateY(14px)" },
+          { opacity: 1, transform: "translateY(0)" }
+        ], { duration: 400 });
+        runHeroSplitReveal();
+        staggerElements(portalCards, [
+          { opacity: 0, transform: "translateY(12px) scale(0.985)" },
+          { opacity: 1, transform: "translateY(0) scale(1)" }
+        ], { duration: 340 }, 55);
+      }
+
+      window.addEventListener("hashchange", function () {
+        const h = (window.location.hash || "").replace(/^#/, "");
+        if (h && BLOG_CONFIG.sections[h]) {
+          if (currentActiveSection !== h) openSection(h, false);
+        } else if (currentActiveSection) {
+          returnHome();
+        }
       });
 
       if (rescanFolderBtn) {
         rescanFolderBtn.addEventListener("click", function () {
           if (currentActiveSection) {
-            openSection(currentActiveSection);
+            openSection(currentActiveSection, false);
             showToast("已重新扫描 /" + currentActiveSection + " 目录");
           }
         });

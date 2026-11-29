@@ -2,34 +2,36 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#eef4fa" />
   <title>苍穹弹幕 | TM_Sharweek</title>
   <meta name="post-title" content="苍穹弹幕" />
   <meta name="description" content="全鼠标可控华丽空战弹幕射击游戏，含前中后期七阶武器进化、六大关底Boss十八重符卡与动态难度系统" />
   <meta name="post-date" content="2026-11-25" />
   <meta name="post-tags" content="空战弹幕,STG射击" />
-  <link rel="stylesheet" href="../../style.css?v=20261125e" />
-  <link rel="stylesheet" href="./style.css?v=20261125e" />
+  <link rel="preconnect" href="https://cdn.luogu.com.cn" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="../../style.css?v=20261129c" />
   <style>
     /* 大画幅紧凑一屏布局兜底（防止旧版缓存 style.css 导致错位，电脑端一屏免滚动） */
-    .main-stage.game-page-stage { min-height: 100vh; padding: 8px 16px; max-width: 1040px; }
+    .main-stage.game-page-stage { min-height: 100vh; min-height: 100dvh; padding: 8px 16px; max-width: 1040px; }
     .glass-main-frame.game-stg-frame { max-width: 960px; padding: 12px 18px; }
     .game-top-bar { width: 100%; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.72); }
     .game-title-group, .top-action-group { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
     .game-logo-badge { width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg,#2563eb,#0ea5e9); color: #fff; font-weight: 800; font-size: 1.04rem; display: flex; align-items: center; justify-content: center; }
     .game-title-text h1 { font-size: 1.22rem; font-weight: 800; line-height: 1.2; }
     .hud-stats-row { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
-    .hud-stat-card { padding: 6px 13px; border-radius: 13px; background: rgba(255,255,255,0.58); border: 1px solid rgba(255,255,255,0.9); display: flex; flex-direction: column; align-items: flex-start; }
+    .hud-stat-card { padding: 6px 13px; border-radius: 13px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.94); display: flex; flex-direction: column; align-items: flex-start; }
     .hud-stat-label { font-size: 0.7rem; font-weight: 700; color: #475569; }
-    .hud-stat-value { font-family: var(--font-mono, monospace); font-size: 1.14rem; font-weight: 800; color: #0f172a; line-height: 1.2; margin-top: 1px; }
+    .hud-stat-value { font-family: var(--font-mono, monospace); font-size: 1.14rem; font-weight: 800; font-variant-numeric: tabular-nums; color: #0f172a; line-height: 1.2; margin-top: 1px; }
     .hud-stat-value.accent { color: #2563eb; }
     .hud-stat-value.is-bumping { animation: hudScoreBump 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes hudScoreBump { 0% { transform: scale(1); } 45% { transform: scale(1.22); color: #2563eb; } 100% { transform: scale(1); } }
     .stg-arena-card { position: relative; width: 100%; border-radius: 20px; background: rgba(10,15,30,0.84); border: 1px solid rgba(255,255,255,0.88); padding: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; box-shadow: 0 16px 40px -10px rgba(15,23,42,0.35); }
     #stgCanvas { display: block; max-width: 100%; height: auto; border-radius: 14px; cursor: crosshair; touch-action: none; }
     .back-home-btn.is-hyper-ready { background: linear-gradient(135deg,rgba(245,158,11,0.95),rgba(236,72,153,0.95)); color: #fff; border-color: #fef08a; box-shadow: 0 0 16px rgba(245,158,11,0.55); }
-    .gameover-overlay { position: absolute; inset: 8px; border-radius: 18px; background: rgba(255,255,255,0.88); backdrop-filter: blur(14px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; opacity: 0; visibility: hidden; transition: all 0.28s ease; z-index: 40; }
-    .gameover-overlay.is-visible { opacity: 1; visibility: visible; }
+    .gameover-overlay { position: absolute; inset: 8px; border-radius: 18px; background: rgba(255,255,255,0.88); backdrop-filter: blur(16px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; text-align: center; opacity: 0; visibility: hidden; transform: scale(0.98); transition: opacity 0.26s ease, visibility 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1); z-index: 40; }
+    .gameover-overlay.is-visible { opacity: 1; visibility: visible; transform: scale(1); }
     @media (min-width: 641px) and (min-height: 580px) { html, body { height: 100vh; overflow: hidden; } .main-stage.game-page-stage { height: 100vh; } }
     @media (max-width: 640px) { .hud-stats-row { grid-template-columns: repeat(2, 1fr); } }
   </style>
