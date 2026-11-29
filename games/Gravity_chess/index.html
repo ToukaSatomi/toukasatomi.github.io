@@ -32,14 +32,145 @@
     .gemini-effort-card { padding: 10px 12px; border-radius: 15px; background: rgba(255,255,255,0.72); border: 1px solid rgba(255,255,255,0.94); display: flex; flex-direction: column; gap: 7px; }
     .gemini-card-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
     .gemini-card-title { font-size: 0.72rem; font-weight: 800; color: #334155; letter-spacing: 0.03em; }
-    .gemini-effort-badge { font-family: var(--font-mono, monospace); font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.06em; background: rgba(37,99,235,0.14); color: #2563eb; border: 1px solid rgba(37,99,235,0.32); transition: all 0.2s ease; }
-    .gemini-slider-wrap { display: flex; flex-direction: column; gap: 5px; }
-    .gemini-range-input { -webkit-appearance: none; appearance: none; width: 100%; height: 7px; border-radius: 999px; background: linear-gradient(90deg, #38bdf8 0%, #2563eb 33%, #8b5cf6 66%, #ec4899 100%); outline: none; cursor: pointer; }
-    .gemini-range-input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 19px; height: 19px; border-radius: 50%; background: #ffffff; border: 3px solid var(--thumb-color, #2563eb); box-shadow: 0 2px 8px rgba(15,23,42,0.25); cursor: grab; transition: transform 0.15s ease, border-color 0.2s ease; }
-    .gemini-range-input::-webkit-slider-thumb:hover { transform: scale(1.14); }
-    .gemini-stops-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; }
-    .gemini-stop-btn { appearance: none; border: 1px solid transparent; background: rgba(241,245,249,0.65); font-family: var(--font-mono, monospace); font-size: 0.63rem; font-weight: 700; color: #64748b; padding: 3px 2px; border-radius: 7px; cursor: pointer; transition: all 0.15s ease; }
-    .gemini-stop-btn.is-active { color: #0f172a; font-weight: 800; background: #ffffff; border-color: rgba(37,99,235,0.35); box-shadow: 0 2px 6px rgba(15,23,42,0.08); }
+    /* 暗夜星云胶囊推理等级拖动卡片（1:1 还原视频交互样式） */
+    .gemini-effort-card.is-cosmic-slider-card {
+      background: linear-gradient(180deg, #1b1e29 0%, #171a24 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 14px;
+      padding: 11px 13px 12px;
+      gap: 9px;
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+    .gemini-effort-card.is-cosmic-slider-card.is-extra-active {
+      background: linear-gradient(180deg, #211a30 0%, #181526 100%);
+      border-color: rgba(168, 85, 247, 0.55);
+      box-shadow: 0 8px 24px -5px rgba(147, 51, 234, 0.35), 0 0 16px rgba(168, 85, 247, 0.22), inset 0 1px 0 rgba(216, 180, 254, 0.14);
+    }
+    .cosmic-slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .cosmic-slider-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.02em;
+    }
+    .cosmic-effort-level-label {
+      font-family: "Inter", "PingFang SC", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #4f8ff7;
+      letter-spacing: 0.01em;
+      transition: color 0.2s ease, text-shadow 0.25s ease, transform 0.2s ease;
+    }
+    .cosmic-effort-level-label.level-low { color: #4f8ff7; text-shadow: none; }
+    .cosmic-effort-level-label.level-medium { color: #758bfd; text-shadow: 0 0 8px rgba(117, 139, 253, 0.28); }
+    .cosmic-effort-level-label.level-high { color: #9b72fb; text-shadow: 0 0 10px rgba(155, 114, 251, 0.38); }
+    .cosmic-effort-level-label.level-extra {
+      color: #d8b4fe;
+      text-shadow: 0 0 8px rgba(216, 180, 254, 0.95), 0 0 18px rgba(168, 85, 247, 0.88), 0 0 28px rgba(147, 51, 234, 0.65);
+      animation: extraLabelPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes extraLabelPulse {
+      0%, 100% { filter: brightness(1); text-shadow: 0 0 8px rgba(216, 180, 254, 0.92), 0 0 18px rgba(168, 85, 247, 0.85); }
+      50% { filter: brightness(1.15); text-shadow: 0 0 12px #ffffff, 0 0 22px rgba(192, 132, 252, 1), 0 0 34px rgba(147, 51, 234, 0.9); }
+    }
+    .cosmic-pill-track {
+      position: relative;
+      width: 100%;
+      height: 36px;
+      border-radius: 999px;
+      background: #2e313c;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.05);
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      overflow: hidden;
+      outline: none;
+    }
+    .cosmic-pill-fill {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 3px;
+      width: 30px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #4b64dc 0%, #6f52e8 45%, #9353ee 80%, #b562f6 100%);
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.48);
+      overflow: hidden;
+      pointer-events: none;
+      will-change: width, background;
+    }
+    .cosmic-pill-fill.is-snapping {
+      transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+    .cosmic-pill-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(216,180,254,0.28) 50%, rgba(255,255,255,0) 100%);
+      transform: translateX(-100%);
+      animation: cosmicFillShimmer 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes cosmicFillShimmer {
+      0% { transform: translateX(-110%); }
+      65%, 100% { transform: translateX(120%); }
+    }
+    .cosmic-star-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+    .cosmic-stop-dots {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cosmic-stop-dot {
+      position: absolute;
+      top: 50%;
+      width: 3.5px;
+      height: 3.5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+      transform: translate(-50%, -50%);
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+    .cosmic-pill-thumb {
+      position: absolute;
+      top: 50%;
+      left: 17px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.38), 0 0 12px rgba(168, 85, 247, 0.35);
+      z-index: 4;
+      pointer-events: none;
+      will-change: left, transform;
+    }
+    .cosmic-pill-thumb.is-snapping {
+      transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.15s ease, box-shadow 0.22s ease;
+    }
+    .cosmic-pill-track:active .cosmic-pill-thumb {
+      transform: translate(-50%, -50%) scale(1.05);
+    }
+    .cosmic-effort-desc {
+      font-size: 0.67rem;
+      color: #94a3b8;
+      line-height: 1.42;
+      padding: 0 2px;
+    }
     .gemini-telemetry-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .gemini-metric-box { padding: 6px 8px; border-radius: 10px; background: rgba(248,250,252,0.82); border: 1px solid rgba(148,163,184,0.22); display: flex; flex-direction: column; gap: 1px; }
     .gemini-metric-label { font-size: 0.61rem; font-weight: 700; color: #64748b; }
@@ -125,33 +256,37 @@
         </div>
 
         <aside class="c4-side-panel" aria-label="Gemini 推理强度与搜索遥测面板">
-          <!-- Gemini Reasoning Effort 拖动调整条卡片 -->
-          <div class="gemini-effort-card">
-            <div class="gemini-card-header">
-              <span class="gemini-card-title">🧠 REASONING EFFORT</span>
-              <span id="effortBadgeEl" class="gemini-effort-badge">HIGH</span>
+          <!-- Gemini 推理等级星云胶囊拖动条卡片（1:1 还原视频交互样式） -->
+          <div id="cosmicSliderCardEl" class="gemini-effort-card is-cosmic-slider-card">
+            <div class="cosmic-slider-header">
+              <span class="cosmic-slider-title">推理等级</span>
+              <span id="effortBadgeEl" class="cosmic-effort-level-label level-high">High</span>
             </div>
 
-            <div class="gemini-slider-wrap">
-              <input
-                type="range"
-                id="effortSliderEl"
-                class="gemini-range-input"
-                min="0"
-                max="3"
-                step="1"
-                value="2"
-                aria-label="拖动调整 AI 推理程度 (low / medium / high / ultra)"
-              />
-              <div class="gemini-stops-row">
-                <button type="button" class="gemini-stop-btn" data-effort-idx="0">low</button>
-                <button type="button" class="gemini-stop-btn" data-effort-idx="1">medium</button>
-                <button type="button" class="gemini-stop-btn is-active" data-effort-idx="2">high</button>
-                <button type="button" class="gemini-stop-btn" data-effort-idx="3">ultra</button>
+            <div
+              id="effortTrackEl"
+              class="cosmic-pill-track"
+              role="slider"
+              tabindex="0"
+              aria-valuemin="0"
+              aria-valuemax="3"
+              aria-valuenow="2"
+              aria-valuetext="High"
+              aria-label="拖动调整 AI 推理等级 (Low / Medium / High / Extra)"
+            >
+              <div id="effortFillEl" class="cosmic-pill-fill is-snapping">
+                <canvas id="effortStarCanvasEl" class="cosmic-star-canvas" width="240" height="30"></canvas>
               </div>
+              <div class="cosmic-stop-dots" aria-hidden="true">
+                <span class="cosmic-stop-dot" data-stop-dot="0"></span>
+                <span class="cosmic-stop-dot" data-stop-dot="1"></span>
+                <span class="cosmic-stop-dot" data-stop-dot="2"></span>
+                <span class="cosmic-stop-dot" data-stop-dot="3"></span>
+              </div>
+              <div id="effortThumbEl" class="cosmic-pill-thumb is-snapping"></div>
             </div>
 
-            <div id="effortDescEl" style="font-size: 0.7rem; color: #475569; line-height: 1.45;">
+            <div id="effortDescEl" class="cosmic-effort-desc">
               深度 8 层 Alpha-Beta 剪枝 + 置换表 + 杀手启发式，兼顾战术陷阱与中盘控场。
             </div>
           </div>
@@ -264,55 +399,55 @@
       const STORAGE_KEY_STATS = "tm_sharweek_connect4_stats_v1";
 
       /* ==========================================================================
-         Gemini Reasoning Effort 四档推理强度定义 (low / medium / high / ultra)
+         Gemini Reasoning Effort 四档推理等级定义 (Low / Medium / High / Extra)
          ========================================================================== */
       const GEMINI_EFFORT_LEVELS = [
         {
           id: "low",
-          label: "low",
+          label: "Low",
+          className: "level-low",
           depth: 3,
           timeBudgetMs: 45,
           noise: 24,
           scoreMultiplier: 100,
-          color: "#0ea5e9",
-          bg: "rgba(14, 165, 233, 0.14)",
-          border: "rgba(14, 165, 233, 0.36)",
+          color: "#4f8ff7",
+          fillGradient: "linear-gradient(90deg, #3b82f6 0%, #4f8ff7 100%)",
           desc: "快速直觉推理（深度 3 层 + 轻微随机扰动），适合轻松休闲对局。"
         },
         {
           id: "medium",
-          label: "medium",
+          label: "Medium",
+          className: "level-medium",
           depth: 5,
           timeBudgetMs: 120,
           noise: 6,
           scoreMultiplier: 220,
-          color: "#2563eb",
-          bg: "rgba(37, 99, 235, 0.14)",
-          border: "rgba(37, 99, 235, 0.36)",
+          color: "#758bfd",
+          fillGradient: "linear-gradient(90deg, #4f67da 0%, #6b57ec 55%, #845ef7 100%)",
           desc: "均衡战术推理（深度 5 层 Alpha-Beta 剪枝），能敏锐封堵双活三与常见斜线杀招。"
         },
         {
           id: "high",
-          label: "high",
+          label: "High",
+          className: "level-high",
           depth: 8,
           timeBudgetMs: 320,
           noise: 0,
           scoreMultiplier: 420,
-          color: "#7c3aed",
-          bg: "rgba(124, 58, 237, 0.15)",
-          border: "rgba(124, 58, 237, 0.38)",
+          color: "#9b72fb",
+          fillGradient: "linear-gradient(90deg, #4d5acc 0%, #6c4ee6 46%, #9358ee 82%, #a855f7 100%)",
           desc: "深度 8 层 Alpha-Beta 剪枝 + 置换表 + 杀手启发式，兼顾战术陷阱与中盘控场。"
         },
         {
           id: "ultra",
-          label: "ultra",
+          label: "Extra",
+          className: "level-extra",
           depth: 11,
           timeBudgetMs: 750,
           noise: 0,
           scoreMultiplier: 800,
-          color: "#db2777",
-          bg: "rgba(219, 39, 119, 0.16)",
-          border: "rgba(219, 39, 119, 0.42)",
+          color: "#c084fc",
+          fillGradient: "linear-gradient(90deg, #401581 0%, #6932bb 38%, #9346e0 72%, #b666f8 100%)",
           desc: "极限算力全开（迭代加深至 11~13 层 + 奇偶行必胜威胁分析 + 置换表满负荷推演）。"
         }
       ];
@@ -372,7 +507,11 @@
       const bestScoreValueEl = document.getElementById("bestScoreValueEl");
       const winRecordValueEl = document.getElementById("winRecordValueEl");
       const streakValueEl = document.getElementById("streakValueEl");
-      const effortSliderEl = document.getElementById("effortSliderEl");
+      const cosmicSliderCardEl = document.getElementById("cosmicSliderCardEl");
+      const effortTrackEl = document.getElementById("effortTrackEl");
+      const effortFillEl = document.getElementById("effortFillEl");
+      const effortThumbEl = document.getElementById("effortThumbEl");
+      const effortStarCanvasEl = document.getElementById("effortStarCanvasEl");
       const effortBadgeEl = document.getElementById("effortBadgeEl");
       const effortDescEl = document.getElementById("effortDescEl");
       const teleDepthEl = document.getElementById("teleDepthEl");
@@ -531,41 +670,213 @@
       }
 
       /* ==========================================================================
-         Gemini Reasoning Effort 拖动条切换逻辑
+         Gemini 推理等级星云胶囊滑块（连续丝滑拖动 + 四档磁吸停靠 + 星光粒子画布）
          ========================================================================== */
-      function setReasoningEffort(idx, notify) {
-        const clamped = Math.max(0, Math.min(GEMINI_EFFORT_LEVELS.length - 1, Number(idx) || 0));
+      let sliderProgress = 2 / 3; // 0 -> Low, 1/3 -> Medium, 2/3 -> High, 1 -> Extra
+      let isDraggingSlider = false;
+      const THUMB_RADIUS = 14;
+      const TRACK_INSET = 3; // 左右内边距 3px，使拇指在两端留出精致嵌边
+
+      function getTrackGeometry() {
+        const trackW = effortTrackEl ? (effortTrackEl.clientWidth || 234) : 234;
+        const minX = TRACK_INSET + THUMB_RADIUS; // 17px
+        const maxX = Math.max(minX + 10, trackW - TRACK_INSET - THUMB_RADIUS);
+        return { trackW: trackW, minX: minX, maxX: maxX, span: maxX - minX };
+      }
+
+      function layoutStopDots() {
+        const geo = getTrackGeometry();
+        document.querySelectorAll(".cosmic-stop-dot").forEach(function (dot) {
+          const idx = Number(dot.getAttribute("data-stop-dot")) || 0;
+          const ratio = idx / (GEMINI_EFFORT_LEVELS.length - 1);
+          const x = geo.minX + ratio * geo.span;
+          dot.style.left = x + "px";
+        });
+      }
+
+      function applySliderVisualProgress(progress, snapTransition) {
+        const p = Math.max(0, Math.min(1, progress));
+        sliderProgress = p;
+        const geo = getTrackGeometry();
+        const thumbCenterX = geo.minX + p * geo.span;
+        // 填充胶囊左起 3px，右端恰好包裹到白色圆形拇指的右缘
+        const fillWidth = Math.max(THUMB_RADIUS * 2, (thumbCenterX - TRACK_INSET) + THUMB_RADIUS);
+
+        effortFillEl.classList.toggle("is-snapping", !!snapTransition);
+        effortThumbEl.classList.toggle("is-snapping", !!snapTransition);
+        effortThumbEl.style.left = thumbCenterX + "px";
+        effortFillEl.style.width = fillWidth + "px";
+
+        const nearestIdx = Math.max(0, Math.min(3, Math.round(p * 3)));
+        const cfg = GEMINI_EFFORT_LEVELS[nearestIdx];
+        effortFillEl.style.background = cfg.fillGradient;
+
+        effortBadgeEl.textContent = cfg.label;
+        effortBadgeEl.className = "cosmic-effort-level-label " + cfg.className;
+        if (cosmicSliderCardEl) {
+          cosmicSliderCardEl.classList.toggle("is-extra-active", nearestIdx === 3);
+        }
+
+        // 被填充区覆盖的停靠点调亮，右侧未覆盖停靠点保持半透明暗灰
+        document.querySelectorAll(".cosmic-stop-dot").forEach(function (dot) {
+          const dIdx = Number(dot.getAttribute("data-stop-dot")) || 0;
+          const dotRatio = dIdx / 3;
+          dot.style.opacity = Math.abs(dotRatio - p) < 0.06 ? "0" : (dotRatio < p ? "0.52" : "0.34");
+        });
+      }
+
+      function setReasoningEffort(idx, notify, snapTransition) {
+        const clamped = Math.max(0, Math.min(GEMINI_EFFORT_LEVELS.length - 1, Math.round(Number(idx) || 0)));
+        const prevIdx = currentEffortIdx;
         currentEffortIdx = clamped;
         const cfg = GEMINI_EFFORT_LEVELS[clamped];
 
-        effortSliderEl.value = String(clamped);
-        effortSliderEl.style.setProperty("--thumb-color", cfg.color);
-        effortBadgeEl.textContent = cfg.label.toUpperCase();
-        effortBadgeEl.style.color = cfg.color;
-        effortBadgeEl.style.background = cfg.bg;
-        effortBadgeEl.style.borderColor = cfg.border;
+        layoutStopDots();
+        applySliderVisualProgress(clamped / 3, snapTransition !== false);
+
+        effortTrackEl.setAttribute("aria-valuenow", String(clamped));
+        effortTrackEl.setAttribute("aria-valuetext", cfg.label);
         effortDescEl.textContent = cfg.desc;
         teleDepthEl.textContent = "d = " + cfg.depth;
 
-        document.querySelectorAll(".gemini-stop-btn").forEach(function (btn) {
-          const bIdx = Number(btn.getAttribute("data-effort-idx"));
-          btn.classList.toggle("is-active", bIdx === clamped);
-        });
-
-        if (notify) {
-          showToast("🧠 Gemini 推理强度已设为：" + cfg.label.toUpperCase() + " (深度 " + cfg.depth + " 层)");
+        if (notify && prevIdx !== clamped) {
+          showToast("🧠 推理等级已设为：" + cfg.label + " (搜索深度 " + cfg.depth + " 层)");
         }
       }
 
-      effortSliderEl.addEventListener("input", function (e) {
-        setReasoningEffort(e.target.value, true);
+      function getProgressFromPointerEvent(e) {
+        const rect = effortTrackEl.getBoundingClientRect();
+        const geo = getTrackGeometry();
+        const clientX = e.touches && e.touches.length > 0 ? e.touches[0].clientX : e.clientX;
+        const localX = clientX - rect.left;
+        return Math.max(0, Math.min(1, (localX - geo.minX) / geo.span));
+      }
+
+      effortTrackEl.addEventListener("pointerdown", function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDraggingSlider = true;
+        if (effortTrackEl.setPointerCapture) {
+          try { effortTrackEl.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        const p = getProgressFromPointerEvent(e);
+        applySliderVisualProgress(p, false);
+        const liveIdx = Math.round(p * 3);
+        if (liveIdx !== currentEffortIdx) {
+          currentEffortIdx = liveIdx;
+          const cfg = GEMINI_EFFORT_LEVELS[liveIdx];
+          effortDescEl.textContent = cfg.desc;
+          teleDepthEl.textContent = "d = " + cfg.depth;
+        }
       });
 
-      document.querySelectorAll(".gemini-stop-btn").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          setReasoningEffort(btn.getAttribute("data-effort-idx"), true);
-        });
+      effortTrackEl.addEventListener("pointermove", function (e) {
+        if (!isDraggingSlider) return;
+        const p = getProgressFromPointerEvent(e);
+        applySliderVisualProgress(p, false);
+        const liveIdx = Math.round(p * 3);
+        if (liveIdx !== currentEffortIdx) {
+          currentEffortIdx = liveIdx;
+          const cfg = GEMINI_EFFORT_LEVELS[liveIdx];
+          effortDescEl.textContent = cfg.desc;
+          teleDepthEl.textContent = "d = " + cfg.depth;
+        }
       });
+
+      function finishSliderDrag(e) {
+        if (!isDraggingSlider) return;
+        isDraggingSlider = false;
+        const snappedIdx = Math.max(0, Math.min(3, Math.round(sliderProgress * 3)));
+        setReasoningEffort(snappedIdx, true, true);
+      }
+
+      effortTrackEl.addEventListener("pointerup", finishSliderDrag);
+      effortTrackEl.addEventListener("pointercancel", finishSliderDrag);
+
+      effortTrackEl.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          setReasoningEffort(currentEffortIdx - 1, true, true);
+        } else if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          setReasoningEffort(currentEffortIdx + 1, true, true);
+        }
+      });
+
+      window.addEventListener("resize", function () {
+        layoutStopDots();
+        applySliderVisualProgress(currentEffortIdx / 3, false);
+      });
+
+      // 星云胶囊内部漂浮闪烁星光粒子引擎（复刻视频中紫色进度条内闪烁的繁星光点）
+      (function initCosmicSliderStars() {
+        if (!effortStarCanvasEl) return;
+        const sCtx = effortStarCanvasEl.getContext("2d");
+        const STAR_COUNT = 34;
+        const stars = [];
+        for (let i = 0; i < STAR_COUNT; i++) {
+          stars.push({
+            x: Math.random() * 240,
+            y: 3 + Math.random() * 24,
+            r: 0.8 + Math.random() * 1.9,
+            alpha: 0.25 + Math.random() * 0.75,
+            phase: Math.random() * Math.PI * 2,
+            speedPhase: 0.035 + Math.random() * 0.055,
+            vx: 0.08 + Math.random() * 0.22,
+            vy: (Math.random() - 0.5) * 0.12,
+            isGlow: i % 4 === 0
+          });
+        }
+
+        function renderSliderStars() {
+          const w = effortFillEl.clientWidth || 30;
+          const h = effortFillEl.clientHeight || 30;
+          if (effortStarCanvasEl.width !== w || effortStarCanvasEl.height !== h) {
+            effortStarCanvasEl.width = w;
+            effortStarCanvasEl.height = h;
+          }
+          sCtx.clearRect(0, 0, w, h);
+
+          // 仅当填充条展开超出拇指宽度时绘制繁星粒子，随推理等级升高星光愈发璀璨
+          if (sliderProgress > 0.04) {
+            const intensity = Math.min(1, sliderProgress * 1.15 + 0.15);
+            for (let i = 0; i < stars.length; i++) {
+              const st = stars[i];
+              st.phase += st.speedPhase;
+              st.x += st.vx * (0.7 + sliderProgress * 0.9);
+              st.y += st.vy;
+              if (st.x > 240) st.x = 4;
+              if (st.y < 3) st.y = h - 3;
+              if (st.y > h - 3) st.y = 3;
+
+              if (st.x > w - 16) continue; // 避开右侧白色拇指遮挡区
+
+              const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(st.phase));
+              const a = st.alpha * twinkle * intensity;
+              if (a <= 0.04) continue;
+
+              sCtx.save();
+              if (st.isGlow) {
+                const grad = sCtx.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r * 2.6);
+                grad.addColorStop(0, "rgba(255, 255, 255, " + Math.min(1, a * 1.15) + ")");
+                grad.addColorStop(0.45, "rgba(233, 213, 255, " + (a * 0.7) + ")");
+                grad.addColorStop(1, "rgba(192, 132, 252, 0)");
+                sCtx.fillStyle = grad;
+                sCtx.beginPath();
+                sCtx.arc(st.x, st.y, st.r * 2.6, 0, Math.PI * 2);
+                sCtx.fill();
+              } else {
+                sCtx.fillStyle = "rgba(255, 255, 255, " + a + ")";
+                sCtx.beginPath();
+                sCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                sCtx.fill();
+              }
+              sCtx.restore();
+            }
+          }
+          requestAnimationFrame(renderSliderStars);
+        }
+        requestAnimationFrame(renderSliderStars);
+      })();
 
       /* ==========================================================================
          棋盘基础辅助函数
