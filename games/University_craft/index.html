@@ -40,6 +40,15 @@
     .uni-atlas-chip { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 2px; border-radius: 11px; background: rgba(255,255,255,0.58); border: 1px solid rgba(148,163,184,0.25); transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; user-select: none; }
     .uni-atlas-chip.unlocked { background: rgba(255,255,255,0.94); border-color: rgba(37,99,235,0.36); box-shadow: 0 3px 10px -2px rgba(37,99,235,0.14); }
     .uni-atlas-chip.current-max { border-color: #f59e0b; box-shadow: 0 0 0 2px rgba(245,158,11,0.34); transform: translateY(-1px); }
+    @keyframes atlasUnlockPulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245,158,11,0.75), 0 0 14px rgba(56,189,248,0.65); }
+      45% { transform: scale(1.08) translateY(-2px); box-shadow: 0 0 0 6px rgba(245,158,11,0.22), 0 0 20px rgba(56,189,248,0.55); }
+      100% { transform: scale(1); box-shadow: 0 3px 10px -2px rgba(37,99,235,0.14); }
+    }
+    .uni-atlas-chip.is-newly-unlocked { animation: atlasUnlockPulse 1.05s cubic-bezier(0.22, 1, 0.36, 1); border-color: #f59e0b; }
+    @media (prefers-reduced-motion: reduce) {
+      .uni-atlas-chip.is-newly-unlocked { animation: none; box-shadow: 0 0 0 2px rgba(245,158,11,0.65); }
+    }
     .uni-atlas-thumb { width: 32px; height: 32px; border-radius: 50%; background: #ffffff; border: 1.5px solid rgba(15,23,42,0.14); display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 2px; }
     .uni-atlas-thumb img, .uni-atlas-thumb canvas { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 50%; }
     .uni-atlas-name { font-size: 0.62rem; font-weight: 700; color: #1e293b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68px; }
@@ -910,9 +919,15 @@
     let comboResetTimer = 0;
     let jostleCharges = 3;
     let screenShakeMag = 0;
+    let hitStopFrames = 0;
     let deadlineOverTimer = 0;
     let isGameOver = false;
     let ballIdSeq = 1;
+    const unlockedPulseTimers = new Map();
+    const reducedMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+    function isReducedMotion() {
+      return !!(reducedMotionQuery && reducedMotionQuery.matches);
+    }
 
     // UI Elements
     const currentScoreEl = document.getElementById("currentScoreEl");
@@ -963,12 +978,23 @@
       });
     }
 
-    function refreshAtlasStates() {
+    function refreshAtlasStates(newlyUnlockedIdx = -1) {
       UNIVERSITIES.forEach((_, idx) => {
         const chip = document.getElementById(`atlas-chip-${idx}`);
         if (!chip) return;
         chip.classList.toggle("unlocked", unlockedMask.has(idx));
         chip.classList.toggle("current-max", idx === highestLevelReached);
+        if (idx === newlyUnlockedIdx) {
+          chip.classList.remove("is-newly-unlocked");
+          void chip.offsetWidth;
+          chip.classList.add("is-newly-unlocked");
+          const prevTimer = unlockedPulseTimers.get(idx);
+          if (prevTimer) clearTimeout(prevTimer);
+          unlockedPulseTimers.set(idx, setTimeout(() => {
+            chip.classList.remove("is-newly-unlocked");
+            unlockedPulseTimers.delete(idx);
+          }, 1100));
+        }
       });
       unlockedCountEl.textContent = `${unlockedMask.size} / 15`;
     }
@@ -1107,9 +1133,28 @@
         scale: newLevel >= 9 ? 1.22 : 1.0
       });
 
+      if (newLevel >= 9 || combo >= 3) {
+        if (!isReducedMotion()) {
+          hitStopFrames = 3;
+        }
+        shockwaves.push({
+          x,
+          y,
+          r: uni.radius * 0.55,
+          maxR: uni.radius * (2.45 + Math.min(combo * 0.2, 1.0)),
+          color: "#f59e0b",
+          secondaryColor: "#fef08a",
+          alpha: 0.9,
+          lineWidth: 3.4
+        });
+      }
+
       if (newLevel >= 8) {
-        screenShakeMag = Math.min(11, 3 + (newLevel - 7) * 1.4);
-        for (let k = 0; k < 24; k++) {
+        if (!isReducedMotion()) {
+          screenShakeMag = Math.min(11, 3 + (newLevel - 7) * 1.4);
+        }
+        const confettiCount = isReducedMotion() ? 10 : 24;
+        for (let k = 0; k < confettiCount; k++) {
           const ang = Math.random() * Math.PI * 2;
           const rad = Math.random() * (BOWL_R * 0.72);
           backgroundConfetti.push({
@@ -1187,6 +1232,9 @@
 
       let mergedPair = null;
 
+      if (hitStopFrames > 0) {
+        hitStopFrames--;
+      } else {
       for (let step = 0; step < SUB_STEPS; step++) {
         for (let i = 0; i < balls.length; i++) {
           const b = balls[i];
@@ -1334,10 +1382,12 @@
         if (nextLvl > highestLevelReached) {
           highestLevelReached = nextLvl;
         }
+        let newlyUnlockedIdx = -1;
         if (!unlockedMask.has(nextLvl)) {
           unlockedMask.add(nextLvl);
+          newlyUnlockedIdx = nextLvl;
         }
-        refreshAtlasStates();
+        refreshAtlasStates(newlyUnlockedIdx);
 
         const newR = uni.radius;
         const clampedPos = clampBallInsideBowl(mx, my, newR);
@@ -1398,6 +1448,7 @@
       } else {
         deadlineOverTimer = Math.max(0, deadlineOverTimer - 2);
       }
+      } // end hit-stop physics guard
 
       for (let i = shockwaves.length - 1; i >= 0; i--) {
         const sw = shockwaves[i];
@@ -1458,7 +1509,7 @@
       ctx.save();
       ctx.clearRect(0, 0, W, H);
 
-      if (screenShakeMag > 0.2) {
+      if (!isReducedMotion() && screenShakeMag > 0.2) {
         const sx = (Math.random() - 0.5) * screenShakeMag;
         const sy = (Math.random() - 0.5) * screenShakeMag;
         ctx.translate(sx, sy);
@@ -1504,13 +1555,32 @@
       const endArc = Math.PI;
       const warnRatio = Math.min(1, deadlineOverTimer / 135);
 
-      // 上半圆内缘警戒虚线弧（当球堆积溢出至顶部警戒区时闪烁红色预警）
+      // 上半圆内缘警戒虚线弧与渐进琥珀→绯红环形呼吸光环（当球堆积溢出至顶部警戒区时预警）
+      const rimR = Math.round(245 - warnRatio * 6);
+      const rimG = Math.round(158 - warnRatio * 104);
+      const rimB = Math.round(11 + warnRatio * 57);
+      const breath = isReducedMotion()
+        ? 0.82
+        : (0.56 + 0.44 * Math.sin(Date.now() * (0.01 + warnRatio * 0.012)));
+
+      if (warnRatio > 0) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(${rimR}, ${rimG}, ${rimB}, ${(0.24 + warnRatio * 0.54) * breath})`;
+        ctx.lineWidth = 4 + warnRatio * 5.5;
+        ctx.shadowColor = `rgba(${rimR}, ${rimG}, ${rimB}, ${0.45 + warnRatio * 0.45})`;
+        ctx.shadowBlur = 10 + warnRatio * 14;
+        ctx.beginPath();
+        ctx.arc(BOWL_CX, BOWL_CY, BOWL_R + 3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.setLineDash([6, 6]);
       ctx.strokeStyle = warnRatio > 0
-        ? `rgba(220, 38, 38, ${0.62 + 0.38 * Math.sin(Date.now() * 0.015)})`
+        ? `rgba(${rimR}, ${rimG}, ${rimB}, ${0.58 + 0.42 * breath})`
         : "rgba(148, 163, 184, 0.48)";
-      ctx.lineWidth = warnRatio > 0 ? 2.6 : 1.8;
+      ctx.lineWidth = warnRatio > 0 ? (2.2 + warnRatio * 1.2) : 1.8;
       ctx.beginPath();
       ctx.arc(BOWL_CX, BOWL_CY, BOWL_R, -Math.PI, 0);
       ctx.stroke();
@@ -1841,6 +1911,8 @@
       comboChainCount = 0;
       comboResetTimer = 0;
       jostleCharges = 999;
+      hitStopFrames = 0;
+      screenShakeMag = 0;
       deadlineOverTimer = 0;
       isGameOver = false;
       if (gameOverOverlay) {
