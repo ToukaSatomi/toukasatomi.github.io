@@ -4,6 +4,19 @@
     "literature": [],
     "games": [
       {
+        "name": "PvZ_Portable",
+        "path": "games/PvZ_Portable",
+        "targetUrl": "./games/PvZ_Portable/index.html",
+        "articleTitle": "植物大战僵尸 OAT",
+        "desc": "PvZ-Portable WebAssembly 网页版：自动装载 PVZOAT 素材，全植物/全模式及全商店（除钉耙外）解锁，支持冒险模式一/二周目选关",
+        "date": "2026-11-30",
+        "tags": [
+          "植物大战僵尸",
+          "PvZ-Portable",
+          "WASM"
+        ]
+      },
+      {
         "name": "University_craft",
         "path": "games/University_craft",
         "targetUrl": "./games/University_craft/index.html",
