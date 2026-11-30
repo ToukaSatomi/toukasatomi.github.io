@@ -567,10 +567,16 @@
       let stats = { wins: 0, losses: 0, streak: 0 };
 
       // 动画队列（重力下落棋子 + 粒子 + 光环）
-      let fallingDiscs = []; // { r, c, player, y, targetY, vy, bounces }
+      let fallingDiscs = []; // { r, c, player, x, y, targetY, vy, bounces, trail, impacted }
       let particles = [];
       let shockwaves = [];
+      let winBeamProgress = 0;
+      let winPulseFrames = 0;
       let animLoopRunning = false;
+      const reducedMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+      function isReducedMotion() {
+        return !!(reducedMotionQuery && reducedMotionQuery.matches);
+      }
       let soundEnabled = true;
       let audioCtx = null;
       let toastTimer = null;
@@ -1258,28 +1264,64 @@
         };
       }
 
+      function computeThreatColumns() {
+        const threats = [];
+        for (let c = 0; c < COLS; c++) {
+          const r = getAvailableRow(board, c);
+          if (r === -1) continue;
+
+          board[r][c] = AI;
+          const aiWin = findWinningLine(board);
+          board[r][c] = HUMAN;
+          const huWin = findWinningLine(board);
+          board[r][c] = EMPTY;
+
+          if (aiWin || huWin) {
+            threats.push({ r: r, c: c, aiThreat: !!aiWin, humanThreat: !!huWin });
+          }
+        }
+        return threats;
+      }
+
       function spawnWinEffects(cells, winner) {
         const col = winner === HUMAN ? "#38bdf8" : "#f59e0b";
-        cells.forEach(function (pair) {
+        const confettiPalette = winner === HUMAN
+          ? ["#38bdf8", "#60a5fa", "#34d399", "#ffffff"]
+          : ["#f59e0b", "#fbbf24", "#fb7185", "#ffffff"];
+        winBeamProgress = isReducedMotion() ? 1 : 0;
+        winPulseFrames = isReducedMotion() ? 0 : 85;
+
+        cells.forEach(function (pair, idx) {
           const pos = cellCenterXY(pair[0], pair[1]);
           shockwaves.push({
             x: pos.x,
             y: pos.y,
-            r: 10,
-            maxR: 52,
+            r: 8 + idx * 2,
+            maxR: 54,
             color: col,
             alpha: 0.95
           });
-          for (let i = 0; i < 10; i++) {
-            const ang = (Math.PI * 2 * i) / 10;
-            const spd = 1.6 + Math.random() * 2.4;
+          if (!isReducedMotion()) {
+            shockwaves.push({
+              x: pos.x,
+              y: pos.y,
+              r: 4,
+              maxR: 38,
+              color: "#ffffff",
+              alpha: 0.72
+            });
+          }
+          const count = isReducedMotion() ? 6 : 14;
+          for (let i = 0; i < count; i++) {
+            const ang = (Math.PI * 2 * i) / count + idx * 0.2;
+            const spd = 1.6 + Math.random() * 2.8;
             particles.push({
               x: pos.x,
               y: pos.y,
               vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 0.5,
-              size: 3 + Math.random() * 2.5,
-              color: i % 2 === 0 ? col : "#ffffff",
+              vy: Math.sin(ang) * spd - 0.8,
+              size: 2.8 + Math.random() * 2.8,
+              color: confettiPalette[i % confettiPalette.length],
               alpha: 1
             });
           }
@@ -1305,7 +1347,9 @@
           y: BOARD_Y - 22,
           targetY: targetPos.y,
           vy: 2.5,
-          bounces: 0
+          bounces: 0,
+          trail: [],
+          impacted: false
         });
         sfxDropBounce(player === HUMAN, 0);
         ensureAnimLoop();
@@ -1516,9 +1560,45 @@
           }
         }
 
-        // 4. 绘制正在重力下落中的动态棋子
+        // 3.5 即时制胜/防守威胁列预警提示（双方若存在一子致胜列）
+        const activeThreats = (!isGameOver && fallingDiscs.length === 0) ? computeThreatColumns() : [];
+        for (let i = 0; i < activeThreats.length; i++) {
+          const t = activeThreats[i];
+          const cx = BOARD_X + t.c * CELL + CELL / 2;
+          const threatColor = t.aiThreat ? "#ef4444" : "#0ea5e9";
+          const tPos = cellCenterXY(t.r, t.c);
+
+          ctx.save();
+          ctx.strokeStyle = threatColor;
+          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.85;
+          ctx.beginPath();
+          ctx.arc(cx, BOARD_Y - 12, 5.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = threatColor;
+          ctx.beginPath();
+          ctx.arc(cx, BOARD_Y - 12, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.setLineDash([4, 4]);
+          ctx.globalAlpha = 0.52;
+          ctx.beginPath();
+          ctx.arc(tPos.x, tPos.y, DISC_R - 4, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. 绘制正在重力下落中的动态棋子及下落残影轨迹
         for (let i = 0; i < fallingDiscs.length; i++) {
           const fd = fallingDiscs[i];
+          if (!isReducedMotion() && fd.trail && fd.trail.length > 0) {
+            for (let t = 0; t < fd.trail.length; t++) {
+              const ty = fd.trail[t];
+              const ratio = (t + 1) / (fd.trail.length + 1);
+              drawDisc(fd.x, ty, DISC_R * (0.76 + ratio * 0.16), fd.player, ratio * 0.22, false);
+            }
+          }
           drawDisc(fd.x, fd.y, DISC_R, fd.player, 1, false);
         }
 
@@ -1588,20 +1668,43 @@
           ctx.restore();
         }
 
-        // 8. 绘制四子连珠胜利能量激光连线
+        // 8. 绘制四子连珠胜利能量激光连线（扫射展开 + 脉冲光环）
         if (winningLine && winningLine.length === 4 && fallingDiscs.length === 0) {
           const pStart = cellCenterXY(winningLine[0][0], winningLine[0][1]);
           const pEnd = cellCenterXY(winningLine[3][0], winningLine[3][1]);
+          const prog = Math.max(0.08, Math.min(1, winBeamProgress || 1));
+          const currX = pStart.x + (pEnd.x - pStart.x) * prog;
+          const currY = pStart.y + (pEnd.y - pStart.y) * prog;
+          const pulse = isReducedMotion() ? 1 : (0.78 + 0.22 * Math.sin(performance.now() * 0.012));
+
           ctx.save();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 6;
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+          ctx.lineWidth = 14 * pulse;
           ctx.lineCap = "round";
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 14;
           ctx.beginPath();
           ctx.moveTo(pStart.x, pStart.y);
-          ctx.lineTo(pEnd.x, pEnd.y);
+          ctx.lineTo(currX, currY);
           ctx.stroke();
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 5.5;
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 16;
+          ctx.beginPath();
+          ctx.moveTo(pStart.x, pStart.y);
+          ctx.lineTo(currX, currY);
+          ctx.stroke();
+
+          for (let i = 0; i < winningLine.length; i++) {
+            if (i / 3 <= prog) {
+              const wPos = cellCenterXY(winningLine[i][0], winningLine[i][1]);
+              ctx.strokeStyle = i % 2 === 0 ? "rgba(56, 189, 248, 0.82)" : "rgba(255, 255, 255, 0.9)";
+              ctx.lineWidth = 2.4;
+              ctx.beginPath();
+              ctx.arc(wPos.x, wPos.y, DISC_R + 3 + (1 - pulse) * 4, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          }
           ctx.restore();
         }
 
@@ -1636,10 +1739,41 @@
         // 重力加速度下落与底部弹性回弹
         for (let i = fallingDiscs.length - 1; i >= 0; i--) {
           const fd = fallingDiscs[i];
+          if (!isReducedMotion()) {
+            fd.trail = fd.trail || [];
+            fd.trail.push(fd.y);
+            if (fd.trail.length > 5) fd.trail.shift();
+          }
           fd.vy += 1.55;
           fd.y += fd.vy;
           if (fd.y >= fd.targetY) {
             fd.y = fd.targetY;
+            if (!fd.impacted) {
+              fd.impacted = true;
+              const impactColor = fd.player === HUMAN ? "#38bdf8" : "#f59e0b";
+              shockwaves.push({
+                x: fd.x,
+                y: fd.targetY,
+                r: DISC_R * 0.72,
+                maxR: DISC_R * 1.6,
+                color: impactColor,
+                alpha: 0.58
+              });
+              if (!isReducedMotion()) {
+                for (let k = 0; k < 4; k++) {
+                  const ang = -Math.PI * (0.2 + k * 0.2);
+                  particles.push({
+                    x: fd.x + (k < 2 ? 12 : -12),
+                    y: fd.targetY + DISC_R * 0.45,
+                    vx: Math.cos(ang) * (1.2 + Math.random()),
+                    vy: Math.sin(ang) * 1.4 - 0.4,
+                    size: 2.2,
+                    color: impactColor,
+                    alpha: 0.85
+                  });
+                }
+              }
+            }
             if (Math.abs(fd.vy) > 4.2 && fd.bounces < 2) {
               fd.vy = -fd.vy * 0.34;
               fd.bounces += 1;
@@ -1649,6 +1783,17 @@
             }
           }
           active = true;
+        }
+
+        if (winningLine && fallingDiscs.length === 0) {
+          if (winBeamProgress < 1) {
+            winBeamProgress = Math.min(1, winBeamProgress + (isReducedMotion() ? 1 : 0.085));
+            active = true;
+          }
+          if (winPulseFrames > 0) {
+            winPulseFrames--;
+            active = true;
+          }
         }
 
         for (let i = shockwaves.length - 1; i >= 0; i--) {
@@ -1733,8 +1878,12 @@
         if (isAiThinking || moveHistory.length === 0) return;
         isGameOver = false;
         winningLine = null;
+        winBeamProgress = 0;
+        winPulseFrames = 0;
         hintCol = null;
         fallingDiscs = [];
+        particles = [];
+        shockwaves = [];
         gameOverOverlay.classList.remove("is-visible");
 
         // 撤回至上一个属于玩家的回合
@@ -1763,6 +1912,8 @@
         particles = [];
         shockwaves = [];
         winningLine = null;
+        winBeamProgress = 0;
+        winPulseFrames = 0;
         hintCol = null;
         isGameOver = false;
         isAiThinking = false;

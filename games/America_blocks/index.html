@@ -530,6 +530,79 @@
 
       let clearingAnimations = [];
       let floatingPopups = [];
+      let fxParticles = [];
+      let fxShockwaves = [];
+      let fxLineBeams = [];
+      let boardShakeMag = 0;
+      const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      function spawnLineClearEffects(fullLines, clearedCells, kLines, anchorPos) {
+        const now = performance.now();
+        // 沿每条消除轴线生成一道扫掠光刃
+        fullLines.forEach(function (line) {
+          if (!line.keys || line.keys.length === 0) return;
+          const firstParts = line.keys[0].split(",");
+          const lastParts = line.keys[line.keys.length - 1].split(",");
+          const p1 = axialToPixel(Number(firstParts[0]), Number(firstParts[1]), BOARD_CENTER_X, BOARD_CENTER_Y, HEX_SIZE);
+          const p2 = axialToPixel(Number(lastParts[0]), Number(lastParts[1]), BOARD_CENTER_X, BOARD_CENTER_Y, HEX_SIZE);
+          fxLineBeams.push({
+            x1: p1.x,
+            y1: p1.y,
+            x2: p2.x,
+            y2: p2.y,
+            color: kLines >= 2 ? "#f59e0b" : "#38bdf8",
+            startTime: now
+          });
+        });
+
+        // 为每个被消去的六边形格迸发碎裂星芒粒子
+        const perCellCount = kLines >= 2 ? 6 : 4;
+        clearedCells.forEach(function (cell) {
+          if (fxParticles.length > 220) return;
+          const pos = axialToPixel(cell.q, cell.r, BOARD_CENTER_X, BOARD_CENTER_Y, HEX_SIZE);
+          for (let i = 0; i < perCellCount; i++) {
+            const ang = (Math.PI * 2 * i) / perCellCount + (Math.random() - 0.5) * 0.6;
+            const spd = 1.6 + Math.random() * (2.8 + kLines * 0.6);
+            fxParticles.push({
+              x: pos.x,
+              y: pos.y,
+              vx: Math.cos(ang) * spd,
+              vy: Math.sin(ang) * spd - 0.6,
+              size: 3 + Math.random() * 3.2,
+              color: i % 3 === 0 ? "#ffffff" : cell.color,
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 0.22,
+              alpha: 1,
+              decay: 0.026 + Math.random() * 0.015
+            });
+          }
+        });
+
+        // 扩散冲击波光环与多行同消微震
+        fxShockwaves.push({
+          x: anchorPos.x,
+          y: anchorPos.y,
+          r: HEX_SIZE * 0.8,
+          maxR: HEX_SIZE * (3.6 + kLines * 1.4),
+          color: kLines >= 2 ? "#f59e0b" : "#38bdf8",
+          lineWidth: kLines >= 2 ? 4 : 3,
+          alpha: 0.95
+        });
+        if (kLines >= 2) {
+          fxShockwaves.push({
+            x: anchorPos.x,
+            y: anchorPos.y,
+            r: HEX_SIZE * 0.5,
+            maxR: HEX_SIZE * (5.2 + kLines * 1.4),
+            color: "#ec4899",
+            lineWidth: 2.5,
+            alpha: 0.85
+          });
+          if (!reducedMotionQuery.matches) {
+            boardShakeMag = Math.min(9, 2.8 + kLines * 2.1);
+          }
+        }
+      }
 
       const scoreValueEl = document.getElementById("scoreValue");
       const bestScoreValueEl = document.getElementById("bestScoreValue");
@@ -682,16 +755,21 @@
           });
 
           const now = performance.now();
+          const clearedCellsForFx = [];
           uniqueClearedKeys.forEach(function (k) {
             const oldData = boardCellsMap.get(k);
             const parts = k.split(",");
+            const cq = Number(parts[0]);
+            const cr = Number(parts[1]);
+            const cColor = oldData ? oldData.color : piece.color;
             clearingAnimations.push({
-              q: Number(parts[0]),
-              r: Number(parts[1]),
-              color: oldData ? oldData.color : piece.color,
+              q: cq,
+              r: cr,
+              color: cColor,
               border: oldData ? oldData.border : piece.border,
               startTime: now
             });
+            clearedCellsForFx.push({ q: cq, r: cr, color: cColor });
             boardCellsMap.set(k, null);
           });
 
@@ -705,6 +783,7 @@
           }
 
           const anchorPos = axialToPixel(anchorQ, anchorR, BOARD_CENTER_X, BOARD_CENTER_Y, HEX_SIZE);
+          spawnLineClearEffects(fullLines, clearedCellsForFx, kLines, anchorPos);
           floatingPopups.push({
             x: anchorPos.x,
             y: anchorPos.y - 10,
@@ -808,7 +887,17 @@
       }
 
       function renderBoardFrame(now) {
+        boardCtx.save();
         boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+        if (boardShakeMag > 0.25 && !reducedMotionQuery.matches) {
+          const sx = (Math.random() - 0.5) * boardShakeMag;
+          const sy = (Math.random() - 0.5) * boardShakeMag;
+          boardCtx.translate(sx, sy);
+          boardShakeMag *= 0.84;
+        } else {
+          boardShakeMag = 0;
+        }
 
         // 1. 绘制外围正六边形毛玻璃底盘边框
         boardCtx.save();
@@ -872,13 +961,17 @@
                 }
               }
               if (willComplete) {
+                const pulse = reducedMotionQuery.matches ? 0.8 : (0.55 + 0.45 * Math.sin(now * 0.01));
                 line.keys.forEach(function (k) {
                   const parts = k.split(",");
                   const p = axialToPixel(Number(parts[0]), Number(parts[1]), BOARD_CENTER_X, BOARD_CENTER_Y, HEX_SIZE);
                   boardCtx.save();
                   traceHexPath(boardCtx, p.x, p.y, HEX_SIZE - 1.2);
+                  boardCtx.fillStyle = "rgba(251, 191, 36, " + (0.14 + pulse * 0.14) + ")";
+                  boardCtx.fill();
                   boardCtx.strokeStyle = "#f59e0b";
-                  boardCtx.lineWidth = 2.8;
+                  boardCtx.globalAlpha = 0.65 + pulse * 0.35;
+                  boardCtx.lineWidth = 2.4 + pulse * 1.2;
                   boardCtx.stroke();
                   boardCtx.restore();
                 });
@@ -915,6 +1008,75 @@
           clearingAnimations = remain;
         }
 
+        // 4.5 整行扫掠光刃、冲击波光环与菱形碎裂粒子
+        if (fxLineBeams.length > 0) {
+          const nextBeams = [];
+          for (let i = 0; i < fxLineBeams.length; i++) {
+            const bm = fxLineBeams[i];
+            const progress = (now - bm.startTime) / 280;
+            if (progress < 1) {
+              boardCtx.save();
+              boardCtx.globalAlpha = (1 - progress) * 0.88;
+              boardCtx.strokeStyle = "#ffffff";
+              boardCtx.shadowColor = bm.color;
+              boardCtx.shadowBlur = 14;
+              boardCtx.lineCap = "round";
+              boardCtx.lineWidth = 10 * (1 - progress * 0.65);
+              boardCtx.beginPath();
+              boardCtx.moveTo(bm.x1, bm.y1);
+              boardCtx.lineTo(bm.x2, bm.y2);
+              boardCtx.stroke();
+              boardCtx.restore();
+              nextBeams.push(bm);
+            }
+          }
+          fxLineBeams = nextBeams;
+        }
+
+        if (fxShockwaves.length > 0) {
+          const nextWaves = [];
+          for (let i = 0; i < fxShockwaves.length; i++) {
+            const sw = fxShockwaves[i];
+            sw.r += (sw.maxR - sw.r) * 0.18;
+            sw.alpha -= 0.042;
+            if (sw.alpha > 0.02) {
+              boardCtx.save();
+              boardCtx.globalAlpha = sw.alpha;
+              boardCtx.strokeStyle = sw.color;
+              boardCtx.lineWidth = sw.lineWidth;
+              boardCtx.beginPath();
+              boardCtx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+              boardCtx.stroke();
+              boardCtx.restore();
+              nextWaves.push(sw);
+            }
+          }
+          fxShockwaves = nextWaves;
+        }
+
+        if (fxParticles.length > 0) {
+          const nextParts = [];
+          for (let i = 0; i < fxParticles.length; i++) {
+            const p = fxParticles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.11;
+            p.rot += p.vRot;
+            p.alpha -= p.decay;
+            if (p.alpha > 0.02) {
+              boardCtx.save();
+              boardCtx.globalAlpha = p.alpha;
+              boardCtx.translate(p.x, p.y);
+              boardCtx.rotate(p.rot);
+              boardCtx.fillStyle = p.color;
+              boardCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+              boardCtx.restore();
+              nextParts.push(p);
+            }
+          }
+          fxParticles = nextParts;
+        }
+
         // 5. 浮动得分文字动画
         if (floatingPopups.length > 0) {
           const remainPopups = [];
@@ -939,6 +1101,7 @@
           floatingPopups = remainPopups;
         }
 
+        boardCtx.restore();
         requestAnimationFrame(renderBoardFrame);
       }
 
@@ -1046,6 +1209,12 @@
         score = 0;
         totalLinesCleared = 0;
         maxComboLines = 0;
+        clearingAnimations = [];
+        floatingPopups = [];
+        fxParticles = [];
+        fxShockwaves = [];
+        fxLineBeams = [];
+        boardShakeMag = 0;
         undoSnapshot = null;
         undoMoveBtn.disabled = true;
         isGameOver = false;

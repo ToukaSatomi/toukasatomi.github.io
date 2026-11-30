@@ -232,6 +232,14 @@
       let shockwaves = [];
       let laserCrosshairs = [];
       let floatingLabels = [];
+      let revealRipples = [];
+      let winRadar = null;
+      let lastRevealedCell = null;
+      let convertedMines = new Set();
+      const reducedMotionQuery = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+      function isReducedMotion() {
+        return !!(reducedMotionQuery && reducedMotionQuery.matches);
+      }
 
       let startTimeMs = 0;
       let elapsedSec = 0;
@@ -768,6 +776,10 @@
         shockwaves = [];
         laserCrosshairs = [];
         floatingLabels = [];
+        revealRipples = [];
+        winRadar = null;
+        lastRevealedCell = null;
+        convertedMines = new Set();
         gameOverOverlay.classList.remove("is-visible");
         updateHud(false);
       }
@@ -850,12 +862,23 @@
         }
 
         if (newlyRevealed > 0) {
+          lastRevealedCell = { r: r, c: c };
           if (!fromChord) {
             sfxReveal(newlyRevealed, sweepCombo);
           }
           triggerRadialCellBounce(r, c, 1.4, 0.28);
           if (newlyRevealed >= 8) {
             spawnShockwave(r, c, "#38bdf8", cellSize * 2.1, 2.2);
+          }
+          if (!isReducedMotion() && (newlyRevealed >= 5 || (fromChord && newlyRevealed >= 2))) {
+            revealRipples.push({
+              x: c * cellSize + cellSize / 2,
+              y: r * cellSize + cellSize / 2,
+              radius: cellSize * 0.45,
+              maxRadius: Math.min(Math.max(canvas.width, canvas.height) * 0.68, cellSize * (2.5 + Math.sqrt(newlyRevealed) * 0.85)),
+              color: fromChord ? "#10b981" : "#38bdf8",
+              alpha: 0.58
+            });
           }
         }
 
@@ -937,6 +960,31 @@
           }
 
           sfxWin();
+          convertedMines = new Set();
+          const originR = lastRevealedCell ? lastRevealedCell.r : Math.floor(rows / 2);
+          const originC = lastRevealedCell ? lastRevealedCell.c : Math.floor(cols / 2);
+          const radarX = originC * cellSize + cellSize / 2;
+          const radarY = originR * cellSize + cellSize / 2;
+          if (isReducedMotion()) {
+            for (let mr = 0; mr < rows; mr++) {
+              for (let mc = 0; mc < cols; mc++) {
+                if (minesGrid[mr][mc]) convertedMines.add(mr + "," + mc);
+              }
+            }
+          } else {
+            const maxRad = Math.hypot(
+              Math.max(radarX, canvas.width - radarX),
+              Math.max(radarY, canvas.height - radarY)
+            ) + cellSize;
+            winRadar = {
+              x: radarX,
+              y: radarY,
+              radius: 0,
+              maxRadius: maxRad,
+              speed: Math.max(5.5, maxRad / 36),
+              alpha: 0.92
+            };
+          }
           for (let i = 0; i < 5; i++) {
             const rr = Math.floor(Math.random() * rows);
             const cc = Math.floor(Math.random() * cols);
@@ -950,6 +998,20 @@
           gameOverSummary.textContent = currentDiff.name + "难度 · 耗时 " + elapsedSec.toFixed(1) + " 秒";
           gameOverOverlay.classList.add("is-visible");
         }
+      }
+
+      function collectHintSources(targetR, targetC) {
+        const nbs = getNeighbors(targetR, targetC, rows, cols);
+        const sources = [];
+        for (let i = 0; i < nbs.length; i++) {
+          const nr = nbs[i][0];
+          const nc = nbs[i][1];
+          if (revealedGrid[nr][nc] && numbersGrid[nr][nc] > 0) {
+            sources.push({ r: nr, c: nc });
+            if (sources.length >= 4) break;
+          }
+        }
+        return sources;
       }
 
       function requestLogicalHint() {
@@ -977,12 +1039,12 @@
         const deductions = findNextLogicalDeductions(rows, cols, totalMines, numbersGrid, revealedGrid, flaggedGrid);
         if (deductions.safeList.length > 0) {
           const pick = deductions.safeList[0];
-          activeHint = { r: pick.r, c: pick.c, type: "safe", time: performance.now() };
+          activeHint = { r: pick.r, c: pick.c, type: "safe", sources: collectHintSources(pick.r, pick.c), time: performance.now() };
           spawnShockwave(pick.r, pick.c, "#10b981", cellSize * 2.2, 3.5);
           showToast("💡 绿色高亮格：(" + (pick.r + 1) + "," + (pick.c + 1) + ") " + pick.reason);
         } else if (deductions.mineList.length > 0) {
           const pick = deductions.mineList[0];
-          activeHint = { r: pick.r, c: pick.c, type: "mine", time: performance.now() };
+          activeHint = { r: pick.r, c: pick.c, type: "mine", sources: collectHintSources(pick.r, pick.c), time: performance.now() };
           spawnShockwave(pick.r, pick.c, "#f59e0b", cellSize * 2.2, 3.5);
           showToast("🚩 橙色高亮格：(" + (pick.r + 1) + "," + (pick.c + 1) + ") " + pick.reason);
         } else {
@@ -1029,7 +1091,7 @@
         ctx.save();
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-        if (screenShake > 0.3) {
+        if (!isReducedMotion() && screenShake > 0.3) {
           const sx = (Math.random() - 0.5) * screenShake;
           const sy = (Math.random() - 0.5) * screenShake;
           ctx.translate(sx, sy);
@@ -1163,7 +1225,15 @@
               ctx.lineTo(x + w - rad, y + 1.5);
               ctx.stroke();
 
-              if (isFlg) {
+              if (isWin && minesGrid[r][c] && convertedMines.has(r + "," + c)) {
+                const spin = isReducedMotion() ? 0 : (now * 0.002 + (r + c) * 0.3);
+                ctx.save();
+                ctx.fillStyle = "#fde047";
+                ctx.shadowColor = "#f59e0b";
+                ctx.shadowBlur = 10;
+                drawStarShape(ctx, cx, cy, cellSize * 0.28, spin);
+                ctx.restore();
+              } else if (isFlg) {
                 ctx.strokeStyle = "#ffffff";
                 ctx.lineWidth = 2.2;
                 ctx.beginPath();
@@ -1193,6 +1263,112 @@
             }
 
             ctx.restore();
+          }
+        }
+
+        // 0.5 扩散水波纹与逻辑推理连线
+        if (revealRipples.length > 0) {
+          const remainRip = [];
+          for (let i = 0; i < revealRipples.length; i++) {
+            const rp = revealRipples[i];
+            rp.radius += (rp.maxRadius - rp.radius) * 0.14;
+            rp.alpha *= 0.945;
+            if (rp.alpha > 0.03 && rp.radius < rp.maxRadius - 2) {
+              ctx.save();
+              ctx.globalAlpha = rp.alpha;
+              ctx.strokeStyle = rp.color;
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+              ctx.stroke();
+
+              ctx.globalAlpha = rp.alpha * 0.45;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(rp.x, rp.y, rp.radius * 0.76, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+              remainRip.push(rp);
+            }
+          }
+          revealRipples = remainRip;
+        }
+
+        if (activeHint && !isGameOver && activeHint.sources && activeHint.sources.length > 0) {
+          const tx = activeHint.c * cellSize + cellSize / 2;
+          const ty = activeHint.r * cellSize + cellSize / 2;
+          const hintCol = activeHint.type === "safe" ? "#10b981" : "#f59e0b";
+          ctx.save();
+          ctx.strokeStyle = hintCol;
+          ctx.fillStyle = hintCol;
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([6, 4]);
+          ctx.lineDashOffset = isReducedMotion() ? 0 : -(now * 0.04);
+          ctx.shadowColor = hintCol;
+          ctx.shadowBlur = 8;
+
+          for (let i = 0; i < activeHint.sources.length; i++) {
+            const src = activeHint.sources[i];
+            const sx = src.c * cellSize + cellSize / 2;
+            const sy = src.r * cellSize + cellSize / 2;
+            const midX = (sx + tx) / 2 + (sy - ty) * 0.18;
+            const midY = (sy + ty) / 2 + (tx - sx) * 0.18;
+
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.quadraticCurveTo(midX, midY, tx, ty);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        if (winRadar) {
+          winRadar.radius += winRadar.speed;
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              if (!minesGrid[r][c]) continue;
+              const key = r + "," + c;
+              if (convertedMines.has(key)) continue;
+              const mx = c * cellSize + cellSize / 2;
+              const my = r * cellSize + cellSize / 2;
+              if (Math.hypot(mx - winRadar.x, my - winRadar.y) <= winRadar.radius) {
+                convertedMines.add(key);
+                spawnCellParticles(r, c, "#fbbf24", 5, 0.9);
+              }
+            }
+          }
+          const bandW = cellSize * 1.4;
+          const innerR = Math.max(0, winRadar.radius - bandW);
+          const radarGrad = ctx.createRadialGradient(
+            winRadar.x, winRadar.y, innerR,
+            winRadar.x, winRadar.y, winRadar.radius
+          );
+          radarGrad.addColorStop(0, "rgba(16, 185, 129, 0)");
+          radarGrad.addColorStop(0.75, "rgba(16, 185, 129, 0.22)");
+          radarGrad.addColorStop(1, "rgba(52, 211, 153, 0.45)");
+
+          ctx.save();
+          ctx.globalAlpha = winRadar.alpha;
+          ctx.fillStyle = radarGrad;
+          ctx.beginPath();
+          ctx.arc(winRadar.x, winRadar.y, winRadar.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 3;
+          ctx.shadowColor = "#34d399";
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(winRadar.x, winRadar.y, winRadar.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          if (winRadar.radius >= winRadar.maxRadius) {
+            winRadar = null;
           }
         }
 
