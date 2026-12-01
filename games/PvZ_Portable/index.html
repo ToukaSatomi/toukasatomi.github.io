@@ -467,8 +467,12 @@
             🔓 重置全解锁
           </button>
           <button type="button" id="exportSaveBtn" class="back-home-btn" title="导出浏览器本地存档 ZIP">
-            💾 存档
+            💾 导出存档
           </button>
+          <button type="button" id="importSaveBtn" class="back-home-btn" title="从已下载的存档 ZIP 导入读档">
+            📂 导入读档
+          </button>
+          <input type="file" id="importSaveInput" accept=".zip,application/zip,application/x-zip-compressed" style="display: none;" />
           <button type="button" id="fullscreenBtn" class="back-home-btn" title="全屏切换">
             ⛶ 全屏
           </button>
@@ -647,7 +651,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js" async></script>
+  <script src="pvz-portable.js?v=20261201b" async></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -681,6 +685,8 @@
       const openLevelSelectBtn = document.getElementById("openLevelSelectBtn");
       const resetUnlockedBtn = document.getElementById("resetUnlockedBtn");
       const exportSaveBtn = document.getElementById("exportSaveBtn");
+      const importSaveBtn = document.getElementById("importSaveBtn");
+      const importSaveInput = document.getElementById("importSaveInput");
       const fullscreenBtn = document.getElementById("fullscreenBtn");
       const backBlogHomeBtn = document.getElementById("backBlogHomeBtn");
 
@@ -1220,11 +1226,12 @@
             try {
               const cleanTx = assetDb.transaction(ASSET_STORE_NAME, "readwrite");
               const cleanStore = cleanTx.objectStore(ASSET_STORE_NAME);
+              cleanStore.delete("wasm_v2");
               cleanStore.delete("pak_v2");
               cleanStore.delete("zip_v2");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v2", "./pvz-portable.wasm", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v3", "./pvz-portable.wasm?v=20261201b", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(assetDb, "pak_v3", "./assets/main.pak?v=20261201a", "PVZOAT 主资源包", 23, 45);
@@ -1384,6 +1391,83 @@
         }
       }
 
+      async function importSaveZip(file) {
+        if (!file) return;
+        if (!window.JSZip) {
+          showToast("JSZip 未就绪，无法导入读档");
+          return;
+        }
+        importSaveBtn.disabled = true;
+        try {
+          const buf = await file.arrayBuffer();
+          const zip = await JSZip.loadAsync(buf);
+          const entries = Object.keys(zip.files).filter(function (k) {
+            return !zip.files[k].dir && k.toLowerCase().endsWith(".dat");
+          });
+          if (entries.length === 0) {
+            showToast("存档 ZIP 中未找到有效 .dat 存档文件");
+            return;
+          }
+
+          const mappedFiles = [];
+          for (let i = 0; i < entries.length; i++) {
+            const raw = entries[i].replace(/\\/g, "/").replace(/^\/+/, "");
+            const parts = raw.split("/").filter(Boolean);
+            if (parts.length === 0) continue;
+            const uIdx = parts.findIndex(function (seg) { return seg.toLowerCase() === "userdata"; });
+            let rel = uIdx >= 0 ? parts.slice(uIdx).join("/") : "userdata/" + parts[parts.length - 1];
+            const data = await zip.files[entries[i]].async("uint8array");
+            mappedFiles.push({ rel: rel, data: data });
+          }
+          if (mappedFiles.length === 0) {
+            showToast("未识别到可用存档条目");
+            return;
+          }
+
+          await ensureSaveFsReady();
+          if (saveSyncIntervalId !== null) {
+            clearInterval(saveSyncIntervalId);
+            saveSyncIntervalId = null;
+          }
+
+          // Clear existing userdata files first so stale mid-level saves don't clash
+          const existing = collectSaveFiles("/saves/userdata");
+          for (let i = 0; i < existing.length; i++) {
+            try {
+              Module.FS.unlink(existing[i]);
+            } catch (err) {}
+          }
+
+          for (let i = 0; i < mappedFiles.length; i++) {
+            const targetPath = "/saves/" + mappedFiles[i].rel;
+            const slash = targetPath.lastIndexOf("/");
+            if (slash > 0) ensureDir(targetPath.slice(0, slash));
+            Module.FS.writeFile(targetPath, mappedFiles[i].data);
+          }
+
+          try {
+            localStorage.removeItem(PENDING_APPLY_KEY);
+            localStorage.setItem(SAVE_SCHEMA_KEY, "2");
+          } catch (err) {}
+
+          const loadedCfg = readConfigFromExistingSave();
+          if (loadedCfg) {
+            saveLaunchConfig(loadedCfg);
+          }
+
+          await syncSaves();
+          showToast("读档成功（共 " + mappedFiles.length + " 个存档文件），正在重载生效…");
+          window.setTimeout(function () {
+            window.location.reload();
+          }, 180);
+        } catch (err) {
+          console.error("Import save ZIP failed:", err);
+          showToast("读档失败：" + (err && err.message ? err.message : err));
+        } finally {
+          importSaveBtn.disabled = false;
+        }
+      }
+
       async function applyAdventureSelection(level, finishedAdv, noticeText) {
         saveLaunchConfig({ level: level, finishedAdv: finishedAdv });
         try {
@@ -1485,6 +1569,16 @@
       });
 
       exportSaveBtn.addEventListener("click", exportSaves);
+      importSaveBtn.addEventListener("click", function () {
+        importSaveInput.click();
+      });
+      importSaveInput.addEventListener("change", function () {
+        const file = importSaveInput.files && importSaveInput.files[0];
+        if (file) {
+          importSaveZip(file);
+        }
+        importSaveInput.value = "";
+      });
       retryBootBtn.addEventListener("click", bootGame);
 
       fullscreenBtn.addEventListener("click", function () {
