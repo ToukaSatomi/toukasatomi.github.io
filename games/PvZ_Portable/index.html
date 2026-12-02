@@ -1156,17 +1156,7 @@
         });
       }
 
-      async function fetchBinaryWithIdbCache(db, cacheKey, url, label, basePct, spanPct) {
-        const cached = await idbGetBlob(db, cacheKey);
-        if (cached && cached.byteLength > 0) {
-          setBootState(
-            "命中本地缓存：" + label,
-            "已从 IndexedDB 秒速读取 (" + (cached.byteLength / 1048576).toFixed(1) + " MB)，免重新下载",
-            basePct + spanPct
-          );
-          return new Uint8Array(cached);
-        }
-
+      async function fetchStreamBytes(url, onProgress) {
         const absUrl = new URL(url, window.location.href).href;
         const resp = await fetch(absUrl);
         if (!resp.ok) {
@@ -1174,8 +1164,6 @@
         }
 
         const total = Number(resp.headers.get("content-length")) || 0;
-        let resultBytes;
-
         if (resp.body && typeof resp.body.getReader === "function") {
           const reader = resp.body.getReader();
           const chunks = [];
@@ -1185,28 +1173,80 @@
             if (step.done) break;
             chunks.push(step.value);
             loaded += step.value.byteLength;
-            const frac = total > 0 ? Math.min(1, loaded / total) : 0.5;
-            const mbDone = (loaded / 1048576).toFixed(1);
-            const mbTotal = total > 0 ? " / " + (total / 1048576).toFixed(1) + " MB" : " MB";
+            if (onProgress) onProgress(loaded, total);
+          }
+          const out = new Uint8Array(loaded);
+          let pos = 0;
+          for (let i = 0; i < chunks.length; i++) {
+            out.set(chunks[i], pos);
+            pos += chunks[i].byteLength;
+          }
+          return out;
+        }
+
+        const ab = await resp.arrayBuffer();
+        if (onProgress) onProgress(ab.byteLength, total || ab.byteLength);
+        return new Uint8Array(ab);
+      }
+
+      async function fetchBinaryWithIdbCache(db, cacheKey, urlOrUrls, label, basePct, spanPct, expectedTotalBytes) {
+        const cached = await idbGetBlob(db, cacheKey);
+        if (cached && cached.byteLength > 0 && (!expectedTotalBytes || cached.byteLength === expectedTotalBytes)) {
+          setBootState(
+            "命中本地缓存：" + label,
+            "已从 IndexedDB 秒速读取 (" + (cached.byteLength / 1048576).toFixed(1) + " MB)，免重新下载",
+            basePct + spanPct
+          );
+          return new Uint8Array(cached);
+        }
+
+        const urls = Array.isArray(urlOrUrls) ? urlOrUrls : [urlOrUrls];
+        const partLoaded = new Array(urls.length).fill(0);
+        const partTotals = new Array(urls.length).fill(0);
+
+        const partBuffers = await Promise.all(urls.map(function (u, idx) {
+          return fetchStreamBytes(u, function (loaded, total) {
+            partLoaded[idx] = loaded;
+            if (total > 0) partTotals[idx] = total;
+
+            let loadedSum = 0;
+            let knownTotal = 0;
+            for (let i = 0; i < urls.length; i++) {
+              loadedSum += partLoaded[i];
+              knownTotal += partTotals[i];
+            }
+            const totalEst = expectedTotalBytes || (partTotals.every(function (t) { return t > 0; }) ? knownTotal : 0);
+            const frac = totalEst > 0 ? Math.min(1, loadedSum / totalEst) : 0.5;
+            const mbDone = (loadedSum / 1048576).toFixed(1);
+            const mbTotal = totalEst > 0 ? " / " + (totalEst / 1048576).toFixed(1) + " MB" : " MB";
             setBootState(
               "首次下载 " + label + "…",
               mbDone + mbTotal + "（完成后将永久缓存至本地）",
               basePct + spanPct * frac
             );
-          }
-          resultBytes = new Uint8Array(loaded);
-          let pos = 0;
-          for (let i = 0; i < chunks.length; i++) {
-            resultBytes.set(chunks[i], pos);
-            pos += chunks[i].byteLength;
-          }
-        } else {
-          const ab = await resp.arrayBuffer();
-          resultBytes = new Uint8Array(ab);
+          });
+        }));
+
+        let assembledLen = 0;
+        for (let i = 0; i < partBuffers.length; i++) {
+          assembledLen += partBuffers[i].byteLength;
+        }
+        if (expectedTotalBytes && assembledLen !== expectedTotalBytes) {
+          throw new Error(label + " 大小校验失败 (" + assembledLen + " / " + expectedTotalBytes + " bytes)");
+        }
+
+        const resultBytes = new Uint8Array(assembledLen);
+        let offset = 0;
+        for (let i = 0; i < partBuffers.length; i++) {
+          resultBytes.set(partBuffers[i], offset);
+          offset += partBuffers[i].byteLength;
         }
 
         setBootState("正在写入本地缓存：" + label + "…", "保存后下次启动免下载", basePct + spanPct);
-        await idbPutBlob(db, cacheKey, resultBytes.buffer.slice(0));
+        const cacheBuffer = resultBytes.byteOffset === 0 && resultBytes.byteLength === resultBytes.buffer.byteLength
+          ? resultBytes.buffer
+          : resultBytes.buffer.slice(0);
+        await idbPutBlob(db, cacheKey, cacheBuffer);
         return resultBytes;
       }
 
@@ -1234,7 +1274,18 @@
           const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v3", "./pvz-portable.wasm?v=20261201b", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
-          const mainPakBytes = await fetchBinaryWithIdbCache(assetDb, "pak_v3", "./assets/main.pak?v=20261201a", "PVZOAT 主资源包", 23, 45);
+          const mainPakBytes = await fetchBinaryWithIdbCache(
+            assetDb,
+            "pak_v3",
+            [
+              "./assets/main.pak.part01.bin?v=20261201a",
+              "./assets/main.pak.part02.bin?v=20261201a"
+            ],
+            "PVZOAT 主资源包",
+            23,
+            45,
+            30867354
+          );
           const zipBytes = await fetchBinaryWithIdbCache(assetDb, "zip_v3", "./assets/pvz_assets.zip?v=20261201a", "PVZOAT 骨骼配置包", 68, 12);
 
           setBootState("正在启动 WebAssembly 运行时…", "等待核心引擎就绪", 82);
