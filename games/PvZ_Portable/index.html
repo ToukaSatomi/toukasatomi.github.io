@@ -13,6 +13,11 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="../../style.css?v=20261129c" />
   <style>
+    body {
+      background-attachment: scroll;
+      transition: none;
+    }
+
     .main-stage.game-page-stage {
       min-height: 100vh;
       min-height: 100dvh;
@@ -24,6 +29,10 @@
       max-width: 960px;
       padding: 12px 18px 14px;
       gap: 10px;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(248, 251, 255, 0.90);
+      box-shadow: 0 20px 50px -14px rgba(15, 23, 42, 0.22);
     }
 
     .game-top-bar {
@@ -88,7 +97,7 @@
       position: relative;
       width: 100%;
       border-radius: 20px;
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.94);
       padding: 10px;
       display: flex;
@@ -96,6 +105,7 @@
       justify-content: center;
       overflow: hidden;
       min-height: 420px;
+      contain: layout paint;
     }
 
     #canvas-container {
@@ -108,6 +118,7 @@
       overflow: hidden;
       background: #0f172a;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+      contain: layout paint;
     }
 
     #canvas-container:fullscreen {
@@ -168,6 +179,8 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
     }
 
     .pvz-boot-badge {
@@ -479,6 +492,9 @@
           <button type="button" id="randomBgBtn" class="back-home-btn" title="按设定权重随机切换背景图">
             🎲 <span id="currentBgLabel">背景</span>
           </button>
+          <button type="button" id="toggleLive2dBtn" class="back-home-btn" title="开启/关闭右下角看板娘（关闭可消除双 WebGL 叠层卡顿）">
+            🎀 看板娘：关
+          </button>
           <a href="../../index.html" id="backBlogHomeBtn" class="back-home-btn is-primary">
             ← 返回主页
           </a>
@@ -651,7 +667,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261201b" async></script>
+  <script src="pvz-portable.js?v=20261202a" async></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -661,6 +677,7 @@
       const SAVE_SCHEMA_KEY = "pvz_oat_save_schema_v2";
       const LAUNCH_CFG_KEY = "pvz_oat_launch_cfg_v1";
       const PENDING_APPLY_KEY = "pvz_oat_apply_pending_v1";
+      const LIVE2D_PREF_KEY = "pvz_oat_live2d_v1";
       const HOME_URL = "../../index.html";
       const AREAS = [
         { stage: 1, name: "第 1 大关 · 白天草坪" },
@@ -672,6 +689,7 @@
 
       const toastNotice = document.getElementById("toastNotice");
       const randomBgBtn = document.getElementById("randomBgBtn");
+      const toggleLive2dBtn = document.getElementById("toggleLive2dBtn");
       const currentBgLabel = document.getElementById("currentBgLabel");
       const bootOverlay = document.getElementById("bootOverlay");
       const bootTitle = document.getElementById("bootTitle");
@@ -1267,11 +1285,12 @@
               const cleanTx = assetDb.transaction(ASSET_STORE_NAME, "readwrite");
               const cleanStore = cleanTx.objectStore(ASSET_STORE_NAME);
               cleanStore.delete("wasm_v2");
+              cleanStore.delete("wasm_v3");
               cleanStore.delete("pak_v2");
               cleanStore.delete("zip_v2");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v3", "./pvz-portable.wasm?v=20261201b", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v4", "./pvz-portable.wasm?v=20261202a", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
@@ -1371,7 +1390,7 @@
           if (saveSyncIntervalId === null) {
             saveSyncIntervalId = window.setInterval(function () {
               syncSaves().catch(function () {});
-            }, 5000);
+            }, 15000);
           }
 
           window._pvzCallMainAt = Date.now();
@@ -1730,9 +1749,28 @@
         }, 180);
       }
 
+      let live2dStarted = false;
+
+      function isLive2dPreferred() {
+        try {
+          return localStorage.getItem(LIVE2D_PREF_KEY) === "1";
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function updateLive2dToggleButton() {
+        if (!toggleLive2dBtn) return;
+        const on = isLive2dPreferred();
+        toggleLive2dBtn.textContent = on ? "🎀 看板娘：开" : "🎀 看板娘：关";
+        toggleLive2dBtn.classList.toggle("is-accent-green", on);
+      }
+
       async function initLive2D() {
+        if (live2dStarted || !isLive2dPreferred()) return;
         const cfg = BLOG_CONFIG.live2d;
         if (!cfg || !cfg.enabled || !cfg.modelJsonUrl || window.innerWidth <= 960) return;
+        live2dStarted = true;
         const disp = cfg.display || {};
         applyLive2DUpperBodyZoom(disp);
         try {
@@ -1760,13 +1798,36 @@
             }
           }
           applyLive2DUpperBodyZoom(disp);
-        } catch (err) {}
+        } catch (err) {
+          live2dStarted = false;
+        }
       }
 
       pickWeightedBackground(false);
       randomBgBtn.addEventListener("click", function () {
         pickWeightedBackground(true);
       });
+      if (toggleLive2dBtn) {
+        updateLive2dToggleButton();
+        toggleLive2dBtn.addEventListener("click", function () {
+          const nextOn = !isLive2dPreferred();
+          try {
+            localStorage.setItem(LIVE2D_PREF_KEY, nextOn ? "1" : "0");
+          } catch (err) {}
+          updateLive2dToggleButton();
+          if (nextOn) {
+            if (window.innerWidth <= 960) {
+              showToast("当前窗口宽度较小，窄屏自动隐藏看板娘");
+              return;
+            }
+            showToast("正在载入看板娘…");
+            initLive2D();
+          } else {
+            showToast("已关闭看板娘（释放双 WebGL 占用），正在刷新…");
+            window.setTimeout(function () { window.location.reload(); }, 180);
+          }
+        });
+      }
 
       buildStageButtons();
       updateStageBadge();
