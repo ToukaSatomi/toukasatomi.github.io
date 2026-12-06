@@ -667,7 +667,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261204b" async></script>
+  <script src="pvz-portable.js?v=20261206a" async></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1292,11 +1292,12 @@
               cleanStore.delete("wasm_v7");
               cleanStore.delete("wasm_v8");
               cleanStore.delete("wasm_v9");
+              cleanStore.delete("wasm_v10");
               cleanStore.delete("pak_v2");
               cleanStore.delete("zip_v2");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v10", "./pvz-portable.wasm?v=20261204b", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v11", "./pvz-portable.wasm?v=20261206a", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
