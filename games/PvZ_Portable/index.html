@@ -10,7 +10,6 @@
   <meta name="post-date" content="2026-11-30" />
   <meta name="post-tags" content="植物大战僵尸,PvZ-Portable,WASM" />
   <link rel="preconnect" href="https://cdn.luogu.com.cn" crossorigin />
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="../../style.css?v=20261129c" />
   <style>
     body {
@@ -568,7 +567,7 @@
 
   <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
+  <script src="./assets/jszip.min.js?v=3.10.2"></script>
   <script>
     const BLOG_CONFIG = {
       backgrounds: [
@@ -667,7 +666,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261206b" async></script>
+  <script src="pvz-portable.js?v=20261206b" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1268,6 +1267,74 @@
         return resultBytes;
       }
 
+      function loadExternalScript(src, timeoutMs) {
+        return new Promise(function (resolve, reject) {
+          const s = document.createElement("script");
+          let settled = false;
+          let timer = null;
+          function cleanup() {
+            if (timer !== null) {
+              clearTimeout(timer);
+              timer = null;
+            }
+            s.onload = null;
+            s.onerror = null;
+          }
+          s.src = src;
+          s.async = true;
+          s.onload = function () {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            resolve();
+          };
+          s.onerror = function (err) {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            if (s.parentNode) s.parentNode.removeChild(s);
+            reject(err || new Error("Script load failed: " + src));
+          };
+          if (timeoutMs > 0) {
+            timer = window.setTimeout(function () {
+              if (settled) return;
+              settled = true;
+              cleanup();
+              if (s.parentNode) s.parentNode.removeChild(s);
+              reject(new Error("Script load timed out: " + src));
+            }, timeoutMs);
+          }
+          document.body.appendChild(s);
+        });
+      }
+
+      let jsZipLoadPromise = null;
+      async function ensureJsZipReady() {
+        if (window.JSZip) return window.JSZip;
+        if (jsZipLoadPromise) return jsZipLoadPromise;
+        jsZipLoadPromise = (async function () {
+          // Prefer same-origin bundle to avoid third-party CDN blocks, with mirror fallbacks on transient failure.
+          const candidates = [
+            "./assets/jszip.min.js?v=3.10.2&t=" + Date.now(),
+            "https://lib.baomitu.com/jszip/3.10.1/jszip.min.js",
+            "https://cdn.staticfile.net/jszip/3.10.1/jszip.min.js",
+            "https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"
+          ];
+          for (let i = 0; i < candidates.length; i++) {
+            try {
+              await loadExternalScript(candidates[i], 10000);
+              if (window.JSZip) return window.JSZip;
+            } catch (err) {}
+          }
+          throw new Error("JSZip 脚本加载失败，请刷新页面或检查网络连接后重试");
+        })();
+        try {
+          return await jsZipLoadPromise;
+        } finally {
+          if (!window.JSZip) jsZipLoadPromise = null;
+        }
+      }
+
       async function bootGame() {
         bootErrorBox.classList.remove("is-visible");
         retryBootBtn.style.display = "none";
@@ -1319,9 +1386,7 @@
           await window.moduleReadyPromise;
 
           setBootState("正在挂载虚拟文件系统…", "写入 PVZOAT 主资源与动画骨骼", 85);
-          if (!window.JSZip) {
-            throw new Error("JSZip 脚本尚未就绪，请检查网络连接后重试");
-          }
+          await ensureJsZipReady();
 
           const zip = await JSZip.loadAsync(zipBytes);
           const entries = Object.keys(zip.files).filter(function (k) {
@@ -1437,7 +1502,9 @@
       }
 
       async function exportSaves() {
-        if (!window.JSZip) {
+        try {
+          await ensureJsZipReady();
+        } catch (err) {
           showToast("JSZip 未就绪，无法导出存档");
           return;
         }
@@ -1471,7 +1538,9 @@
 
       async function importSaveZip(file) {
         if (!file) return;
-        if (!window.JSZip) {
+        try {
+          await ensureJsZipReady();
+        } catch (err) {
           showToast("JSZip 未就绪，无法导入读档");
           return;
         }
@@ -1657,7 +1726,13 @@
         }
         importSaveInput.value = "";
       });
-      retryBootBtn.addEventListener("click", bootGame);
+      retryBootBtn.addEventListener("click", function () {
+        if (window._pvzEngineScriptFailed) {
+          window.location.reload();
+          return;
+        }
+        bootGame();
+      });
 
       fullscreenBtn.addEventListener("click", function () {
         if (!canvasContainer) return;
@@ -1706,17 +1781,6 @@
         if (showMsg) {
           showToast("已切换背景：「" + chosen.name + "」(" + pct + "% 权重)");
         }
-      }
-
-      function loadExternalScript(src) {
-        return new Promise(function (resolve, reject) {
-          const s = document.createElement("script");
-          s.src = src;
-          s.async = true;
-          s.onload = resolve;
-          s.onerror = reject;
-          document.body.appendChild(s);
-        });
       }
 
       function applyLive2DUpperBodyZoom(disp) {
@@ -1775,15 +1839,15 @@
       }
 
       async function initLive2D() {
-        if (live2dStarted || !isLive2dPreferred()) return;
+        if (live2dStarted || !isLive2dPreferred()) return true;
         const cfg = BLOG_CONFIG.live2d;
-        if (!cfg || !cfg.enabled || !cfg.modelJsonUrl || window.innerWidth <= 960) return;
+        if (!cfg || !cfg.enabled || !cfg.modelJsonUrl || window.innerWidth <= 960) return false;
         live2dStarted = true;
         const disp = cfg.display || {};
         applyLive2DUpperBodyZoom(disp);
         try {
           if (cfg.engine === "oml2d") {
-            await loadExternalScript(cfg.oml2dScriptUrl);
+            await loadExternalScript(cfg.oml2dScriptUrl, 12000);
             if (window.OML2D && typeof window.OML2D.loadOml2d === "function") {
               const oml = window.OML2D.loadOml2d({
                 dockedPosition: "right",
@@ -1806,8 +1870,10 @@
             }
           }
           applyLive2DUpperBodyZoom(disp);
+          return true;
         } catch (err) {
           live2dStarted = false;
+          return false;
         }
       }
 
@@ -1829,7 +1895,11 @@
               return;
             }
             showToast("正在载入看板娘…");
-            initLive2D();
+            initLive2D().then(function (ok) {
+              if (!ok && isLive2dPreferred()) {
+                showToast("看板娘脚本加载受限，不影响游戏游玩");
+              }
+            });
           } else {
             showToast("已关闭看板娘（释放双 WebGL 占用），正在刷新…");
             window.setTimeout(function () { window.location.reload(); }, 180);
