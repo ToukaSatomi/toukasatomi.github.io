@@ -92,6 +92,29 @@
       background: linear-gradient(135deg, rgba(22, 163, 74, 0.22), rgba(14, 165, 233, 0.2));
     }
 
+    .back-home-btn.is-speed-2x {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(249, 115, 22, 0.16));
+      border-color: rgba(217, 119, 6, 0.65);
+      color: #b45309;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.14);
+    }
+
+    .back-home-btn.is-speed-2x:hover {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.30), rgba(249, 115, 22, 0.22));
+    }
+
+    .back-home-btn.is-accent-indigo {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(14, 165, 233, 0.12));
+      border-color: rgba(79, 70, 229, 0.38);
+      color: #4338ca;
+      font-weight: 700;
+    }
+
+    .back-home-btn.is-accent-indigo:hover {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(14, 165, 233, 0.18));
+    }
+
     .pvz-stage-card {
       position: relative;
       width: 100%;
@@ -425,6 +448,156 @@
       color: #1e293b;
     }
 
+    /* Mod Features Reference Modal */
+    .level-modal-card.feature-modal-card {
+      width: min(860px, 100%);
+      max-height: min(88vh, 760px);
+    }
+
+    .feature-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .feature-search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feature-search-input {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(148, 163, 184, 0.42);
+      background: rgba(248, 250, 252, 0.94);
+      color: #0f172a;
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .feature-search-input:focus {
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .feature-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .feature-tab-btn {
+      appearance: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      background: rgba(248, 250, 252, 0.9);
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .feature-tab-btn:hover {
+      border-color: #4f46e5;
+      color: #3730a3;
+    }
+
+    .feature-tab-btn.is-active {
+      background: #4f46e5;
+      border-color: #4f46e5;
+      color: #fff;
+    }
+
+    .feature-tab-btn:focus-visible,
+    .feature-search-input:focus-visible {
+      outline: 2px solid #4f46e5;
+      outline-offset: 2px;
+    }
+
+    .feature-list-scroll {
+      overflow-y: auto;
+      max-height: min(56vh, 470px);
+      padding-right: 4px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-content: start;
+    }
+
+    .feature-row-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid rgba(203, 213, 225, 0.72);
+    }
+
+    .feature-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .feature-row-name {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .feature-row-meta {
+      font-family: var(--font-mono, monospace);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(79, 70, 229, 0.10);
+      color: #3730a3;
+      white-space: nowrap;
+    }
+
+    .feature-row-meta.is-zombie {
+      background: rgba(220, 38, 38, 0.10);
+      color: #991b1b;
+    }
+
+    .feature-row-meta.is-system {
+      background: rgba(22, 163, 74, 0.12);
+      color: #166534;
+    }
+
+    .feature-row-desc {
+      font-size: 0.79rem;
+      line-height: 1.5;
+      color: #334155;
+    }
+
+    .feature-empty-state {
+      grid-column: 1 / -1;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 0.86rem;
+      color: #64748b;
+      border-radius: 12px;
+      background: rgba(241, 245, 249, 0.72);
+    }
+
+    @media (max-width: 720px) {
+      .feature-list-scroll {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (min-width: 641px) and (min-height: 580px) {
       html,
       body {
@@ -474,6 +647,12 @@
         <div class="top-action-group">
           <button type="button" id="openLevelSelectBtn" class="back-home-btn is-accent-green" title="设置冒险模式关卡与一/二周目状态">
             🗺 选关：<span id="activeStageBadge">二周目 · 1-1</span>
+          </button>
+          <button type="button" id="toggleSpeedBtn" class="back-home-btn" aria-pressed="false" title="切换全局二倍速 / 原速">
+            ⚡ 二倍速：关
+          </button>
+          <button type="button" id="openFeaturesBtn" class="back-home-btn is-accent-indigo" title="查看当前 OAT 改版特性与数值调整">
+            📜 改版特性
           </button>
           <button type="button" id="resetUnlockedBtn" class="back-home-btn" title="恢复全植物/全模式/商店除钉耙全满并刷新">
             🔓 重置全解锁
@@ -560,6 +739,44 @@
         <div class="top-action-group">
           <button type="button" id="cancelLevelModalBtn" class="back-home-btn">取消</button>
           <button type="button" id="applyLevelBtn" class="back-home-btn is-primary">✓ 写入存档并进入关卡</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 改版特性查看弹窗 -->
+  <div id="modFeaturesModal" class="level-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modFeaturesTitle">
+    <div class="level-modal-card feature-modal-card">
+      <div class="level-modal-header">
+        <div>
+          <h2 class="level-modal-title" id="modFeaturesTitle">植物大战僵尸 OAT · 改版特性图鉴</h2>
+          <p class="level-modal-desc" id="modFeaturesSubtitle">
+            汇总当前版本已实装的植物、僵尸、数值与系统机制改动，可按分类筛选或直接搜索关键词。
+          </p>
+        </div>
+        <button type="button" id="closeFeaturesModalBtn" class="back-home-btn" aria-label="关闭特性说明弹窗">✕</button>
+      </div>
+
+      <div class="feature-toolbar">
+        <div class="feature-search-row">
+          <input type="search" id="featureSearchInput" class="feature-search-input" placeholder="搜索植物、僵尸、阳光或特性（如：忧郁菇 / 5×5 / 读报 / 二倍速）…" autocomplete="off" />
+          <button type="button" id="clearFeatureSearchBtn" class="back-home-btn" style="display: none;">清空</button>
+        </div>
+        <div class="feature-tabs" id="featureTabsBar" role="tablist" aria-label="改版特性分类">
+          <button type="button" class="feature-tab-btn is-active" data-category="all" role="tab" aria-selected="true">全部</button>
+          <button type="button" class="feature-tab-btn" data-category="offense" role="tab" aria-selected="false">攻击植物</button>
+          <button type="button" class="feature-tab-btn" data-category="utility" role="tab" aria-selected="false">功能与经济</button>
+          <button type="button" class="feature-tab-btn" data-category="upgrade" role="tab" aria-selected="false">紫卡专项</button>
+          <button type="button" class="feature-tab-btn" data-category="zombie" role="tab" aria-selected="false">僵尸与机制</button>
+        </div>
+      </div>
+
+      <div class="feature-list-scroll" id="featureListContainer"></div>
+
+      <div class="level-modal-footer">
+        <span class="level-selection-summary" id="featureCountSummary">正在显示全部特性</span>
+        <div class="top-action-group">
+          <button type="button" id="doneFeaturesModalBtn" class="back-home-btn is-primary">关闭</button>
         </div>
       </div>
     </div>
@@ -666,7 +883,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261207e" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261207f" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -677,6 +894,7 @@
       const LAUNCH_CFG_KEY = "pvz_oat_launch_cfg_v1";
       const PENDING_APPLY_KEY = "pvz_oat_apply_pending_v1";
       const LIVE2D_PREF_KEY = "pvz_oat_live2d_v1";
+      const SPEED_PREF_KEY = "pvz_oat_speed_mult_v1";
       const HOME_URL = "../../index.html";
       const AREAS = [
         { stage: 1, name: "第 1 大关 · 白天草坪" },
@@ -700,6 +918,8 @@
       const canvasContainer = document.getElementById("canvas-container");
       const activeStageBadge = document.getElementById("activeStageBadge");
       const openLevelSelectBtn = document.getElementById("openLevelSelectBtn");
+      const toggleSpeedBtn = document.getElementById("toggleSpeedBtn");
+      const openFeaturesBtn = document.getElementById("openFeaturesBtn");
       const resetUnlockedBtn = document.getElementById("resetUnlockedBtn");
       const exportSaveBtn = document.getElementById("exportSaveBtn");
       const importSaveBtn = document.getElementById("importSaveBtn");
@@ -715,6 +935,62 @@
       const playthrough2Btn = document.getElementById("playthrough2Btn");
       const stageGroupsContainer = document.getElementById("stageGroupsContainer");
       const modalSelectionSummary = document.getElementById("modalSelectionSummary");
+      const modFeaturesModal = document.getElementById("modFeaturesModal");
+      const closeFeaturesModalBtn = document.getElementById("closeFeaturesModalBtn");
+      const doneFeaturesModalBtn = document.getElementById("doneFeaturesModalBtn");
+      const featureSearchInput = document.getElementById("featureSearchInput");
+      const clearFeatureSearchBtn = document.getElementById("clearFeatureSearchBtn");
+      const featureTabsBar = document.getElementById("featureTabsBar");
+      const featureListContainer = document.getElementById("featureListContainer");
+      const featureCountSummary = document.getElementById("featureCountSummary");
+
+      const MOD_FEATURES = [
+        { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与 10s 冷却", meta: "全部 8 张紫卡 · 10s", desc: "移除紫卡前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；所有紫卡统一为 10s 冷却，图鉴同步显示 10s。" },
+        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档与网页二倍速", meta: "小25 / 普50 / 大75", desc: "调整阳光面值与掉落体系；网页顶部支持一键开启全游戏 2 倍速与随时浏览本特性表。" },
+        { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
+
+        { category: "offense", kind: "plant", name: "忧郁菇（曾哥）", meta: "250 阳光 · 5×5 · 10s", desc: "攻击与索敌范围扩展至以自身为中心的 5×5（25 格），并搭配中心放大＋外圈四向轮转紫雾孢子爆破动画。" },
+        { category: "offense", kind: "plant", name: "豌豆射手", meta: "100 阳光 · 7.5s", desc: "射速随场上存活时间每 100 帧递增，最快提升至 0.5s/发，且头部发射动画速度同步加快。" },
+        { category: "offense", kind: "plant", name: "寒冰射手", meta: "150 阳光 · 7.5s", desc: "保留冰豌豆的同时，每次攻击有 25% 概率投掷一颗冰瓜。" },
+        { category: "offense", kind: "plant", name: "双发射手", meta: "175 阳光 · 7.5s", desc: "每轮连射整组随机弹药：豌豆、冰豌豆、火球（共 75% 占比）、西瓜、冰瓜或星星。" },
+        { category: "offense", kind: "plant", name: "三线射手", meta: "325 阳光 · 7.5s", desc: "无威胁行的炮口自动转而集中支援最近有僵尸的相邻行；射出子弹为 45% 尖刺 / 5% 杨桃 / 50% 豌豆。" },
+        { category: "offense", kind: "plant", name: "裂荚豌豆", meta: "175 阳光 · 7.5s", desc: "前面相当于原版双发（每轮 2 发）、后面相当于原版机枪（每轮 4 发），前后双头独立锁定并播放对应高速吐豆动画。" },
+        { category: "upgrade", kind: "plant", name: "机枪射手", meta: "375 阳光 · 10s", desc: "每 0.9s 高频六连发并额外向斜上下发射 2 组双弹，单轮有 25% 概率整轮化为火球连射。" },
+        { category: "offense", kind: "plant", name: "小喷菇 & 水兵菇", meta: "0 阳光 · 7.5s", desc: "二者均享射速随时间递增至 0.5s/发 与躲避僵尸豌豆特性；水兵菇冷却同步为 7.5s，清醒激活后立刻产出 1 颗 25 阳光（不再重复）。" },
+        { category: "offense", kind: "plant", name: "大喷菇", meta: "175 阳光 · 7.5s", desc: "孢子喷吐延伸至整行贯穿伤害，命中附带小幅击退与整行紫色喷雾动画。" },
+        { category: "offense", kind: "plant", name: "胆小菇", meta: "100 阳光 · 0.9s 基础", desc: "基础攻速加快至 0.9s/发，靠近僵尸低头躲藏状态下依然能持续射击。" },
+        { category: "offense", kind: "plant", name: "仙人掌", meta: "125 阳光 · 7.5s", desc: "高/低姿态均改为发射可穿透的尖刺。" },
+        { category: "upgrade", kind: "plant", name: "香蒲（猫尾草）", meta: "300 阳光 · 10s", desc: "发射全屏追踪尖刺，单枚尖刺最多可连续穿透打击 3 个不同僵尸目标。" },
+        { category: "offense", kind: "plant", name: "杨桃", meta: "225 阳光 · 7.5s", desc: "五星子弹命中僵尸后减速至低速并持续多段高频切割伤害。" },
+        { category: "offense", kind: "plant", name: "玉米投手", meta: "100 阳光 · 7.5s", desc: "90% 高概率直接投掷黄油定身僵尸，其余投掷大型玉米炮。" },
+        { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光", desc: "卷心菜攻速提升（1.4s）；普通西瓜与冰瓜溅射与直伤调优，冰瓜为 10s 紫卡冷却。" },
+        { category: "upgrade", kind: "plant", name: "玉米加农炮", meta: "700 阳光 · 10s", desc: "保留需占用两格玉米投手的升级条件，冷却大幅缩短至 10s。" },
+        { category: "offense", kind: "plant", name: "樱桃炸弹 & 毁灭菇 & 火爆辣椒", meta: "150 / 200 / 225 阳光", desc: "樱桃炸后若原格空闲自动种下土豆雷；毁灭菇 10000 破甲大爆炸（弹坑计时加快）；火爆辣椒呈 X 形跨行蔓烧（2500 伤害）。" },
+        { category: "offense", kind: "plant", name: "窝瓜 & 大嘴花 & 缠绕水草", meta: "50 / 150 / 25 阳光", desc: "窝瓜首跳砸击后弹回原位可攻击 2 次；大嘴花缩短吞咽消化；缠绕水草可同时拖下左右共 3 格水域多名僵尸。" },
+
+        { category: "utility", kind: "plant", name: "向日葵 & 双子向日葵 & 阳光菇", meta: "50 / 125(10s) / 25 阳光", desc: "向日葵亡语掉 25 小阳光、双子亡语掉 50 阳光（直接种植、10s 冷却）；阳光菇进阶 3 阶段逐渐变大，三阶产 75 大阳光。" },
+        { category: "utility", kind: "plant", name: "路灯花", meta: "50 阳光 · 全屏照明", desc: "种植费用改为 50 阳光，照亮并驱散全屏迷雾，且每隔约 23.5~25s 产出 1 颗 25 小阳光。" },
+        { category: "utility", kind: "plant", name: "金盏花", meta: "50 阳光 · 90%金 / 10%钻", desc: "生产奖励升级为 90% 概率产出金币、10% 概率产出钻石。" },
+        { category: "utility", kind: "plant", name: "花盆", meta: "0 阳光 · 7.5s", desc: "屋顶铺盆彻底免费（0 阳光）。" },
+        { category: "utility", kind: "plant", name: "坚果墙 & 高坚果墙", meta: "50 / 175 阳光", desc: "坚果墙死亡时原地触发一次樱桃炸弹爆炸；高坚果可拦截撑杆跳与橄榄球冲撞并反伤橄榄球 400 点。" },
+        { category: "utility", kind: "plant", name: "火炬树桩", meta: "275 阳光 · 4000 血", desc: "血量提升至 4000，死亡时引燃并烧毁整行僵尸与梯子。" },
+        { category: "utility", kind: "plant", name: "南瓜头", meta: "125 阳光 · 10 倍护盾", desc: "使内部植物最大血量翻 10 倍（多次套/换至多触发一次，含地刺蜕变），且南瓜存活期间内部植物始终保持满血与完好外观。" },
+        { category: "utility", kind: "plant", name: "大蒜", meta: "75 阳光 · 右格光环换行", desc: "无论僵尸是否啃咬大蒜，只要踏入大蒜右侧第一格便触发厌恶反应与换行（兼顾各特殊僵尸平滑换道）。" },
+        { category: "utility", kind: "plant", name: "叶子保护伞", meta: "100 阳光 · 弹飞小鬼", desc: "除反弹蹦极与投篮手篮球外，还会将巨人抛出的空中防空小鬼直接 BOING 弹飞出屏幕。" },
+        { category: "utility", kind: "plant", name: "磁力菇 & 吸金磁", meta: "100 / 175(10s) 阳光", desc: "磁力菇可同时吸附 3 个金属防具或梯子并错位悬浮在菌盖周围；吸金磁可独立 10s 冷却直植。" },
+        { category: "utility", kind: "plant", name: "地刺 & 地刺王", meta: "100 / 225(10s) 阳光", desc: "普通地刺在场上存活满 60s 后自动成长蜕变为地刺王，且继承南瓜头 10 倍血量增益；地刺王可直接 10s 紫卡种植。" },
+        { category: "utility", kind: "plant", name: "土豆地雷 / 墓碑吞噬者 / 魅惑菇 / 三叶草", meta: "25 / 0 / 150 / 100 阳光", desc: "土豆雷破甲且无需预热直接出土；墓碑吞噬者 0 阳光；魅惑菇亡语群体魅惑附近僵尸；三叶草额外减速全场僵尸。" },
+
+        { category: "upgrade", kind: "system", name: "紫卡统一重做清单（共 8 张）", meta: "全部 10s 冷却", desc: "机枪射手(375)、双子向日葵(125)、忧郁菇(250)、香蒲(300)、冰瓜(450)、吸金磁(175)、地刺王(225)、玉米加农炮(700) 统一为 10s 冷却且无开局灰锁。" },
+
+        { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸存在时额外令全场所有僵尸再乘 1.5 倍速。" },
+        { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "临界 90 血 · 破报免伤", desc: "总血量不变前提下将报纸临界提前至剩余 90 血即狂暴，破报前本体免疫溢出伤害（不会被灰烬秒杀），破报后以 Beta 版高速冲刺。" },
+        { category: "zombie", kind: "zombie", name: "铁栅门僵尸", meta: "铁桶 + 不可破铁门", desc: "自带 1100 血铁桶（可触发铁桶墓碑生成机制）与高达 2000 万血的几乎不可摧毁铁栅门，惧怕穿透/磁力菇与后方攻击。" },
+        { category: "zombie", kind: "zombie", name: "撑杆跳僵尸", meta: "越过整段连续植物", desc: "起跳后不再只跳 1 格，而是飞跃前方连续种植的所有植物直至最近空位（跳起前或途中仍会被高坚果半空拦截）。" },
+        { category: "zombie", kind: "zombie", name: "橄榄球僵尸", meta: "9700 头盔 · 2 倍速 · 践踏", desc: "头盔提升至 9700 血（破盔前本体不受伤）、移速翻倍、免疫大嘴花直接吞噬，并会直接践踏碾压遇到的第一个植物（被高坚果克制）。" },
+        { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 五混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 50% 伴舞 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 橄榄球 破土登场。" }
+      ];
+      let activeFeatureCategory = "all";
 
       let toastTimer = null;
       let savesMounted = false;
@@ -1365,11 +1641,12 @@
               cleanStore.delete("wasm_v13");
               cleanStore.delete("wasm_v14");
               cleanStore.delete("wasm_v15");
+              cleanStore.delete("wasm_v16");
               cleanStore.delete("pak_v2");
               cleanStore.delete("zip_v2");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v16", "./pvz-portable.wasm?v=20261207e", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v17", "./pvz-portable.wasm?v=20261207f", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
@@ -1685,10 +1962,162 @@
         if (e.target === levelSelectModal) closeLevelModal();
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && levelSelectModal.classList.contains("is-open")) {
-          closeLevelModal();
+        if (e.key === "Escape") {
+          if (levelSelectModal.classList.contains("is-open")) {
+            closeLevelModal();
+          } else if (modFeaturesModal && modFeaturesModal.classList.contains("is-open")) {
+            closeFeaturesModal();
+          }
         }
       });
+
+      function loadSpeedPreference() {
+        try {
+          return localStorage.getItem(SPEED_PREF_KEY) === "2" ? 2 : 1;
+        } catch (err) {
+          return 1;
+        }
+      }
+
+      function applySpeedMultiplier(mult, announce) {
+        const nextMult = mult === 2 ? 2 : 1;
+        window._pvzSpeedMultiplier = nextMult;
+        try {
+          localStorage.setItem(SPEED_PREF_KEY, String(nextMult));
+        } catch (err) {}
+        if (toggleSpeedBtn) {
+          const is2x = nextMult === 2;
+          toggleSpeedBtn.textContent = is2x ? "⚡ 二倍速：开 (2x)" : "⚡ 二倍速：关";
+          toggleSpeedBtn.setAttribute("aria-pressed", is2x ? "true" : "false");
+          toggleSpeedBtn.classList.toggle("is-speed-2x", is2x);
+        }
+        if (announce) {
+          showToast(nextMult === 2 ? "已开启全局二倍速（2x）" : "已恢复原速（1x）");
+        }
+      }
+
+      function renderFeatureList() {
+        if (!featureListContainer) return;
+        const query = featureSearchInput ? featureSearchInput.value.trim().toLowerCase() : "";
+        if (clearFeatureSearchBtn) {
+          clearFeatureSearchBtn.style.display = query ? "" : "none";
+        }
+        const filtered = MOD_FEATURES.filter(function (item) {
+          if (activeFeatureCategory !== "all" && item.category !== activeFeatureCategory) {
+            return false;
+          }
+          if (!query) return true;
+          return (
+            item.name.toLowerCase().indexOf(query) !== -1 ||
+            item.meta.toLowerCase().indexOf(query) !== -1 ||
+            item.desc.toLowerCase().indexOf(query) !== -1
+          );
+        });
+
+        featureListContainer.innerHTML = "";
+        if (filtered.length === 0) {
+          const emptyEl = document.createElement("div");
+          emptyEl.className = "feature-empty-state";
+          emptyEl.textContent = "没有找到匹配的改版特性，试试更换分类或清空搜索词。";
+          featureListContainer.appendChild(emptyEl);
+        } else {
+          for (let i = 0; i < filtered.length; i++) {
+            const item = filtered[i];
+            const card = document.createElement("div");
+            card.className = "feature-row-item";
+
+            const head = document.createElement("div");
+            head.className = "feature-row-head";
+
+            const titleEl = document.createElement("span");
+            titleEl.className = "feature-row-name";
+            titleEl.textContent = item.name;
+
+            const metaEl = document.createElement("span");
+            metaEl.className = "feature-row-meta" + (item.kind === "zombie" ? " is-zombie" : (item.kind === "system" ? " is-system" : ""));
+            metaEl.textContent = item.meta;
+
+            head.appendChild(titleEl);
+            head.appendChild(metaEl);
+
+            const descEl = document.createElement("div");
+            descEl.className = "feature-row-desc";
+            descEl.textContent = item.desc;
+
+            card.appendChild(head);
+            card.appendChild(descEl);
+            featureListContainer.appendChild(card);
+          }
+        }
+
+        if (featureCountSummary) {
+          featureCountSummary.textContent = "已显示 " + filtered.length + " / " + MOD_FEATURES.length + " 项已实装特性";
+        }
+      }
+
+      function openFeaturesModal() {
+        if (!modFeaturesModal) return;
+        renderFeatureList();
+        modFeaturesModal.classList.add("is-open");
+        if (featureSearchInput) {
+          window.setTimeout(function () { featureSearchInput.focus(); }, 30);
+        }
+      }
+
+      function closeFeaturesModal() {
+        if (!modFeaturesModal) return;
+        modFeaturesModal.classList.remove("is-open");
+        if (gameStarted && canvasEl) {
+          canvasEl.focus();
+        }
+      }
+
+      applySpeedMultiplier(loadSpeedPreference(), false);
+      if (toggleSpeedBtn) {
+        toggleSpeedBtn.addEventListener("click", function () {
+          applySpeedMultiplier(window._pvzSpeedMultiplier === 2 ? 1 : 2, true);
+        });
+      }
+      if (openFeaturesBtn) {
+        openFeaturesBtn.addEventListener("click", openFeaturesModal);
+      }
+      if (closeFeaturesModalBtn) {
+        closeFeaturesModalBtn.addEventListener("click", closeFeaturesModal);
+      }
+      if (doneFeaturesModalBtn) {
+        doneFeaturesModalBtn.addEventListener("click", closeFeaturesModal);
+      }
+      if (modFeaturesModal) {
+        modFeaturesModal.addEventListener("click", function (e) {
+          if (e.target === modFeaturesModal) closeFeaturesModal();
+        });
+      }
+      if (featureSearchInput) {
+        featureSearchInput.addEventListener("input", renderFeatureList);
+      }
+      if (clearFeatureSearchBtn) {
+        clearFeatureSearchBtn.addEventListener("click", function () {
+          if (featureSearchInput) {
+            featureSearchInput.value = "";
+            featureSearchInput.focus();
+          }
+          renderFeatureList();
+        });
+      }
+      if (featureTabsBar) {
+        const tabBtns = featureTabsBar.querySelectorAll(".feature-tab-btn");
+        for (let i = 0; i < tabBtns.length; i++) {
+          tabBtns[i].addEventListener("click", function () {
+            activeFeatureCategory = this.dataset.category || "all";
+            for (let j = 0; j < tabBtns.length; j++) {
+              const selected = tabBtns[j] === this;
+              tabBtns[j].classList.toggle("is-active", selected);
+              tabBtns[j].setAttribute("aria-selected", selected ? "true" : "false");
+            }
+            renderFeatureList();
+          });
+        }
+      }
 
       playthrough1Btn.addEventListener("click", function () {
         draftFinishedAdv = 0;
