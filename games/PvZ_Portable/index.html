@@ -666,7 +666,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261207d" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261207e" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1364,11 +1364,12 @@
               cleanStore.delete("wasm_v12");
               cleanStore.delete("wasm_v13");
               cleanStore.delete("wasm_v14");
+              cleanStore.delete("wasm_v15");
               cleanStore.delete("pak_v2");
               cleanStore.delete("zip_v2");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v15", "./pvz-portable.wasm?v=20261207d", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v16", "./pvz-portable.wasm?v=20261207e", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
