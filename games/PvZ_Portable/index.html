@@ -883,7 +883,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261208a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261208b" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -945,10 +945,11 @@
       const featureCountSummary = document.getElementById("featureCountSummary");
 
       const MOD_FEATURES = [
-        { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与 10s 冷却", meta: "全部 8 张紫卡 · 10s", desc: "移除紫卡前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；所有紫卡统一为 10s 冷却，图鉴同步显示 10s。" },
+        { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与快速冷却", meta: "香蒲 30s · 其余 7 张 10s", desc: "移除全部 8 张紫卡的前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；香蒲为 30s 冷却，其余 7 张紫卡统一为 10s 冷却，图鉴同步显示对应冷却。" },
+        { category: "zombie", kind: "system", name: "全局材质 · 江南游戏 PVZ2PAK 完结版", meta: "PvZ2 风格高清贴图 & 粒子音效", desc: "整包替换为江南游戏 PVZ2PAK 完结版（2020.7）材质、字体、动画粒子与音效资源，并补全 GOTY 兼容资源清单。" },
         { category: "zombie", kind: "system", name: "全局机制 · 阳光分档与网页二倍速", meta: "小25 / 普50 / 大75", desc: "调整阳光面值与掉落体系；网页顶部支持一键开启全游戏 2 倍速与随时浏览本特性表。" },
         { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
-        { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 极速首波", meta: "全模式 ~5 倍出怪 · 首波 4.5s", desc: "在原 Beta 级预算基础上再翻倍（相当于原版约 5 倍出怪量，突破单波 50 上限扩展至 120 只，旗帜波冲锋与泳池/屋顶突袭人数同步翻倍）；第一小波到来时间提前至 4.5s（开局几乎只来得及种下第一株向日葵）。" },
+        { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 极速首波", meta: "全模式 ~2.5 倍出怪 · 首波 4.5s", desc: "回调至 Beta 版密集出怪预算（全模式相当于原版约 2.5 倍出怪量，突破原版单波 50 上限，旗帜波冲锋与泳池/屋顶突袭人数保持同步缩放）；第一小波到来时间提前至 4.5s（开局几乎只来得及种下第一株向日葵）。" },
 
         { category: "offense", kind: "plant", name: "忧郁菇（曾哥）", meta: "250 阳光 · 5×5 · 10s", desc: "攻击与索敌范围扩展至以自身为中心的 5×5（25 格），并搭配中心放大＋外圈四向轮转紫雾孢子爆破动画。" },
         { category: "offense", kind: "plant", name: "豌豆射手", meta: "100 阳光 · 7.5s", desc: "射速随场上存活时间每 100 帧递增，最快提升至 0.5s/发，且头部发射动画速度同步加快。" },
@@ -961,7 +962,7 @@
         { category: "offense", kind: "plant", name: "大喷菇", meta: "175 阳光 · 7.5s", desc: "孢子喷吐延伸至整行贯穿伤害，命中附带小幅击退与整行紫色喷雾动画。" },
         { category: "offense", kind: "plant", name: "胆小菇", meta: "100 阳光 · 0.9s 基础", desc: "基础攻速加快至 0.9s/发，靠近僵尸低头躲藏状态下依然能持续射击。" },
         { category: "offense", kind: "plant", name: "仙人掌", meta: "125 阳光 · 7.5s", desc: "高/低姿态均改为发射可穿透的尖刺。" },
-        { category: "upgrade", kind: "plant", name: "香蒲（猫尾草）", meta: "300 阳光 · 10s", desc: "发射全屏追踪尖刺，单枚尖刺最多可连续穿透打击 3 个不同僵尸目标。" },
+        { category: "upgrade", kind: "plant", name: "香蒲（猫尾草）", meta: "300 阳光 · 30s", desc: "发射全屏追踪尖刺，单枚尖刺最多可连续穿透打击 3 个不同僵尸目标，冷却调整为 30s（无开局初冷）。" },
         { category: "offense", kind: "plant", name: "杨桃", meta: "225 阳光 · 7.5s", desc: "五星子弹命中僵尸后减速至低速并持续多段高频切割伤害。" },
         { category: "offense", kind: "plant", name: "玉米投手", meta: "100 阳光 · 7.5s", desc: "90% 高概率直接投掷黄油定身僵尸，其余投掷大型玉米炮。" },
         { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光 · 冰瓜冻 1s", desc: "卷心菜攻速提升（1.4s）；抛射的普通西瓜直伤改为 80 + 0.02×(目标本体血量上限 + 一类防具血量上限)（不含双发直弹、冰瓜与报纸/铁门等二类防具），并据此比例计算溅射伤害；冰瓜为 10s 紫卡冷却，群体冻结时间削减为 1s。" },
@@ -982,7 +983,7 @@
         { category: "utility", kind: "plant", name: "地刺 & 地刺王", meta: "100 / 225(10s) 阳光", desc: "普通地刺在场上存活满 60s 后自动成长蜕变为地刺王，且继承南瓜头 10 倍血量增益；地刺王可直接 10s 紫卡种植。" },
         { category: "utility", kind: "plant", name: "土豆地雷 / 墓碑吞噬者 / 魅惑菇 / 三叶草", meta: "25 / 0 / 150 / 100 阳光", desc: "土豆雷破甲且无需预热直接出土；墓碑吞噬者 0 阳光；魅惑菇亡语群体魅惑附近僵尸；三叶草额外减速全场僵尸。" },
 
-        { category: "upgrade", kind: "system", name: "紫卡统一重做清单（共 8 张）", meta: "全部 10s 冷却", desc: "机枪射手(375)、双子向日葵(125)、忧郁菇(250)、香蒲(300)、冰瓜(450)、吸金磁(175)、地刺王(225)、玉米加农炮(700) 统一为 10s 冷却且无开局灰锁。" },
+        { category: "upgrade", kind: "system", name: "紫卡统一重做清单（共 8 张）", meta: "香蒲 30s · 其余 10s", desc: "机枪射手(375)、双子向日葵(125)、忧郁菇(250)、冰瓜(450)、吸金磁(175)、地刺王(225)、玉米加农炮(700) 为 10s 冷却，香蒲(300) 为 30s 冷却；全部无前置依赖与开局灰锁。" },
 
         { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环 · 在场全体免控", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸在场时额外令全场所有僵尸乘 1.5 倍速，并令全体僵尸实时免疫及解除冰冻、减速、黄油定身、大喷击退、大蒜换道与魅惑等控制效果。" },
         { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "5400 本体 · 临界 90 · 破报免伤", desc: "本体血量提升至 5400（断头临界值仍为 90），破报前本体免疫所有伤害（不会被灰烬秒杀），破报后以 Beta 版高速狂暴冲刺并碾压植物。" },
@@ -1652,26 +1653,34 @@
               cleanStore.delete("wasm_v16");
               cleanStore.delete("wasm_v17");
               cleanStore.delete("wasm_v18");
+              cleanStore.delete("wasm_v19");
               cleanStore.delete("pak_v2");
+              cleanStore.delete("pak_v3");
               cleanStore.delete("zip_v2");
+              cleanStore.delete("zip_v3");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v19", "./pvz-portable.wasm?v=20261208a", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v20", "./pvz-portable.wasm?v=20261208b", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
             assetDb,
-            "pak_v3",
+            "pak_v4",
             [
-              "./assets/main.pak.part01.bin?v=20261201a",
-              "./assets/main.pak.part02.bin?v=20261201a"
+              "./assets/main.pak.part01.bin?v=20261208b",
+              "./assets/main.pak.part02.bin?v=20261208b",
+              "./assets/main.pak.part03.bin?v=20261208b",
+              "./assets/main.pak.part04.bin?v=20261208b",
+              "./assets/main.pak.part05.bin?v=20261208b",
+              "./assets/main.pak.part06.bin?v=20261208b",
+              "./assets/main.pak.part07.bin?v=20261208b"
             ],
-            "PVZOAT 主资源包",
+            "PVZ2PAK 主资源包",
             23,
             45,
-            30867354
+            97100880
           );
-          const zipBytes = await fetchBinaryWithIdbCache(assetDb, "zip_v3", "./assets/pvz_assets.zip?v=20261201a", "PVZOAT 骨骼配置包", 68, 12);
+          const zipBytes = await fetchBinaryWithIdbCache(assetDb, "zip_v4", "./assets/pvz_assets.zip?v=20261208b", "PVZ2PAK 骨骼配置包", 68, 12);
 
           setBootState("正在启动 WebAssembly 运行时…", "等待核心引擎就绪", 82);
           await window.moduleReadyPromise;
