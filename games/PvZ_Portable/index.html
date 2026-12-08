@@ -883,7 +883,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261207g" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261208a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -948,7 +948,7 @@
         { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与 10s 冷却", meta: "全部 8 张紫卡 · 10s", desc: "移除紫卡前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；所有紫卡统一为 10s 冷却，图鉴同步显示 10s。" },
         { category: "zombie", kind: "system", name: "全局机制 · 阳光分档与网页二倍速", meta: "小25 / 普50 / 大75", desc: "调整阳光面值与掉落体系；网页顶部支持一键开启全游戏 2 倍速与随时浏览本特性表。" },
         { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
-        { category: "zombie", kind: "system", name: "Beta 级波次出怪密度", meta: "全模式 ~2.5 倍出怪", desc: "大幅提高各模式波次点数预算（约 2.5 倍出怪量，旗帜波冲锋与泳池/屋顶突袭数量同步提升），带来接近 PvZ Beta 版的密集尸潮节奏。" },
+        { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 极速首波", meta: "全模式 ~5 倍出怪 · 首波 4.5s", desc: "在原 Beta 级预算基础上再翻倍（相当于原版约 5 倍出怪量，突破单波 50 上限扩展至 120 只，旗帜波冲锋与泳池/屋顶突袭人数同步翻倍）；第一小波到来时间提前至 4.5s（开局几乎只来得及种下第一株向日葵）。" },
 
         { category: "offense", kind: "plant", name: "忧郁菇（曾哥）", meta: "250 阳光 · 5×5 · 10s", desc: "攻击与索敌范围扩展至以自身为中心的 5×5（25 格），并搭配中心放大＋外圈四向轮转紫雾孢子爆破动画。" },
         { category: "offense", kind: "plant", name: "豌豆射手", meta: "100 阳光 · 7.5s", desc: "射速随场上存活时间每 100 帧递增，最快提升至 0.5s/发，且头部发射动画速度同步加快。" },
@@ -964,7 +964,7 @@
         { category: "upgrade", kind: "plant", name: "香蒲（猫尾草）", meta: "300 阳光 · 10s", desc: "发射全屏追踪尖刺，单枚尖刺最多可连续穿透打击 3 个不同僵尸目标。" },
         { category: "offense", kind: "plant", name: "杨桃", meta: "225 阳光 · 7.5s", desc: "五星子弹命中僵尸后减速至低速并持续多段高频切割伤害。" },
         { category: "offense", kind: "plant", name: "玉米投手", meta: "100 阳光 · 7.5s", desc: "90% 高概率直接投掷黄油定身僵尸，其余投掷大型玉米炮。" },
-        { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光", desc: "卷心菜攻速提升（1.4s）；抛射的普通西瓜直伤改为 80 + 0.02×(目标本体血量上限 + 一类防具血量上限)（不含双发直弹、冰瓜与报纸/铁门等二类防具），并据此比例计算溅射伤害；冰瓜为 10s 紫卡冷却。" },
+        { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光 · 冰瓜冻 1s", desc: "卷心菜攻速提升（1.4s）；抛射的普通西瓜直伤改为 80 + 0.02×(目标本体血量上限 + 一类防具血量上限)（不含双发直弹、冰瓜与报纸/铁门等二类防具），并据此比例计算溅射伤害；冰瓜为 10s 紫卡冷却，群体冻结时间削减为 1s。" },
         { category: "upgrade", kind: "plant", name: "玉米加农炮", meta: "700 阳光 · 10s · 全屏追踪辅炮", desc: "可直接在空置的水平双格地块直接种植（无需前置玉米投手），冷却大幅缩短至 10s；同时额外以 50 帧（0.5s）攻击间隔全图追踪发射 75% 玉米粒 / 25% 定身黄油子弹。" },
         { category: "offense", kind: "plant", name: "樱桃炸弹 & 毁灭菇 & 火爆辣椒", meta: "150 / 200 / 225 阳光", desc: "樱桃炸后若原格空闲自动种下土豆雷；毁灭菇 10000 破甲大爆炸（弹坑计时加快）；火爆辣椒呈 X 形跨行蔓烧（2500 伤害）。" },
         { category: "offense", kind: "plant", name: "窝瓜 & 大嘴花 & 缠绕水草", meta: "50 / 150 / 25 阳光", desc: "窝瓜首跳砸击后弹回原位可攻击 2 次；大嘴花缩短吞咽消化；缠绕水草可同时拖下左右共 3 格水域多名僵尸。" },
@@ -973,7 +973,7 @@
         { category: "utility", kind: "plant", name: "路灯花", meta: "50 阳光 · 全屏照明", desc: "种植费用改为 50 阳光，照亮并驱散全屏迷雾，且每隔约 23.5~25s 产出 1 颗 25 小阳光。" },
         { category: "utility", kind: "plant", name: "金盏花", meta: "50 阳光 · 90%金 / 10%钻", desc: "生产奖励升级为 90% 概率产出金币、10% 概率产出钻石。" },
         { category: "utility", kind: "plant", name: "花盆", meta: "0 阳光 · 7.5s", desc: "屋顶铺盆彻底免费（0 阳光）。" },
-        { category: "utility", kind: "plant", name: "坚果墙 & 高坚果墙", meta: "50 / 175 阳光", desc: "坚果墙死亡时原地触发一次樱桃炸弹爆炸；高坚果可拦截撑杆跳与橄榄球冲撞并反伤橄榄球 400 点。" },
+        { category: "utility", kind: "plant", name: "坚果墙 & 高坚果墙", meta: "50 / 175 阳光 · 反伤减半", desc: "坚果墙死亡时原地触发一次樱桃炸弹爆炸；高坚果可拦截撑杆/海豚/跳跳与橄榄球冲撞，全类反伤均降为原来的一半（冲撞与碾压反伤 200 点，啃咬每次反伤 5 点）。" },
         { category: "utility", kind: "plant", name: "火炬树桩", meta: "275 阳光 · 4000 血", desc: "血量提升至 4000，死亡时引燃并烧毁整行僵尸与梯子。" },
         { category: "utility", kind: "plant", name: "南瓜头", meta: "125 阳光 · 10 倍护盾", desc: "使内部植物最大血量翻 10 倍（多次套/换至多触发一次，含地刺蜕变），且南瓜存活期间内部植物始终保持满血与完好外观。" },
         { category: "utility", kind: "plant", name: "大蒜", meta: "75 阳光 · 右格光环换行", desc: "无论僵尸是否啃咬大蒜，只要踏入大蒜右侧第一格便触发厌恶反应与换行（兼顾各特殊僵尸平滑换道）。" },
@@ -984,11 +984,18 @@
 
         { category: "upgrade", kind: "system", name: "紫卡统一重做清单（共 8 张）", meta: "全部 10s 冷却", desc: "机枪射手(375)、双子向日葵(125)、忧郁菇(250)、香蒲(300)、冰瓜(450)、吸金磁(175)、地刺王(225)、玉米加农炮(700) 统一为 10s 冷却且无开局灰锁。" },
 
-        { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸存在时额外令全场所有僵尸再乘 1.5 倍速。" },
-        { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "临界 90 血 · 破报免伤", desc: "总血量不变前提下将报纸临界提前至剩余 90 血即狂暴，破报前本体免疫溢出伤害（不会被灰烬秒杀），破报后以 Beta 版高速冲刺。" },
+        { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环 · 在场全体免控", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸在场时额外令全场所有僵尸乘 1.5 倍速，并令全体僵尸实时免疫及解除冰冻、减速、黄油定身、大喷击退、大蒜换道与魅惑等控制效果。" },
+        { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "5400 本体 · 临界 90 · 破报免伤", desc: "本体血量提升至 5400（断头临界值仍为 90），破报前本体免疫所有伤害（不会被灰烬秒杀），破报后以 Beta 版高速狂暴冲刺并碾压植物。" },
         { category: "zombie", kind: "zombie", name: "铁栅门僵尸", meta: "铁桶 + 不可破铁门", desc: "自带 1100 血铁桶（可触发铁桶墓碑生成机制）与高达 2000 万血的几乎不可摧毁铁栅门，惧怕穿透/磁力菇与后方攻击。" },
-        { category: "zombie", kind: "zombie", name: "撑杆跳僵尸", meta: "越过整段连续植物", desc: "起跳后不再只跳 1 格，而是飞跃前方连续种植的所有植物直至最近空位（跳起前或途中仍会被高坚果半空拦截）。" },
-        { category: "zombie", kind: "zombie", name: "橄榄球僵尸", meta: "9700 头盔 · 2 倍速 · 践踏", desc: "头盔提升至 9700 血（破盔前本体不受伤）、移速翻倍、免疫大嘴花直接吞噬，并会直接践踏碾压遇到的第一个植物（被高坚果克制）。" },
+        { category: "zombie", kind: "zombie", name: "撑杆 / 潜水 / 冰车 / 跳跳", meta: "全员速度翻倍", desc: "撑杆跳（越过整段连续植物且跳前后全段 2 倍速）、潜水僵尸（陆地与水下均 2 倍速）、冰车僵尸（全程车速与轮速 2 倍）与跳跳僵尸（全段 2 倍速）均获得翻倍机动。" },
+        { category: "zombie", kind: "zombie", name: "海豚骑士僵尸", meta: "速度翻倍 · 无限跳过植物", desc: "岸上步行与水下骑乘速度全面翻倍，且在泳池中可无限次跃过水中植物而不丢失海豚，仅会被高坚果半空拦截坠落。" },
+        { category: "zombie", kind: "zombie", name: "扶梯僵尸", meta: "无限次搭梯", desc: "在坚果/高坚果/南瓜格放置梯子后保留手中梯子防具并继续携带前行，只要梯子未被破坏或磁力菇吸走即可一路无限次搭梯翻越。" },
+        { category: "zombie", kind: "zombie", name: "玩偶匣僵尸（小丑）", meta: "4 倍速 · 原距引爆", desc: "移动速度翻至原版 4 倍，同时按速度比例等比缩短爆发倒计时，确保奔跑至与原版大致相同的前线位置开盒自爆。" },
+        { category: "zombie", kind: "zombie", name: "矿工僵尸", meta: "270 本体 · 540 防具 · 出土无晕眩", desc: "维持 270 点本体血量，矿工头盔防具提升至 540 血；钻至底线出土后彻底移除晕眩硬直，落地瞬间即刻向右路植物反扑。" },
+        { category: "zombie", kind: "zombie", name: "蹦极僵尸", meta: "落地秒偷", desc: "俯冲落地后跳过 3s 待机等待直接以极速瞬间抓取并拎走目标植物（仍可被叶子保护伞实时弹飞防御）。" },
+        { category: "zombie", kind: "zombie", name: "投篮车僵尸", meta: "索敌最前排 · 命中随机召唤", desc: "改为优先攻击同行最前面（最右侧）的植物；每次命中未受保护伞拦截的植物格后，立刻在该格召唤：50% 瞬爆玩偶匣 / 25% 撑杆跳 / 20% 铁桶 / 5% 扶梯僵尸。" },
+        { category: "zombie", kind: "zombie", name: "巨人 & 红眼巨人僵尸", meta: "10000 / 30000 血 · 2 倍攻速 · 始终免控", desc: "普通巨人 10000 血、红眼巨人 30000 血（半血掷小鬼）；锤击砸地攻速翻倍（2×），且始终免疫冰冻、减速、黄油定身、击退、大蒜换道与魅惑等控制效果。" },
+        { category: "zombie", kind: "zombie", name: "橄榄球僵尸", meta: "9700 头盔 · 2 倍速 · 践踏", desc: "头盔提升至 9700 血（破盔前本体不受伤）、移速翻倍、免疫大嘴花直接吞噬，并会直接践踏碾压遇到的第一个植物（被高坚果反伤 200 点）。" },
         { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 六混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 25% 伴舞 / 25% 路障 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 巨人僵尸 破土登场。" }
       ];
       let activeFeatureCategory = "all";
@@ -1644,11 +1651,12 @@
               cleanStore.delete("wasm_v15");
               cleanStore.delete("wasm_v16");
               cleanStore.delete("wasm_v17");
+              cleanStore.delete("wasm_v18");
               cleanStore.delete("pak_v2");
               cleanStore.delete("zip_v2");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v18", "./pvz-portable.wasm?v=20261207g", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v19", "./pvz-portable.wasm?v=20261208a", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
