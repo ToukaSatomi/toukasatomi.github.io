@@ -883,7 +883,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261208b" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261208c" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -995,9 +995,9 @@
         { category: "zombie", kind: "zombie", name: "矿工僵尸", meta: "270 本体 · 540 防具 · 出土无晕眩", desc: "维持 270 点本体血量，矿工头盔防具提升至 540 血；钻至底线出土后彻底移除晕眩硬直，落地瞬间即刻向右路植物反扑。" },
         { category: "zombie", kind: "zombie", name: "蹦极僵尸", meta: "落地秒偷", desc: "俯冲落地后跳过 3s 待机等待直接以极速瞬间抓取并拎走目标植物（仍可被叶子保护伞实时弹飞防御）。" },
         { category: "zombie", kind: "zombie", name: "投篮车僵尸", meta: "索敌最前排 · 命中随机召唤", desc: "改为优先攻击同行最前面（最右侧）的植物；每次命中未受保护伞拦截的植物格后，立刻在该格召唤：50% 瞬爆玩偶匣 / 25% 撑杆跳 / 20% 铁桶 / 5% 扶梯僵尸。" },
-        { category: "zombie", kind: "zombie", name: "巨人 & 红眼巨人僵尸", meta: "10000 / 30000 血 · 2 倍攻速 · 始终免控", desc: "普通巨人 10000 血、红眼巨人 30000 血（半血掷小鬼）；锤击砸地攻速翻倍（2×），且始终免疫冰冻、减速、黄油定身、击退、大蒜换道与魅惑等控制效果。" },
+        { category: "zombie", kind: "zombie", name: "巨人 & 红眼巨人僵尸", meta: "10000 / 30000 血 · 2 倍攻速 · 冻缓击退免疫", desc: "普通巨人 10000 血、红眼巨人 30000 血（半血掷小鬼）；锤击砸地攻速翻倍（2×）；只免疫冰冻、减速、黄油定身与大喷击退，不免疫大蒜换道与魅惑（旗帜僵尸在场时则仍享全免控光环）。" },
         { category: "zombie", kind: "zombie", name: "橄榄球僵尸", meta: "9700 头盔 · 2 倍速 · 践踏", desc: "头盔提升至 9700 血（破盔前本体不受伤）、移速翻倍、免疫大嘴花直接吞噬，并会直接践踏碾压遇到的第一个植物（被高坚果反伤 200 点）。" },
-        { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 六混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 25% 伴舞 / 25% 路障 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 巨人僵尸 破土登场。" }
+        { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 六混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 25% 伴舞 / 25% 路障 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 橄榄球僵尸 破土登场。" }
       ];
       let activeFeatureCategory = "all";
 
@@ -1654,13 +1654,14 @@
               cleanStore.delete("wasm_v17");
               cleanStore.delete("wasm_v18");
               cleanStore.delete("wasm_v19");
+              cleanStore.delete("wasm_v20");
               cleanStore.delete("pak_v2");
               cleanStore.delete("pak_v3");
               cleanStore.delete("zip_v2");
               cleanStore.delete("zip_v3");
             } catch (err) {}
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v20", "./pvz-portable.wasm?v=20261208b", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v21", "./pvz-portable.wasm?v=20261208c", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
