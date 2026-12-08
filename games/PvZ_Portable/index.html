@@ -690,7 +690,7 @@
           <div class="pvz-progress-track">
             <div class="pvz-progress-fill" id="bootProgressFill"></div>
           </div>
-          <p class="pvz-boot-detail" id="bootDetail">首次加载需下载约 38 MB 游戏核心与素材并永久缓存至 IndexedDB，之后再次进入无需重新下载。</p>
+          <p class="pvz-boot-detail" id="bootDetail">首次加载需下载约 102 MB 游戏核心与素材并永久缓存至 IndexedDB，之后再次进入无需重新下载。</p>
           <div class="pvz-boot-error" id="bootErrorBox"></div>
           <button type="button" id="retryBootBtn" class="back-home-btn is-primary" style="display: none;">
             ↻ 重新装载
@@ -858,6 +858,7 @@
         }).then(function (result) {
           successCallback(result.instance);
         }).catch(function (err) {
+          window._pvzRuntimeAborted = true;
           window._rejectModuleReady(err);
         });
         return {};
@@ -866,6 +867,7 @@
         window._resolveModuleReady();
       },
       onAbort: function (msg) {
+        window._pvzRuntimeAborted = true;
         window._pvzLogs.push("[ABORT] " + String(msg || ""));
         window._rejectModuleReady(new Error(msg || "WebAssembly runtime aborted"));
       },
@@ -1620,9 +1622,59 @@
         }
       }
 
+      const AUTO_RETRY_DELAY_SEC = 5;
+      let autoRetryTimerId = null;
+      let autoRetryAttempt = 0;
+      let bootInFlight = false;
+
+      function clearAutoRetryTimer() {
+        if (autoRetryTimerId !== null) {
+          window.clearInterval(autoRetryTimerId);
+          autoRetryTimerId = null;
+        }
+      }
+
+      function triggerBootRetry() {
+        clearAutoRetryTimer();
+        if (window._pvzEngineScriptFailed || window._pvzRuntimeAborted) {
+          window.location.reload();
+          return;
+        }
+        bootGame();
+      }
+
+      function scheduleAutoRetry() {
+        clearAutoRetryTimer();
+        autoRetryAttempt += 1;
+        let remaining = AUTO_RETRY_DELAY_SEC;
+
+        function renderCountdown() {
+          setBootState(
+            "资源装载失败",
+            "网络异常，将在 " + remaining + " 秒后自动重试（第 " + autoRetryAttempt + " 次，也可点击下方按钮立即重试）",
+            0
+          );
+          retryBootBtn.textContent = "↻ 立即重试 (" + remaining + "s)";
+        }
+
+        renderCountdown();
+        autoRetryTimerId = window.setInterval(function () {
+          remaining -= 1;
+          if (remaining <= 0) {
+            triggerBootRetry();
+            return;
+          }
+          renderCountdown();
+        }, 1000);
+      }
+
       async function bootGame() {
+        if (bootInFlight) return;
+        bootInFlight = true;
+        clearAutoRetryTimer();
         bootErrorBox.classList.remove("is-visible");
         retryBootBtn.style.display = "none";
+        retryBootBtn.textContent = "↻ 重新装载";
         bootOverlay.classList.remove("is-hidden");
         setBootState("正在准备离线资源缓存…", "检查本地 IndexedDB 缓存状态", 4);
 
@@ -1660,6 +1712,9 @@
               cleanStore.delete("zip_v2");
               cleanStore.delete("zip_v3");
             } catch (err) {}
+          }
+          if (window._pvzEngineScriptFailed) {
+            throw new Error("无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试");
           }
           const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v21", "./pvz-portable.wasm?v=20261208c", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
@@ -1753,6 +1808,8 @@
           }
 
           setBootState("启动完成！", "即将进入草坪战场", 100);
+          clearAutoRetryTimer();
+          autoRetryAttempt = 0;
           resizeCanvas();
           window.addEventListener("resize", resizeCanvas);
           window.addEventListener("fullscreenchange", resizeCanvas);
@@ -1771,10 +1828,12 @@
           Module.callMain([]);
         } catch (err) {
           console.error("PvZ boot failed:", err);
-          setBootState("资源装载失败", "请检查网络或确认资源文件完整", 0);
           bootErrorBox.textContent = err && err.message ? err.message : String(err);
           bootErrorBox.classList.add("is-visible");
           retryBootBtn.style.display = "";
+          scheduleAutoRetry();
+        } finally {
+          bootInFlight = false;
         }
       }
 
@@ -2180,11 +2239,7 @@
         importSaveInput.value = "";
       });
       retryBootBtn.addEventListener("click", function () {
-        if (window._pvzEngineScriptFailed) {
-          window.location.reload();
-          return;
-        }
-        bootGame();
+        triggerBootRetry();
       });
 
       fullscreenBtn.addEventListener("click", function () {
