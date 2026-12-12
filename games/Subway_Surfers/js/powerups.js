@@ -115,6 +115,9 @@ function releaseJetPower() {
   jetLandRate = 0;
   jetWarned = false;
   jetGroundBlocked = false;
+  jetCoinClock = 0;
+  // 落地后不再有高空收集判定，清掉尚未飞到的空中金币
+  pickups = pickups.filter(function (c) { return !c.air; });
   if (activePower && activePower.type === 'jetpack') activePower = null;
   if (auxPower) {
     activePower = auxPower;

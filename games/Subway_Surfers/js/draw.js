@@ -240,12 +240,24 @@ function drawRoad() {
     }
   }
 
+  // 隧道中段：中间车道铺空白地坪，不画枕木与钢轨
+  for (let ti = 0; ti < tunnels.length; ti++) {
+    const t = tunnels[ti];
+    const z0 = Math.max(nearZ, t.zEnter);
+    const z1 = Math.min(55, t.zExit);
+    if (z1 <= z0 + 0.05) continue;
+    const a = proj(-0.5, 0, z0), b = proj(0.5, 0, z0);
+    const c = proj(0.5, 0, z1), d = proj(-0.5, 0, z1);
+    poly([a, b, c, d], theme.road);
+  }
+
   drawRails();
 }
 
 function drawSleepers(za, zb, theme) {
   const col = (theme || THEMES[env.theme] || THEMES[0]).sleeper;
   for (let l = 0; l < 3; l++) {
+    if (l === 1 && tunnelAtZ((za + zb) / 2)) continue;
     const lx = laneX(l);
     const a = proj(lx - 0.38, 0.02, za);
     const b = proj(lx + 0.38, 0.02, za);
@@ -268,6 +280,7 @@ function drawRails() {
       for (let s = 0; s < SEG; s++) {
         const z1 = zStart + (zEnd - zStart) * (s / SEG);
         const z2 = zStart + (zEnd - zStart) * ((s + 1) / SEG);
+        if (l === 1 && tunnelAtZ((z1 + z2) / 2)) continue;
         const p1 = proj(rx - 0.026, 0.055, z1);
         const p4 = proj(rx - 0.026, 0.055, z2);
         if (Math.abs(p1.y - p4.y) < 0.3 && s > 2) break;

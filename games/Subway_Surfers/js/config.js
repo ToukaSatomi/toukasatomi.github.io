@@ -73,7 +73,8 @@ const ROOF = {
   powerChance: 0.06,  // 长车顶生成道具的概率
   maxChain: 2,        // 连续车顶最多段数（1 = 只有斜坡车顶，不生成可跳车顶）
   rampSlow: 0.88,     // 跑上斜坡时的前进速度系数
-  grab: 0.16          // 空中落到平面车顶的抓地容差（比斜坡更严格）
+  grab: 0.16,         // 空中落到平面车顶的抓地容差（比斜坡更严格）
+  sneakerJump: 1.9    // 弹跳鞋跳跃倍率：足够越过车顶，可直接落上普通车厢
 };
 
 /* ---------- 开局教学（参考工程 tutorialChunk） ---------- */
@@ -89,6 +90,7 @@ const TUNNEL_CEIL = 4.4;     // 隧道净高
 const TUNNEL_HALF_W = 1.58;  // 隧道半宽（中间立柱 + 左右两条可走隧道）
 const TUNNEL_PILLAR_FIRST = 4.0;   // 洞内第一根立柱距入口
 const TUNNEL_PILLAR_GAP = 12.5;    // 立柱间距：中间车道可借此空隙躲车
+const TUNNEL_PILLAR_GAP_LONG = TUNNEL_PILLAR_GAP * 3; // 长隧道立柱间距 = 短隧道 ×3
 const TUNNEL_PILLAR_D = 0.5;       // 立柱沿 z 的厚度
 const TUNNEL_PILLAR_HW = 0.36;     // 立柱半宽
 const TUNNEL_LEN_MIN = 20;         // 短隧道长度下限（原隧道长度）
@@ -100,15 +102,18 @@ const TUNNEL_TRAIN_CHANCE = 0.62;  // 两根立柱之间出现一列短车的概
 
 /* ---------- 喷气背包参数（集中定义，调这里即可） ---------- */
 const JET = {
-  spawnWeight: 12,       // 刷新权重：低于磁铁 26 / 双倍 24，高于钥匙 8
+  spawnWeight: 5,        // 刷新权重：与滑板、弹跳鞋同为 5
   maxOnScreen: 1,        // 同一屏幕最多同时存在 1 个喷气背包
   duration: 7,           // 飞行持续时间（秒），默认 6~8
   takeoffTime: 0.32,     // 从地面平滑升到巡航高度的时间（0.2~0.4 秒）
   landTime: 0.9,         // 从巡航高度平滑降到地面的时间
-  cruiseAlt: 3.4,        // 巡航高度（高于车厢顶部）
-  minAlt: 2.6,           // 飞行中的最低高度（仍高于车顶）
-  maxAlt: 6.2,           // 最大飞行高度
+  cruiseAlt: 6.8,        // 巡航高度（翻倍后的高空）
+  minAlt: 5.2,           // 飞行中的最低高度（仍高于车顶）
+  maxAlt: 12.4,          // 最大飞行高度（翻倍）
   tunnelClear: 5.35,     // 飞越隧道所需的脚下高度（高于隧道拱顶）
+  speedMult: 4,          // 飞行中的前进速度倍率
+  coinInterval: 0.06,    // 高空金币每批间隔（秒）
+  coinZ: 46,             // 高空金币生成距离
   climbSpeed: 6.0,       // 按 ↑ 时的上升速度（世界单位/秒）
   sinkSpeed: 5.0,        // 按 ↓ 时的下降速度
   altitudeStep: 1.15,    // 每次点按 ↑ / ↓ 调整的目标高度
@@ -134,9 +139,10 @@ const POWER_INFO = {
   key:        { name: '复活钥匙', glyph: '钥', dur: 0,  color: '#ff6b8a' }
 };
 const POWER_WEIGHTS = [
-  ['magnet', 26], ['double', 24], ['sneakers', 18],
-  ['jetpack', JET.spawnWeight], ['skateboard', 12], ['key', 8]
+  ['magnet', 10], ['double', 10], ['sneakers', 5],
+  ['jetpack', JET.spawnWeight], ['skateboard', 5], ['key', 1]
 ];
+/* 钥匙 : 滑板 : 喷气背包 : 磁铁 : 双倍 = 1 : 5 : 5 : 10；弹跳鞋按 5 保留刷新 */
 const MAGNET_RANGE = 14;
 
 /* ---------- 环境：昼夜 4 个色板关键帧 ---------- */

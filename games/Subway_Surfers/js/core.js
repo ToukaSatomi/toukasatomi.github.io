@@ -194,6 +194,7 @@ let jetTargetY = 0;         // 飞行目标高度（受升降速度和上限限�
 let jetLandRate = 0;        // 本次降落的下降速度
 let jetWarned = false;      // 本次飞行是否已发出“燃料不足”预警
 let jetGroundBlocked = false; // 降落时当前车道正下方不安全
+let jetCoinClock = 0;       // 飞行中高空金币的生成计时
 let shield = false;         // 滑板护盾
 let hasKey = false;         // 复活钥匙
 let reviveUsed = false;     // 每局只能用一次钥匙

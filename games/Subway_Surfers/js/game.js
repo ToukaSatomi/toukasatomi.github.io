@@ -45,6 +45,7 @@ function resetGame() {
   jetLandRate = 0;
   jetWarned = false;
   jetGroundBlocked = false;
+  jetCoinClock = 0;
   shield = false;
   hasKey = false;
   reviveUsed = false;
@@ -215,6 +216,7 @@ function reviveGame() {
   jetLandRate = 0;
   jetWarned = false;
   jetGroundBlocked = false;
+  jetCoinClock = 0;
   shield = false;
 
   // 清掉撞到身边的车与隧道入口，避免复活即死
@@ -292,7 +294,7 @@ function tryJump() {
   onGround = false;
   sliding = false;
   slideTimer = 0;
-  const boost = powerActive('sneakers') ? 1.28 : 1;
+  const boost = powerActive('sneakers') ? ROOF.sneakerJump : 1;
   vy = JUMP_V * boost;
   sfx('jump');
 }
@@ -708,6 +710,15 @@ function tunnelActive() {
   return null;
 }
 
+/** 指定 z 是否处在某条隧道内（画空白地坪 / 清理中道列车用） */
+function tunnelAtZ(z) {
+  for (let i = 0; i < tunnels.length; i++) {
+    const t = tunnels[i];
+    if (z >= t.zEnter && z <= t.zExit) return t;
+  }
+  return null;
+}
+
 function inTunnel() {
   return !!tunnelActive();
 }
@@ -721,9 +732,11 @@ function tunnelCoversSpawn() {
 }
 
 function buildTunnel(zEnter, len, side, isLong) {
-  // 中柱间隔出现：中间车道在两根立柱之间可以通行，撞柱才致命
+  // 中柱间隔出现：中间车道在两根立柱之间可以通行，撞柱才致命。
+  // 长隧道的立柱间距放大到 3 倍，中间避难走廊更长。
   const pillarOffs = [];
-  for (let off = TUNNEL_PILLAR_FIRST; off < len - 2; off += TUNNEL_PILLAR_GAP) pillarOffs.push(off);
+  const pillarGap = isLong ? TUNNEL_PILLAR_GAP_LONG : TUNNEL_PILLAR_GAP;
+  for (let off = TUNNEL_PILLAR_FIRST; off < len - 2; off += pillarGap) pillarOffs.push(off);
 
   const t = {
     zEnter: zEnter, zExit: zEnter + len, len: len, side: side,
@@ -891,6 +904,7 @@ function trainTopAt(o, x) {
   }
   if (zn > 0.45) return -1;
   if (o.long) return h;  // 无斜坡的长车顶：只能从另一段车顶跳过来
+  if (powerActive('sneakers')) return h; // 弹跳鞋：普通静止车厢顶也能落脚
   return -1;
 }
 
@@ -997,7 +1011,10 @@ function fatal(kind, o) {
 function update(dt) {
   // 速度随距离提升；在斜坡上略微减速（参数 ROOF.rampSlow）
   speed = BASE_SPEED + Math.min(MAX_SPEED - BASE_SPEED, traveled * SPEED_GAIN);
-  const dz = speed * dt * (rampTrain ? ROOF.rampSlow : 1);
+  // 喷气飞行阶段：世界推进速度提高到 4 倍（起飞的 0.32 秒保持原速）
+  const flying = jetActive() && (jetPhase === 'fly' || jetPhase === 'glide' || jetPhase === 'landing');
+  const speedMult = flying ? JET.speedMult : 1;
+  const dz = speed * speedMult * dt * (rampTrain ? ROOF.rampSlow : 1);
   traveled += dz;
   curve = Math.sin(traveled * 0.008) * 1.2;
 
@@ -1058,11 +1075,33 @@ function update(dt) {
   refreshBuffs();
   const jet = jetActive();
 
+  // 高空金币：飞行阶段沿航线持续铺金，落地前停止
+  if (jet && (jetPhase === 'fly' || jetPhase === 'glide')) {
+    jetCoinClock -= dt;
+    if (jetCoinClock <= 0) {
+      jetCoinClock = JET.coinInterval;
+      const z0 = JET.coinZ + Math.random() * 6;
+      const y0 = Math.max(playerY + 0.25, JET.cruiseAlt * 0.9);
+      for (let l = 0; l < 3; l++) {
+        pickups.push({
+          kind: 'coin', x: laneX(l), y: y0 + (l === 1 ? 0.3 : 0),
+          z: z0 + (l === 1 ? 1.6 : 0), spin: Math.random() * 6.283,
+          seed: Math.random() * 10, dead: false, air: true
+        });
+      }
+    }
+  } else {
+    jetCoinClock = 0;
+  }
+
   // 镜头：踩车顶 / 喷气时抬高，方便看清；飞得越高镜头抬得越多
-  const jetLift = jet ? 1.35 + Math.max(0, playerY - JET.cruiseAlt) * 0.95 : 0;
+  const jetLift = jet
+    ? (JET.cruiseAlt + 0.7 - CAM_HEIGHT) * clamp(playerY / JET.cruiseAlt, 0, 1) +
+      Math.max(0, playerY - JET.cruiseAlt) * 0.95
+    : 0;
   const camGoal = CAM_HEIGHT + (roofTrain ? roofHeightOf(roofTrain) * 1.1 + 0.2 : 0) +
     (rampTrain ? playerY * 0.55 : 0) + jetLift;
-  camY += (camGoal - camY) * Math.min(1, dt * 4.2);
+  camY += (camGoal - camY) * Math.min(1, dt * (jet ? 7 : 4.2));
 
   // 平滑换道（飞行中使用 JET.laneSpeed 单独调节）
   playerX += (targetX - playerX) * Math.min(1, dt * (jet ? JET.laneSpeed : 16));
@@ -1167,6 +1206,30 @@ function update(dt) {
     }
   } else {
     playerY = 0;
+  }
+
+  // 弹跳鞋：上升阶段越过车顶高度时直接抓住车顶，随车行驶
+  if (powerActive('sneakers') && !onGround && !jetActive() && !roofTrain && !rampTrain && vy > 0) {
+    for (let i = 0; i < obstacles.length; i++) {
+      const o = obstacles[i];
+      if (o.type !== 'full' || o.broken || o.ghost || o.moving) continue;
+      if (Math.abs(playerX - o.x) > 0.58) continue;
+      const zn = o.z - o.depth / 2, zf = o.z + o.depth / 2;
+      if (zf < -0.45 || zn > 0.45) continue;
+      const h = roofHeightOf(o);
+      if (playerY < h) continue;
+      playerY = h;
+      vy = 0;
+      onGround = true;
+      roofTrain = o;
+      airMoves = 0;
+      airStartX = playerX;
+      jumpFromRoof = null;
+      flash = Math.max(flash, 0.16);
+      spawnFloat(playerX, playerY - 0.35, 0, '车顶！', '#7ce0b0');
+      sfx('move');
+      break;
+    }
   }
 
   // 跳跃不能登上普通车顶：身体进入车厢范围即判定撞车
@@ -1291,6 +1354,21 @@ function update(dt) {
     o.lastStep = step;
     o.z -= step;
 
+    // 隧道中段是立柱之间的避难走廊：中间车道不允许列车穿过
+    if (o.lane === 1 && o !== roofTrain && !o.broken && !o.ghost) {
+      const zn = o.z - o.depth / 2;
+      if (zn > 2.5) {
+        for (let ti = 0; ti < tunnels.length; ti++) {
+          const t = tunnels[ti];
+          if (o.z + o.depth / 2 > t.zEnter + 0.5 && zn < t.zExit - 0.5) {
+            o.dead = true;
+            break;
+          }
+        }
+        if (o.dead) continue;
+      }
+    }
+
     // 迎面车接近时鸣笛一次
     if (o.moving && !o.tunnel && !o.horned && o.z - o.depth / 2 < 45) {
       o.horned = true;
@@ -1396,7 +1474,8 @@ function update(dt) {
     }
 
     const inBody = jet || (c.y > playerY - 0.35 && c.y < playerY + 2.05);
-    if (c.z < 0.9 && c.z > -0.9 && Math.abs(c.x - playerX) < 0.66 && inBody) {
+    const coinWin = jet ? 1.5 : 0.9;   // 飞行 4 倍速时放宽拾取窗口，避免跨帧漏金币
+    if (c.z < coinWin && c.z > -coinWin && Math.abs(c.x - playerX) < 0.66 && inBody) {
       c.dead = true;
       coinCount++;
       coinStreak = coinStreakT > 0 ? coinStreak + 1 : 1;
@@ -1439,6 +1518,8 @@ function checkHit(o) {
     if (o === roofTrain) return false;
     // 仅限“从另一段车顶起跳”且脚已高于目标车顶：视为从车头上方越过
     if (jumpFromRoof && playerY >= roofHeightOf(o) - 0.06) return false;
+    // 弹跳鞋高跳：脚已高于车顶时从车头上方越过并落到车顶
+    if (powerActive('sneakers') && playerY >= roofHeightOf(o) - 0.06) return false;
     return true;                                // 平地跳向车头仍然撞车
   }
   return false;
