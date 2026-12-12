@@ -4,6 +4,19 @@
     "literature": [],
     "games": [
       {
+        "name": "Subway_Surfers",
+        "path": "games/Subway_Surfers",
+        "targetUrl": "./games/Subway_Surfers/index.html",
+        "articleTitle": "地铁跑酷 · Canvas",
+        "desc": "Canvas 2D 三车道无尽跑酷：列车与隧道、斜坡车顶跳跃，磁铁/双倍/喷气背包等道具，支持键盘、触屏与鼠标操作",
+        "date": "2026-12-12",
+        "tags": [
+          "跑酷",
+          "Canvas 2D",
+          "无尽模式"
+        ]
+      },
+      {
         "name": "PvZ_Portable",
         "path": "games/PvZ_Portable",
         "targetUrl": "./games/PvZ_Portable/index.html",

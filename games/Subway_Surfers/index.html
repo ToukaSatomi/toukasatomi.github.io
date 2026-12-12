@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef4fa" />
+  <title>地铁跑酷 · Canvas | TM_Sharweek</title>
+  <meta name="post-title" content="地铁跑酷 · Canvas" />
+  <meta name="description" content="Canvas 2D 三车道无尽跑酷：列车与隧道、斜坡车顶跳跃，磁铁/双倍/喷气背包等道具，支持键盘、触屏与鼠标操作" />
+  <meta name="post-date" content="2026-12-12" />
+  <meta name="post-tags" content="跑酷,Canvas 2D,无尽模式" />
+  <link rel="preconnect" href="https://cdn.luogu.com.cn" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="../../style.css?v=20261129c" />
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <!-- 顶部信息栏 -->
+  <div id="hud">
+    <div class="hud-group">
+      <div class="pill"><span class="pill-label">分数</span><span class="pill-value" id="scoreVal">0</span><span class="mult-tag" id="multVal">×1</span></div>
+      <div class="pill coin-pill" aria-label="金币"><span class="coin-ico"></span><span class="pill-value coin" id="coinVal">0</span></div>
+      <div class="pill" id="bestPill"><span class="pill-label">最高</span><span class="pill-value" id="bestVal">0</span></div>
+    </div>
+    <div class="hud-group">
+      <div class="pill"><span class="pill-label">生命</span><span class="pill-value hearts" id="lifeVal"></span></div>
+      <button id="soundBtn" class="icon-btn" type="button" aria-label="音效开关">♪</button>
+      <button id="pauseBtn" class="icon-btn" type="button" aria-label="暂停游戏"><span class="pause-icon"></span></button>
+    </div>
+  </div>
+
+  <!-- 道具 / 护盾状态 -->
+  <div id="buffBar" aria-live="off"></div>
+
+  <!-- 居中提示 -->
+  <div id="toast" role="status"></div>
+
+  <!-- 屏幕按钮（手机 / 触屏 / 鼠标均可点） -->
+  <div id="controls">
+    <div class="pad">
+      <button class="tbtn" type="button" data-act="left" aria-label="向左换道">&#8592;</button>
+      <button class="tbtn" type="button" data-act="right" aria-label="向右换道">&#8594;</button>
+    </div>
+    <div class="pad">
+      <button class="tbtn" type="button" data-act="slide" aria-label="滑铲">&#8595;</button>
+      <button class="tbtn" type="button" data-act="jump" aria-label="跳跃">&#8593;</button>
+    </div>
+  </div>
+
+  <!-- 开始界面 -->
+  <div id="startScreen" class="overlay">
+    <div class="card">
+      <div class="hero">
+        <canvas id="avatar" width="128" height="128" aria-hidden="true"></canvas>
+        <div class="hero-text">
+          <div class="logo">地铁跑酷</div>
+          <p class="subtitle">三车道 · 列车与隧道 · 道具 · 昼夜天气</p>
+          <p class="subtitle bank-line">存钱罐：<b id="bankVal">0</b> 金币</p>
+        </div>
+      </div>
+      <ul class="tips">
+        <li><b>&#8592; &#8594; / A D</b><span>左右换道</span></li>
+        <li><b>&#8593; / W / 空格</b><span>跳跃（越过矮障碍）</span></li>
+        <li><b>&#8595; / S</b><span>滑铲（期间不能换道）</span></li>
+        <li class="touch"><b>滑动屏幕</b><span>左右换道 / 上滑跳 / 下滑铲</span></li>
+        <li><b>斜坡车厢</b><span>只有斜坡能上车顶，到尽头会自动落地</span></li>
+        <li><b>喷气背包</b><span>飞行 7 秒：← → 换道，↑ 升高，↓ 降落；遇隧道先升高</span></li>
+        <li><b>道具</b><span>磁铁 / 双倍 / 弹跳鞋 / 喷气 / 护盾 / 钥匙</span></li>
+        <li><b>分数倍率</b><span>每 800 米 +1，最高 ×6</span></li>
+        <li><b>隧道</b><span>分短隧道 / 长隧道，立柱间隔出现，可进中间躲车</span></li>
+      </ul>
+      <button id="startBtn" class="btn" type="button">开始游戏</button>
+      <p class="footnote">键盘 · 手机触屏 · 电脑触屏 · 鼠标拖动 · 屏幕按钮均支持<br>角色 / 列车 / 金币 / 街景 / 音乐素材：RailRush（AI 生成，仅供个人练习）<br>非官方同人练习作品，与 SYBO Games 无关</p>
+      <a class="back-home-btn is-primary" href="../../index.html" style="margin-top:12px;">← 返回 TM_Sharweek 首页</a>
+    </div>
+  </div>
+
+  <!-- 暂停界面 -->
+  <div id="pauseScreen" class="overlay hidden">
+    <div class="card">
+      <div class="logo small">已暂停</div>
+      <p class="subtitle">休息一下，随时继续</p>
+      <button id="resumeBtn" class="btn" type="button">继续游戏</button>
+      <p class="footnote">按 Esc / P 也可以继续</p>
+      <a class="back-home-btn" href="../../index.html" style="margin-top:10px;">← 返回 TM_Sharweek 首页</a>
+    </div>
+  </div>
+
+  <!-- 游戏结束界面 -->
+  <div id="overScreen" class="overlay hidden">
+    <div class="card">
+      <div class="logo small">游戏结束</div>
+      <div class="score-row">
+        <div class="score-box"><span>本局分数</span><strong id="finalScore">0</strong><em class="coin-sub">金币 <b id="finalCoins">0</b></em></div>
+        <div class="score-box"><span>最高分</span><strong id="finalBest">0</strong></div>
+      </div>
+      <p id="newRecord" class="new-record hidden">★ 新纪录！</p>
+      <button id="reviveBtn" class="btn revive hidden" type="button">使用钥匙复活</button>
+      <button id="restartBtn" class="btn" type="button">重新开始</button>
+      <p class="footnote">点击按钮或按 Enter 重新开始</p>
+      <a class="back-home-btn" href="../../index.html" style="margin-top:10px;">← 返回 TM_Sharweek 首页</a>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/chunks.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/game.js"></script>
+<script src="js/powerups.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
