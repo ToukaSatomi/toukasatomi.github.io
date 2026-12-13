@@ -904,7 +904,8 @@ function trainTopAt(o, x) {
   }
   if (zn > 0.45) return -1;
   if (o.long) return h;  // 无斜坡的长车顶：只能从另一段车顶跳过来
-  if (powerActive('sneakers')) return h; // 弹跳鞋：普通静止车厢顶也能落脚
+  // 弹跳鞋或从任意车顶起跳时，普通静止车厢顶也可以落脚、继续奔跑
+  if (jumpFromRoof || powerActive('sneakers')) return h;
   return -1;
 }
 
@@ -1421,11 +1422,11 @@ function update(dt) {
     const zf = roofTrain.z + roofTrain.depth / 2;
     if (zf < 4.5 && hintCd <= 0) {
       hintCd = 2.4;
-      // 前方是否还有一段可落脚的车顶
+      // 前方是否还有一段可落脚的车顶（普通静止车厢顶也可以继续跳）
       let next = null;
       for (let i = 0; i < obstacles.length; i++) {
         const p = obstacles[i];
-        if (p === roofTrain || !p.long || p.broken || p.ghost) continue;
+        if (p === roofTrain || p.type !== 'full' || p.broken || p.ghost || p.moving) continue;
         const pn = p.z - p.depth / 2;
         if (pn < zf - 0.2) continue;
         if (!next || pn < next.z - next.depth / 2) next = p;
