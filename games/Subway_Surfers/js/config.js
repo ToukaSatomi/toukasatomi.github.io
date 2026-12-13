@@ -223,69 +223,405 @@ const laneX = (lane) => (lane - 1) * LANE_GAP;
  *  任何一张图缺失都不会报错，会自动回退到内置矢量画法。
  * ------------------------------------------------------------ */
 /* ---- 素材版本：更新素材后改这里，强制浏览器重新拉取 ---- */
-const ASSET_VER = '?v=20261213a';
+const ASSET_VERSION = '20261213a';
+const ASSET_VER = '?v=' + ASSET_VERSION;
 
-/** 创建图片：加载失败时带随机参数重试一次，避免缓存了错误响应 */
+/* 单文件版会注入 data: URI；多文件版继续用相对路径 */
+function assetSrc(path) {
+  const embedded = window.GAME_EMBEDDED_ASSETS;
+  if (embedded && embedded[path]) return embedded[path];
+  return path + ASSET_VER;
+}
+
+function assetIsInline(src) {
+  return /^(data|blob):/i.test(src);
+}
+
+/* ------------------------------------------------------------
+ * 弱网素材加载
+ * 1) 优先读 Cache Storage（同一版本只下载一次）
+ * 2) 同源加载失败后自动切换 jsDelivr 镜像（gcore / testingcf）
+ * 3) 每次请求有超时，失败按退避重试
+ * 4) 网络恢复 / 页面重新可见时，再次尝试未完成的贴图
+ * ------------------------------------------------------------ */
+const ASSET_CACHE_NAME = 'subway-assets-' + ASSET_VERSION;
+/* 仓库/游戏路径变更时，这里也要同步修改 */
+const ASSET_CDN_BASES = [
+  'https://gcore.jsdelivr.net/gh/ToukaSatomi/toukasatomi.github.io@main/games/Subway_Surfers/',
+  'https://testingcf.jsdelivr.net/gh/ToukaSatomi/toukasatomi.github.io@main/games/Subway_Surfers/'
+];
+const ASSET_RETRY_DELAYS = [0, 700, 1600, 3200, 6000, 10000, 15000, 22000];
+const ASSET_MAX_ATTEMPTS = 9;
+const ASSET_TIMEOUT = 7000;
+const assetSprites = [];
+const assetStartedAt = Date.now();
+let assetStatusTimer = 0;
+
+function assetCanFetch() {
+  return (location.protocol === 'http:' || location.protocol === 'https:') &&
+    typeof fetch === 'function';
+}
+
+function assetSources(src) {
+  const list = [src];
+  if (!assetIsInline(src) && (location.protocol === 'http:' || location.protocol === 'https:')) {
+    const rel = src.replace(/^\.\//, '');
+    for (let i = 0; i < ASSET_CDN_BASES.length; i++) list.push(ASSET_CDN_BASES[i] + rel);
+  }
+  return list;
+}
+
+function assetCacheSupported() {
+  return typeof caches !== 'undefined' && typeof Response !== 'undefined';
+}
+
+function assetCacheOpen() {
+  if (!assetCacheSupported()) return Promise.resolve(null);
+  return caches.open(ASSET_CACHE_NAME).catch(function () { return null; });
+}
+
+function assetCacheCleanup() {
+  if (!assetCacheSupported()) return;
+  caches.keys().then(function (keys) {
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      if (k.indexOf('subway-assets-') === 0 && k !== ASSET_CACHE_NAME) caches.delete(k);
+    }
+  }).catch(function () {});
+}
+
+function assetCacheLookup(urls) {
+  return assetCacheOpen().then(function (cache) {
+    if (!cache) return null;
+    let chain = Promise.resolve(null);
+    urls.forEach(function (url) {
+      chain = chain.then(function (found) {
+        if (found) return found;
+        return cache.match(url).then(function (res) {
+          if (!res || !res.ok) return null;
+          return res.blob().then(function (blob) {
+            return blob && blob.size ? { url: url, blob: blob } : null;
+          }).catch(function () { return null; });
+        });
+      });
+    });
+    return chain;
+  }).catch(function () { return null; });
+}
+
+function assetCachePut(url, blob) {
+  if (!assetCacheSupported()) return;
+  assetCacheOpen().then(function (cache) {
+    if (!cache) return;
+    const headers = { 'Content-Type': blob.type || 'image/png' };
+    cache.put(url, new Response(blob, { headers: headers })).catch(function () {});
+  }).catch(function () {});
+}
+
+function assetCacheDelete(url) {
+  assetCacheOpen().then(function (cache) {
+    if (cache) return cache.delete(url);
+  }).catch(function () {});
+}
+
+function assetRetryUrl(url, n) {
+  if (!n) return url;
+  return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'r=' + n + '_' + Date.now();
+}
+
+function applyBlobToSprite(state, blob) {
+  return new Promise(function (resolve, reject) {
+    const img = state.img;
+    const objUrl = URL.createObjectURL(blob);
+    let settled = false;
+    function cleanup() { img.onload = null; img.onerror = null; }
+    img.onload = function () {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      resolve(objUrl);
+    };
+    img.onerror = function () {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      URL.revokeObjectURL(objUrl);
+      reject(new Error('decode'));
+    };
+    img.src = objUrl;
+  });
+}
+
+function applyDirectToSprite(state, url) {
+  return new Promise(function (resolve, reject) {
+    const img = state.img;
+    let settled = false;
+    const timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      img.onload = null;
+      img.onerror = null;
+      img.src = '';
+      reject(new Error('timeout'));
+    }, ASSET_TIMEOUT);
+    img.onload = function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve();
+    };
+    img.onerror = function () {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      reject(new Error('load'));
+    };
+    img.src = url;
+  });
+}
+
+function fetchAssetBlob(url) {
+  return new Promise(function (resolve, reject) {
+    if (typeof fetch !== 'function') { reject(new Error('no-fetch')); return; }
+    let ctrl = null;
+    try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+    const timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ASSET_TIMEOUT);
+    fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.blob();
+    }).then(function (blob) {
+      clearTimeout(timer);
+      if (!blob || !blob.size) throw new Error('empty');
+      resolve(blob);
+    }).catch(function (err) {
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+function finishAsset(state) {
+  if (state.ok) return;
+  state.ok = true;
+  state.done = true;
+  if (state.timer) {
+    clearTimeout(state.timer);
+    state.timer = 0;
+  }
+  if (state.onload) {
+    try { state.onload(); } catch (e) { /* 忽略贴图回调异常 */ }
+  }
+  queueAssetStatus();
+}
+
+function scheduleAssetAttempt(state, immediate) {
+  if (state.ok || state.done || state.loading || state.checking || state.timer) return;
+  if (state.attempt >= ASSET_MAX_ATTEMPTS) { state.done = true; return; }
+  const delay = immediate ? 0 :
+    ASSET_RETRY_DELAYS[Math.min(state.attempt - 1, ASSET_RETRY_DELAYS.length - 1)];
+  state.timer = setTimeout(function () {
+    state.timer = 0;
+    runAssetAttempt(state);
+  }, delay);
+}
+
+function runAssetAttempt(state) {
+  if (state.ok || state.done || state.loading) return;
+  if (assetCanFetch() && !navigator.onLine) return;   // 恢复联网时由 online 事件重新启动
+  const candidate = state.candidates[state.attempt % state.candidates.length];
+  const attemptNo = state.attempt++;
+  const inline = assetIsInline(candidate);
+  const url = inline ? candidate : assetRetryUrl(candidate, attemptNo);
+  state.loading = true;
+  let task;
+  if (inline) {
+    task = applyDirectToSprite(state, url);
+  } else if (assetCanFetch()) {
+    task = fetchAssetBlob(url).then(function (blob) {
+      return applyBlobToSprite(state, blob).then(function () {
+        assetCachePut(candidate, blob);
+      });
+    });
+  } else {
+    task = applyDirectToSprite(state, url);
+  }
+  task.then(function () {
+    state.loading = false;
+    finishAsset(state);
+  }).catch(function () {
+    state.loading = false;
+    scheduleAssetAttempt(state, false);
+    queueAssetStatus();
+  });
+}
+
+function startAssetLoad(state) {
+  if (state.ok || state.loading || state.checking || state.timer) return;
+  state.done = false;
+  if (assetIsInline(state.candidates[0]) || !assetCacheSupported()) {
+    scheduleAssetAttempt(state, true);
+    return;
+  }
+  state.checking = true;
+  assetCacheLookup(state.candidates).then(function (hit) {
+    state.checking = false;
+    if (state.ok) return;
+    if (!hit) {
+      scheduleAssetAttempt(state, true);
+      return;
+    }
+    state.loading = true;
+    applyBlobToSprite(state, hit.blob).then(function () {
+      state.loading = false;
+      finishAsset(state);
+    }).catch(function () {
+      state.loading = false;
+      assetCacheDelete(hit.url);
+      scheduleAssetAttempt(state, true);
+    });
+  }).catch(function () {
+    state.checking = false;
+    scheduleAssetAttempt(state, true);
+  });
+}
+
+function retryPendingAssets() {
+  for (let i = 0; i < assetSprites.length; i++) {
+    const s = assetSprites[i];
+    if (s.ok || s.loading || s.checking || s.timer) continue;
+    s.attempt = 0;
+    s.done = false;
+    startAssetLoad(s);
+  }
+  queueAssetStatus();
+}
+
+/** 开始界面上的弱网提示：全部贴图加载完成后自动隐藏 */
+function updateAssetStatus() {
+  const el = document.getElementById('assetState');
+  if (!el) return;
+  let pending = 0, retrying = 0, failed = 0;
+  for (let i = 0; i < assetSprites.length; i++) {
+    const s = assetSprites[i];
+    if (s.ok) continue;
+    pending++;
+    if (s.done) failed++;
+    if (s.attempt > 0) retrying++;
+  }
+  if (!pending) {
+    el.classList.add('hidden');
+    el.classList.remove('retry');
+    return;
+  }
+  if (Date.now() - assetStartedAt < 1500) {
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  if (failed > 0) {
+    el.textContent = '部分素材未加载，联网后会自动重试';
+    el.classList.add('retry');
+  } else if (retrying > 0) {
+    el.textContent = '网络较慢，正在重试素材…';
+    el.classList.add('retry');
+  } else {
+    el.textContent = '素材加载中…';
+    el.classList.remove('retry');
+  }
+}
+
+function queueAssetStatus() {
+  if (assetStatusTimer) return;
+  assetStatusTimer = setTimeout(function () {
+    assetStatusTimer = 0;
+    updateAssetStatus();
+  }, 120);
+}
+
+/** 创建图片：缓存优先 + 超时重试 + 镜像备用源，弱网也能逐步补齐贴图 */
 function makeSprite(src, onload) {
   const img = new Image();
-  if (onload) img.onload = onload;
-  img.onerror = function () {
-    if (img.__retried) return;
-    img.__retried = true;
-    img.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
+  const state = {
+    img: img, src: src, onload: onload || null,
+    candidates: assetSources(src), attempt: 0,
+    ok: false, done: false, loading: false, checking: false, timer: 0
   };
-  img.src = src;
+  assetSprites.push(state);
+  startAssetLoad(state);
+  queueAssetStatus();
   return img;
 }
 
+assetCacheCleanup();
+window.addEventListener('online', retryPendingAssets);
+document.addEventListener('visibilitychange', function () {
+  if (!document.hidden) retryPendingAssets();
+});
+setInterval(function () {
+  if (!document.hidden) retryPendingAssets();
+}, 60000);
+setTimeout(updateAssetStatus, 1700);
+
+/* 调试用：查看每张贴图是否加载成功 */
+window.assetLoadReport = function () {
+  return assetSprites.map(function (s) {
+    return { src: s.src, ok: s.ok, done: s.done, attempt: s.attempt };
+  });
+};
+
 /* ---- 主角贴图：由 Blender 从 deepseek_pure.blend 烘焙（256x320，8 帧跑步循环） ---- */
-const HERO_RUN_SRC = 'assets/sprites/hero_run.png' + ASSET_VER;
-const HERO_JUMP_SRC = 'assets/sprites/hero_jump.png' + ASSET_VER;
-const HERO_SLIDE_SRC = 'assets/sprites/hero_slide.png' + ASSET_VER;
+const HERO_RUN_SRC = assetSrc('assets/sprites/hero_run.png');
+const HERO_JUMP_SRC = assetSrc('assets/sprites/hero_jump.png');
+const HERO_SLIDE_SRC = assetSrc('assets/sprites/hero_slide.png');
 
 const heroRunImg = makeSprite(HERO_RUN_SRC);
 const heroJumpImg = makeSprite(HERO_JUMP_SRC);
 const heroSlideImg = makeSprite(HERO_SLIDE_SRC);
 
 /* ---- 列车贴图：由 RailRush 工程的 subway_train.usdz 渲染（透明背景） ---- */
-const TRAIN_FRONT_SRC = 'assets/sprites/train_front.png' + ASSET_VER;
+const TRAIN_FRONT_SRC = assetSrc('assets/sprites/train_front.png');
 const trainFrontImg = makeSprite(TRAIN_FRONT_SRC);
 
 /* ---- 金币 / 街景贴图：RailRush 工程 USDZ 渲染（透明背景） ---- */
-const COIN_SRC = 'assets/sprites/coin.png' + ASSET_VER;
+const COIN_SRC = assetSrc('assets/sprites/coin.png');
 const coinImg = makeSprite(COIN_SRC);
-const BLDG_SHOP_SRC = 'assets/sprites/bldg_shop.png' + ASSET_VER;
+const BLDG_SHOP_SRC = assetSrc('assets/sprites/bldg_shop.png');
 const bldgShopImg = makeSprite(BLDG_SHOP_SRC);
-const BLDG_CITY_SRC = 'assets/sprites/bldg_city.png' + ASSET_VER;
+const BLDG_CITY_SRC = assetSrc('assets/sprites/bldg_city.png');
 const bldgCityImg = makeSprite(BLDG_CITY_SRC);
-const BLDG_APT_SRC = 'assets/sprites/bldg_apt.png' + ASSET_VER;
+const BLDG_APT_SRC = assetSrc('assets/sprites/bldg_apt.png');
 const bldgAptImg = makeSprite(BLDG_APT_SRC);
-const GRAFFITI_WALL_SRC = 'assets/sprites/graffiti_wall.png' + ASSET_VER;
+const GRAFFITI_WALL_SRC = assetSrc('assets/sprites/graffiti_wall.png');
 const wallImg = makeSprite(GRAFFITI_WALL_SRC);
 
 
 /* ---- 音频：RailRush 背景音乐与音效（base64 内嵌） ---- */
-const MUSIC_SRC = 'assets/audio/music.mp3' + ASSET_VER;
-const SFX_JUMP_SRC = 'assets/audio/sfx_jump.mp3' + ASSET_VER;
-const SFX_COIN_SRC = 'assets/audio/sfx_coin.mp3' + ASSET_VER;
-const SFX_CRASH_SRC = 'assets/audio/sfx_crash.mp3' + ASSET_VER;
+const MUSIC_SRC = assetSrc('assets/audio/music.mp3');
+const SFX_JUMP_SRC = assetSrc('assets/audio/sfx_jump.mp3');
+const SFX_COIN_SRC = assetSrc('assets/audio/sfx_coin.mp3');
+const SFX_CRASH_SRC = assetSrc('assets/audio/sfx_crash.mp3');
 const music = new Audio(MUSIC_SRC);
 music.loop = true;
 music.volume = 0.28;
+music.preload = 'none';   // 先保证贴图带宽，点击开始时再加载音乐
 const sfxJump = new Audio(SFX_JUMP_SRC);
 const sfxCoin = new Audio(SFX_COIN_SRC);
 const sfxCrash = new Audio(SFX_CRASH_SRC);
 
 /* ---- 另外三种列车涂装：RailRush 渲染车头贴图 ---- */
-const TRAIN_ORANGE_SRC = 'assets/sprites/train_orange.png' + ASSET_VER;
+const TRAIN_ORANGE_SRC = assetSrc('assets/sprites/train_orange.png');
 const trainOrangeImg = makeSprite(TRAIN_ORANGE_SRC);
-const TRAIN_PURPLE_SRC = 'assets/sprites/train_purple.png' + ASSET_VER;
+const TRAIN_PURPLE_SRC = assetSrc('assets/sprites/train_purple.png');
 const trainPurpleImg = makeSprite(TRAIN_PURPLE_SRC);
-const TRAIN_GREEN_SRC = 'assets/sprites/train_green.png' + ASSET_VER;
+const TRAIN_GREEN_SRC = assetSrc('assets/sprites/train_green.png');
 const trainGreenImg = makeSprite(TRAIN_GREEN_SRC);
 
 /* ---- 车顶俯视贴图：subway_train.usdz 顶部渲染，一节车一张 ---- */
-const TRAIN_ROOF_SRC = 'assets/sprites/train_roof.png' + ASSET_VER;
+const TRAIN_ROOF_SRC = assetSrc('assets/sprites/train_roof.png');
 const trainRoofImg = makeSprite(TRAIN_ROOF_SRC);
 
 const trainImgs = [trainFrontImg, trainOrangeImg, trainPurpleImg, trainGreenImg];
@@ -293,12 +629,12 @@ const trainImgs = [trainFrontImg, trainOrangeImg, trainPurpleImg, trainGreenImg]
 /* ---- 环境建筑贴图池：现有街景大楼 + TS 版 house1-5.glb 渲染贴图 ---- */
 const envHouseImgs = [];
 for (let hk = 1; hk <= 5; hk++) {
-  envHouseImgs.push(makeSprite('assets/env/house' + hk + '.png' + ASSET_VER));
+  envHouseImgs.push(makeSprite(assetSrc('assets/env/house' + hk + '.png')));
 }
 const envBuildingImgs = [bldgShopImg, bldgCityImg, bldgAptImg].concat(envHouseImgs);
 
 /* ---- 开始界面头像：RailRush 跑者 ---- */
-const AVATAR_SRC = 'assets/sprites/avatar.png' + ASSET_VER;
+const AVATAR_SRC = assetSrc('assets/sprites/avatar.png');
 const avatarImg = makeSprite(AVATAR_SRC, function () { drawAvatar(); });
 
 const USE_CUSTOM_ART = false;

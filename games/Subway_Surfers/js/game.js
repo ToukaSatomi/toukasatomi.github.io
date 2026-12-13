@@ -1108,7 +1108,14 @@ function update(dt) {
   const speedMult = flying ? JET.speedMult : 1;
   const dz = speed * speedMult * dt * (rampTrain ? ROOF.rampSlow : 1);
   traveled += dz;
-  curve = Math.sin(traveled * 0.008) * 1.2;
+  // 长隧道入口附近及洞内取消视觉弯道，避免弯道把深处立柱和出口遮住
+  let straightTunnel = false;
+  for (let i = 0; i < tunnels.length; i++) {
+    const t = tunnels[i];
+    if (t.long && t.zExit > 0 && t.zEnter < 30) { straightTunnel = true; break; }
+  }
+  const curveTarget = straightTunnel ? 0 : Math.sin(traveled * 0.008) * 1.2;
+  curve += (curveTarget - curve) * Math.min(1, dt * (straightTunnel ? 10 : 4));
 
   // 分数倍率：每 800 米 +1，最高 ×6（参考工程 mult）
   const newMult = 1 + Math.min(5, Math.floor(traveled / 800));
