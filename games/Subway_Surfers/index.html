@@ -3425,6 +3425,90 @@ html, body {
 .asset-state.hidden { display: none; }
 .asset-state.retry { color: #d98a2b; }
 
+/* ---------- 首次写入本地缓存的状态条 ---------- */
+.cache-state {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 10px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 90vw;
+  padding: 9px 15px 11px;
+  border-radius: 15px;
+  background: rgba(9, 28, 44, 0.8);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.cache-state.show { opacity: 1; transform: translate(-50%, 0); }
+.cache-state-dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #3ec8f2;
+  box-shadow: 0 0 0 3px rgba(62, 200, 242, 0.18);
+  animation: cacheStatePulse 1.1s ease-in-out infinite;
+}
+.cache-state.done .cache-state-dot {
+  background: #2fb36d;
+  box-shadow: 0 0 0 3px rgba(47, 179, 109, 0.18);
+  animation: none;
+}
+.cache-state.error .cache-state-dot {
+  background: #ff7a2f;
+  box-shadow: 0 0 0 3px rgba(255, 122, 47, 0.18);
+  animation: none;
+}
+.cache-state-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 5px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+}
+.cache-state-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3ec8f2, #1a94d6);
+  transition: width 0.18s ease;
+}
+.cache-state.indeterminate .cache-state-bar i {
+  width: 38%;
+  animation: cacheStateSlide 1.1s ease-in-out infinite;
+}
+.cache-state.done .cache-state-bar i {
+  width: 100%;
+  background: #2fb36d;
+  animation: none;
+}
+.cache-state.error .cache-state-bar i {
+  width: 100%;
+  background: #ff7a2f;
+  animation: none;
+}
+@keyframes cacheStatePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.7); opacity: 0.55; }
+}
+@keyframes cacheStateSlide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(280%); }
+}
+
 .footnote {
   margin: 14px 0 0;
   font-size: 11px;
@@ -9855,22 +9939,108 @@ requestAnimationFrame(frame);
 
 </script>
 
+<div id="cacheState" class="cache-state" role="status" aria-live="polite">
+  <span class="cache-state-dot" aria-hidden="true"></span>
+  <span id="cacheStateText">正在保存到本地缓存…</span>
+  <span class="cache-state-bar" aria-hidden="true"><i id="cacheStateFill"></i></span>
+</div>
 <script>
 (function () {
   var secure = location.protocol === 'https:' ||
     location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!('serviceWorker' in navigator) || !('caches' in window) || !secure) return;
-  var cacheName = 'subway-app-20261213n';
-  navigator.serviceWorker.register('sw.js?v=20261213n', { scope: './' }).then(function () {
+
+  var cacheName = 'subway-app-20261213o';
+  var pageUrl = './index.html';
+  var box = document.getElementById('cacheState');
+  var text = document.getElementById('cacheStateText');
+  var fill = document.getElementById('cacheStateFill');
+  var hideTimer = 0;
+  var shown = false;
+
+  function paint(message, state, progress) {
+    if (!box) return;
+    if (hideTimer) { clearTimeout(hideTimer); hideTimer = 0; }
+    box.classList.remove('done', 'error', 'indeterminate');
+    if (state) box.classList.add(state);
+    if (text) text.textContent = message;
+    if (fill) {
+      if (typeof progress === 'number') {
+        fill.style.width = Math.max(0, Math.min(100, progress)) + '%';
+      } else {
+        box.classList.add('indeterminate');
+        fill.style.width = '';
+      }
+    }
+    if (!shown) {
+      shown = true;
+      box.style.transition = 'none';
+      box.classList.add('show');
+      void box.offsetHeight;
+      box.style.transition = '';
+    } else {
+      box.classList.add('show');
+    }
+  }
+
+  function finish(message, state, delay) {
+    if (!box) return;
+    paint(message, state, 100);
+    hideTimer = setTimeout(function () {
+      box.classList.remove('show');
+      hideTimer = 0;
+    }, delay);
+  }
+
+  function store(cache, res) {
+    var total = Number(res.headers.get('content-length')) || 0;
+    if (!res.body || !total) {
+      return cache.put(pageUrl, res).then(function () {
+        finish('已保存到本地缓存，可离线游玩', 'done', 2200);
+      });
+    }
+    var reader = res.body.getReader();
+    var chunks = [];
+    var received = 0;
+    function pump() {
+      return reader.read().then(function (step) {
+        if (step.done) {
+          var blob = new Blob(chunks, { type: res.headers.get('content-type') || 'text/html' });
+          var copy = new Response(blob, {
+            status: res.status,
+            statusText: res.statusText,
+            headers: res.headers
+          });
+          return cache.put(pageUrl, copy).then(function () {
+            finish('已保存到本地缓存，可离线游玩', 'done', 2200);
+          });
+        }
+        chunks.push(step.value);
+        received += step.value.length;
+        var pct = Math.min(99, Math.round(received / total * 100));
+        paint('正在保存到本地缓存… ' + pct + '%', null, pct);
+        return pump();
+      });
+    }
+    return pump();
+  }
+
+  navigator.serviceWorker.register('sw.js?v=20261213o', { scope: './' }).then(function () {
     return caches.open(cacheName);
   }).then(function (cache) {
-    return cache.match('./index.html').then(function (hit) {
+    return cache.match(pageUrl).then(function (hit) {
       if (hit) return;
+      paint('正在保存到本地缓存…', 'indeterminate');
       return fetch(location.href, { cache: 'force-cache' }).then(function (res) {
-        if (res && res.ok) return cache.put('./index.html', res);
+        if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : '0'));
+        return store(cache, res);
       });
     });
-  }).catch(function () {});
+  }).catch(function () {
+    if (box && box.classList.contains('show')) {
+      finish('缓存未完成，下次访问会重试', 'error', 3200);
+    }
+  });
 })();
 </script>
 </body>
