@@ -1234,6 +1234,27 @@ function drawJetPackLocal(s, ih) {
   ctx.restore();
 }
 
+/** 贴图加载失败时的极简跑者兜底，避免回退到旧版鲸鱼造型 */
+function drawSimpleRunner() {
+  const SKIN = '#f2cdb0', SHIRT = '#f8fafd', PANTS = '#5b3aa8', SHOE = '#f4f1e8';
+  ctx.fillStyle = PANTS;
+  roundRectFill(-0.15, -0.50, 0.12, 0.44, 0.05);
+  roundRectFill(0.03, -0.50, 0.12, 0.44, 0.05);
+  ctx.fillStyle = SHOE;
+  roundRectFill(-0.175, -0.095, 0.15, 0.062, 0.025);
+  roundRectFill(0.025, -0.095, 0.15, 0.062, 0.025);
+  ctx.fillStyle = SHIRT;
+  roundRectFill(-0.17, -0.88, 0.34, 0.40, 0.10);
+  ctx.fillStyle = SKIN;
+  ctx.beginPath();
+  ctx.arc(0, -0.99, 0.135, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#3a2a20';
+  ctx.beginPath();
+  ctx.arc(0, -1.045, 0.135, Math.PI, Math.PI * 2);
+  ctx.fill();
+}
+
 function drawPlayer() {
   const p = proj(playerX, 0, 0);
   const s = p.s;
@@ -1382,7 +1403,7 @@ function drawPlayer() {
   ctx.rotate(lean);
   if (sliding) ctx.scale(1.12, 0.52);
   ctx.globalAlpha = bodyAlpha;
-  drawRunnerBody();
+  drawSimpleRunner();
   ctx.restore();
   ctx.globalAlpha = 1;
 }

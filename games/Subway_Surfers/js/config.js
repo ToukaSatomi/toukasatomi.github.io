@@ -209,46 +209,53 @@ const laneX = (lane) => (lane - 1) * LANE_GAP;
  *
  *  任何一张图缺失都不会报错，会自动回退到内置矢量画法。
  * ------------------------------------------------------------ */
-/* ---- 主角贴图：由 Blender 从 deepseek_pure.blend 烘焙（256x320，8 帧跑步循环） ---- */
-const HERO_RUN_SRC = 'assets/sprites/hero_run.png';
-const HERO_JUMP_SRC = 'assets/sprites/hero_jump.png';
-const HERO_SLIDE_SRC = 'assets/sprites/hero_slide.png';
+/* ---- 素材版本：更新素材后改这里，强制浏览器重新拉取 ---- */
+const ASSET_VER = '?v=20261213a';
 
-const heroRunImg = new Image();
-const heroJumpImg = new Image();
-const heroSlideImg = new Image();
-heroRunImg.src = HERO_RUN_SRC;
-heroJumpImg.src = HERO_JUMP_SRC;
-heroSlideImg.src = HERO_SLIDE_SRC;
+/** 创建图片：加载失败时带随机参数重试一次，避免缓存了错误响应 */
+function makeSprite(src, onload) {
+  const img = new Image();
+  if (onload) img.onload = onload;
+  img.onerror = function () {
+    if (img.__retried) return;
+    img.__retried = true;
+    img.src = src + (src.indexOf('?') >= 0 ? '&' : '?') + 'r=' + Date.now();
+  };
+  img.src = src;
+  return img;
+}
+
+/* ---- 主角贴图：由 Blender 从 deepseek_pure.blend 烘焙（256x320，8 帧跑步循环） ---- */
+const HERO_RUN_SRC = 'assets/sprites/hero_run.png' + ASSET_VER;
+const HERO_JUMP_SRC = 'assets/sprites/hero_jump.png' + ASSET_VER;
+const HERO_SLIDE_SRC = 'assets/sprites/hero_slide.png' + ASSET_VER;
+
+const heroRunImg = makeSprite(HERO_RUN_SRC);
+const heroJumpImg = makeSprite(HERO_JUMP_SRC);
+const heroSlideImg = makeSprite(HERO_SLIDE_SRC);
 
 /* ---- 列车贴图：由 RailRush 工程的 subway_train.usdz 渲染（透明背景） ---- */
-const TRAIN_FRONT_SRC = 'assets/sprites/train_front.png';
-const trainFrontImg = new Image();
-trainFrontImg.src = TRAIN_FRONT_SRC;
+const TRAIN_FRONT_SRC = 'assets/sprites/train_front.png' + ASSET_VER;
+const trainFrontImg = makeSprite(TRAIN_FRONT_SRC);
 
 /* ---- 金币 / 街景贴图：RailRush 工程 USDZ 渲染（透明背景） ---- */
-const COIN_SRC = 'assets/sprites/coin.png';
-const coinImg = new Image();
-coinImg.src = COIN_SRC;
-const BLDG_SHOP_SRC = 'assets/sprites/bldg_shop.png';
-const bldgShopImg = new Image();
-bldgShopImg.src = BLDG_SHOP_SRC;
-const BLDG_CITY_SRC = 'assets/sprites/bldg_city.png';
-const bldgCityImg = new Image();
-bldgCityImg.src = BLDG_CITY_SRC;
-const BLDG_APT_SRC = 'assets/sprites/bldg_apt.png';
-const bldgAptImg = new Image();
-bldgAptImg.src = BLDG_APT_SRC;
-const GRAFFITI_WALL_SRC = 'assets/sprites/graffiti_wall.png';
-const wallImg = new Image();
-wallImg.src = GRAFFITI_WALL_SRC;
+const COIN_SRC = 'assets/sprites/coin.png' + ASSET_VER;
+const coinImg = makeSprite(COIN_SRC);
+const BLDG_SHOP_SRC = 'assets/sprites/bldg_shop.png' + ASSET_VER;
+const bldgShopImg = makeSprite(BLDG_SHOP_SRC);
+const BLDG_CITY_SRC = 'assets/sprites/bldg_city.png' + ASSET_VER;
+const bldgCityImg = makeSprite(BLDG_CITY_SRC);
+const BLDG_APT_SRC = 'assets/sprites/bldg_apt.png' + ASSET_VER;
+const bldgAptImg = makeSprite(BLDG_APT_SRC);
+const GRAFFITI_WALL_SRC = 'assets/sprites/graffiti_wall.png' + ASSET_VER;
+const wallImg = makeSprite(GRAFFITI_WALL_SRC);
 
 
 /* ---- 音频：RailRush 背景音乐与音效（base64 内嵌） ---- */
-const MUSIC_SRC = 'assets/audio/music.mp3';
-const SFX_JUMP_SRC = 'assets/audio/sfx_jump.mp3';
-const SFX_COIN_SRC = 'assets/audio/sfx_coin.mp3';
-const SFX_CRASH_SRC = 'assets/audio/sfx_crash.mp3';
+const MUSIC_SRC = 'assets/audio/music.mp3' + ASSET_VER;
+const SFX_JUMP_SRC = 'assets/audio/sfx_jump.mp3' + ASSET_VER;
+const SFX_COIN_SRC = 'assets/audio/sfx_coin.mp3' + ASSET_VER;
+const SFX_CRASH_SRC = 'assets/audio/sfx_crash.mp3' + ASSET_VER;
 const music = new Audio(MUSIC_SRC);
 music.loop = true;
 music.volume = 0.28;
@@ -257,37 +264,29 @@ const sfxCoin = new Audio(SFX_COIN_SRC);
 const sfxCrash = new Audio(SFX_CRASH_SRC);
 
 /* ---- 另外三种列车涂装：RailRush 渲染车头贴图 ---- */
-const TRAIN_ORANGE_SRC = 'assets/sprites/train_orange.png';
-const trainOrangeImg = new Image();
-trainOrangeImg.src = TRAIN_ORANGE_SRC;
-const TRAIN_PURPLE_SRC = 'assets/sprites/train_purple.png';
-const trainPurpleImg = new Image();
-trainPurpleImg.src = TRAIN_PURPLE_SRC;
-const TRAIN_GREEN_SRC = 'assets/sprites/train_green.png';
-const trainGreenImg = new Image();
-trainGreenImg.src = TRAIN_GREEN_SRC;
+const TRAIN_ORANGE_SRC = 'assets/sprites/train_orange.png' + ASSET_VER;
+const trainOrangeImg = makeSprite(TRAIN_ORANGE_SRC);
+const TRAIN_PURPLE_SRC = 'assets/sprites/train_purple.png' + ASSET_VER;
+const trainPurpleImg = makeSprite(TRAIN_PURPLE_SRC);
+const TRAIN_GREEN_SRC = 'assets/sprites/train_green.png' + ASSET_VER;
+const trainGreenImg = makeSprite(TRAIN_GREEN_SRC);
 
 /* ---- 车顶俯视贴图：subway_train.usdz 顶部渲染，一节车一张 ---- */
-const TRAIN_ROOF_SRC = 'assets/sprites/train_roof.png';
-const trainRoofImg = new Image();
-trainRoofImg.src = TRAIN_ROOF_SRC;
+const TRAIN_ROOF_SRC = 'assets/sprites/train_roof.png' + ASSET_VER;
+const trainRoofImg = makeSprite(TRAIN_ROOF_SRC);
 
 const trainImgs = [trainFrontImg, trainOrangeImg, trainPurpleImg, trainGreenImg];
 
 /* ---- 环境建筑贴图池：现有街景大楼 + TS 版 house1-5.glb 渲染贴图 ---- */
 const envHouseImgs = [];
 for (let hk = 1; hk <= 5; hk++) {
-  const houseImg = new Image();
-  houseImg.src = 'assets/env/house' + hk + '.png';
-  envHouseImgs.push(houseImg);
+  envHouseImgs.push(makeSprite('assets/env/house' + hk + '.png' + ASSET_VER));
 }
 const envBuildingImgs = [bldgShopImg, bldgCityImg, bldgAptImg].concat(envHouseImgs);
 
 /* ---- 开始界面头像：RailRush 跑者 ---- */
-const AVATAR_SRC = 'assets/sprites/avatar.png';
-const avatarImg = new Image();
-avatarImg.onload = function () { drawAvatar(); };
-avatarImg.src = AVATAR_SRC;
+const AVATAR_SRC = 'assets/sprites/avatar.png' + ASSET_VER;
+const avatarImg = makeSprite(AVATAR_SRC, function () { drawAvatar(); });
 
 const USE_CUSTOM_ART = false;
 const ART_FILES = {
@@ -351,7 +350,32 @@ function drawAvatar() {
     return;
   }
 
-  // 旧矢量头像（图片未就绪时的兜底）
+  // 头像图未就绪：优先用跑步首帧，仍不可用则显示中性占位
+  if (heroRunImg.complete && heroRunImg.naturalWidth > 0) {
+    g.clearRect(0, 0, 128, 128);
+    g.save();
+    g.beginPath();
+    g.arc(64, 64, 64, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = '#eaf7fd';
+    g.fillRect(0, 0, 128, 128);
+    const fw = heroRunImg.naturalWidth / 8;
+    g.drawImage(heroRunImg, 0, 0, fw, heroRunImg.naturalHeight, 4, 6, 120, 140);
+    g.restore();
+    return;
+  }
+
+  g.clearRect(0, 0, 128, 128);
+  g.fillStyle = '#dff2fb';
+  g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#12354d';
+  g.font = '800 46px "PingFang SC", "Microsoft YaHei", system-ui, sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText('跑', 64, 66);
+  return;
+
+  // 旧矢量头像（已停用，保留源码备查）
   const SKIN = '#f7d6bb';
   const SKIN_SH = '#e7b997';
   const DRESS = '#222e55';
