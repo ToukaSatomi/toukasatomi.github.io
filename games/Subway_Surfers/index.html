@@ -9950,7 +9950,7 @@ requestAnimationFrame(frame);
     location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!('serviceWorker' in navigator) || !('caches' in window) || !secure) return;
 
-  var cacheName = 'subway-app-20261213o';
+  var cacheName = 'subway-app-20261213p';
   var pageUrl = './index.html';
   var box = document.getElementById('cacheState');
   var text = document.getElementById('cacheStateText');
@@ -9992,10 +9992,25 @@ requestAnimationFrame(frame);
     }, delay);
   }
 
+  function cleanResponse(res, blob) {
+    var headers = new Headers(res.headers);
+    headers.delete('content-encoding');
+    headers.delete('content-length');
+    headers.delete('transfer-encoding');
+    return new Response(blob, {
+      status: res.status,
+      statusText: res.statusText,
+      headers: headers
+    });
+  }
+
   function store(cache, res) {
     var total = Number(res.headers.get('content-length')) || 0;
     if (!res.body || !total) {
-      return cache.put(pageUrl, res).then(function () {
+      return res.blob().then(function (blob) {
+        if (!blob || !blob.size) throw new Error('empty');
+        return cache.put(pageUrl, cleanResponse(res, blob));
+      }).then(function () {
         finish('已保存到本地缓存，可离线游玩', 'done', 2200);
       });
     }
@@ -10006,12 +10021,7 @@ requestAnimationFrame(frame);
       return reader.read().then(function (step) {
         if (step.done) {
           var blob = new Blob(chunks, { type: res.headers.get('content-type') || 'text/html' });
-          var copy = new Response(blob, {
-            status: res.status,
-            statusText: res.statusText,
-            headers: res.headers
-          });
-          return cache.put(pageUrl, copy).then(function () {
+          return cache.put(pageUrl, cleanResponse(res, blob)).then(function () {
             finish('已保存到本地缓存，可离线游玩', 'done', 2200);
           });
         }
@@ -10025,7 +10035,7 @@ requestAnimationFrame(frame);
     return pump();
   }
 
-  navigator.serviceWorker.register('sw.js?v=20261213o', { scope: './' }).then(function () {
+  navigator.serviceWorker.register('sw.js?v=20261213p', { scope: './' }).then(function () {
     return caches.open(cacheName);
   }).then(function (cache) {
     return cache.match(pageUrl).then(function (hit) {

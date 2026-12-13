@@ -1,4 +1,4 @@
-const CACHE = 'subway-app-20261213o';
+const CACHE = 'subway-app-20261213p';
 const PAGE = './index.html';
 
 self.addEventListener('install', function () {
@@ -28,7 +28,18 @@ self.addEventListener('fetch', function (event) {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then(function (cache) {
-            cache.put(PAGE, copy);
+            copy.blob().then(function (blob) {
+              if (!blob || !blob.size) return;
+              const headers = new Headers(copy.headers);
+              headers.delete('content-encoding');
+              headers.delete('content-length');
+              headers.delete('transfer-encoding');
+              cache.put(PAGE, new Response(blob, {
+                status: copy.status,
+                statusText: copy.statusText,
+                headers: headers
+              }));
+            });
           });
         }
         return res;
