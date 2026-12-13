@@ -61,6 +61,14 @@ function resetGame() {
   roofIgnoreCd = 0;
   lastFreeLane = 1;
   gapBoost = 1;
+  animPose = 'run';
+  animPrevPose = 'run';
+  animT = 1;
+  animDur = 0.12;
+  landSquash = 0;
+  takeoffSquash = 0;
+  roofRunActive = false;
+  roofRunObstacles = [];
   tutorialActive = !tutorialDone;
   tutorialStep = 0;
   try { music.playbackRate = 1; } catch (e) { /* 忽略音频异常 */ }
@@ -218,6 +226,13 @@ function reviveGame() {
   jetGroundBlocked = false;
   jetCoinClock = 0;
   shield = false;
+  animPose = 'run';
+  animPrevPose = 'run';
+  animT = 1;
+  landSquash = 0;
+  takeoffSquash = 0;
+  roofRunActive = false;
+  roofRunObstacles = [];
 
   // 清掉撞到身边的车与隧道入口，避免复活即死
   obstacles = obstacles.filter((o) => (o.z - (o.depth || 0) / 2) > 14 || o.z < -4);
@@ -296,6 +311,7 @@ function tryJump() {
   slideTimer = 0;
   const boost = powerActive('sneakers') ? ROOF.sneakerJump : 1;
   vy = JUMP_V * boost;
+  takeoffSquash = 1;
   sfx('jump');
 }
 
@@ -320,7 +336,32 @@ function doSlide() {
   slideQueued = false;
   sliding = true;
   slideTimer = SLIDE_TIME;
+  landSquash = Math.max(landSquash, 0.4);
   sfx('slide');
+}
+
+/**
+ * 跑者动作过渡：run / jump / slide / fly 之间做短暂交叉淡化，
+ * 起跳拉伸、落地压缩，避免姿势瞬间跳变。
+ */
+function updateRunnerAnim(dt) {
+  let pose = 'run';
+  if (jetActive()) pose = 'fly';
+  else if (sliding) pose = 'slide';
+  else if (!onGround && playerY > 0.02) pose = 'jump';
+
+  if (pose !== animPose) {
+    const wasAir = animPose === 'jump' || animPose === 'fly';
+    animPrevPose = animPose;
+    animPose = pose;
+    animT = 0;
+    animDur = pose === 'slide' ? 0.10 : (pose === 'jump' ? 0.07 : 0.14);
+    if ((pose === 'run' || pose === 'slide') && wasAir) landSquash = 1;
+    else if (pose === 'slide') landSquash = Math.max(landSquash, 0.4);
+  }
+  if (animT < 1) animT = Math.min(1, animT + dt / Math.max(0.001, animDur));
+  if (landSquash > 0) landSquash = Math.max(0, landSquash - dt * 5.2);
+  if (takeoffSquash > 0) takeoffSquash = Math.max(0, takeoffSquash - dt * 7.5);
 }
 
 function updateHud() {
@@ -427,8 +468,9 @@ function oncomingSafe(lane, z, depth) {
 }
 
 /** 长车厢：一段普通车头 + 一长段平车顶，供玩家在顶上跑动 */
-function makeRoofCar(lane, zNear, roofH) {
-  const depth = CAR_LEN + CAR_GAP + ROOF.longLen;
+function makeRoofCar(lane, zNear, roofH, len) {
+  const bodyLen = len || ROOF.longLen;
+  const depth = CAR_LEN + CAR_GAP + bodyLen;
   return {
     kind: 'obs', type: 'full', lane: lane, x: laneX(lane),
     z: zNear + depth / 2, depth: depth, cars: 1, carLen: CAR_LEN, gap: CAR_GAP,
@@ -462,6 +504,53 @@ function spawnRoofLoot(o) {
       dead: false, owner: o
     });
   }
+}
+
+/**
+ * 车顶跑酷挑战：三列并排的斜坡车厢开场，随后 18 段长车厢车顶
+ * 在三条车道间交替延伸。每段车顶都比最高车速下的跳跃距离更长，
+ * 保证玩家在任意速度都能跳到下一段，只需在落地前换好车道。
+ */
+function startRoofRunChallenge() {
+  // 清空远处线路，为三列并排的斜坡让出空间；保留玩家脚下附近的车
+  obstacles = obstacles.filter(function (o) {
+    return o === roofTrain || (o.z - (o.depth || 0) / 2) < 14 || o.z < -4;
+  });
+  pickups = pickups.filter(function (c) { return c.z < 14; });
+  powerups = powerups.filter(function (p) { return p.z < 14; });
+  roofRunObstacles = [];
+
+  const zStart = SPAWN_Z;
+  const oldMaxChain = ROOF.maxChain;
+  ROOF.maxChain = 1;          // 三列斜坡车顶保持等长，开局高度一致
+  for (let l = 0; l < 3; l++) {
+    const o = spawnTrain(l, zStart, false, { forceRamp: true });
+    if (o) roofRunObstacles.push(o);
+  }
+  ROOF.maxChain = oldMaxChain;
+
+  let far = zStart;
+  for (let i = 0; i < roofRunObstacles.length; i++) {
+    const o = roofRunObstacles[i];
+    far = Math.max(far, o.z + o.depth / 2);
+  }
+
+  let cursor = far + ROOF_RUN.gap;
+  for (let i = 0; i < ROOF_RUN.segments; i++) {
+    const lane = ROOF_RUN.lanePattern[i % ROOF_RUN.lanePattern.length];
+    const o = makeRoofCar(lane, cursor, TRAIN_H, ROOF_RUN.len);
+    obstacles.push(o);
+    roofRunObstacles.push(o);
+    spawnRoofLoot(o);
+    cursor += o.depth + ROOF_RUN.gap;
+  }
+
+  roofRunActive = true;
+  // 挑战期间不刷隧道；结束后再按正常节奏安排下一次
+  nextTunnelDist = traveled + 1600 + Math.random() * 1400;
+  tunnelCd = 45;
+  showToast('车顶跑酷挑战：三列斜坡已就位，沿长车厢顶部连续跳跃！', 4);
+  sfx('tunnel');
 }
 
 /** 隧道附近不生成车顶平台，避免长车厢和隧道洞口互相穿插 */
@@ -631,6 +720,7 @@ function laneClearAt(l, z, pad) {
 function spawnRow(startZ) {
   const z = (typeof startZ === 'number') ? startZ : SPAWN_Z;
   const lvl = clamp(traveled / 4500, 0, 1);
+  if (roofRunActive) return;   // 车顶挑战期间只刷新挑战 convoy
   if (tunnelCoversSpawn()) return;
   if (tutorialActive) {
     spawnTutorialRow(z);
@@ -951,12 +1041,12 @@ function moverClear(o) {
   return !(a && b);
 }
 
-/** 最后一层保险：任何时刻都不允许三条车道同时被列车封死 */
+/** 最后一层保险：任何时刻都不允许三条车道同时被列车封死（斜坡可直接跑上去，不算封路） */
 function enforceFairness() {
   const near = [];
   for (let i = 0; i < obstacles.length; i++) {
     const o = obstacles[i];
-    if (o.type !== 'full' || o.broken || o.ghost) continue;
+    if (o.type !== 'full' || o.broken || o.ghost || o.ramp) continue;
     if (o.z - o.depth / 2 < 7 && o.z + o.depth / 2 > -2) near.push(o);
   }
   if (near.length < 3) return;
@@ -1233,6 +1323,9 @@ function update(dt) {
     }
   }
 
+  // 动作过渡动画：在落地 / 起跳状态确定后更新
+  updateRunnerAnim(dt);
+
   // 跳跃不能登上普通车顶：身体进入车厢范围即判定撞车
   if (!onGround && !jet && !rampTrain && !roofTrain && roofIgnoreCd <= 0) {
     for (let i = 0; i < obstacles.length; i++) {
@@ -1324,12 +1417,16 @@ function update(dt) {
     nextGap = speed * gapTime * (0.92 + Math.random() * 0.3) * gapBoost;
   }
 
-  // 隧道入口：距离或时间任一到达就生成
+  // 隧道入口：距离或时间任一到达就生成；
+  // 车顶跑酷挑战与长隧道相同概率（30%），占用同一次刷新机会
   tunnelCd -= dt;
-  if ((traveled > nextTunnelDist || tunnelCd <= 0) && tunnels.length === 0) spawnTunnel();
+  if ((traveled > nextTunnelDist || tunnelCd <= 0) && tunnels.length === 0 && !roofRunActive) {
+    if (Math.random() < TUNNEL_LONG_CHANCE) startRoofRunChallenge();
+    else spawnTunnel();
+  }
 
   // 道具箱：场上最多 1 个，且刷新间隔拉长
-  if (traveled > nextPowerDist) {
+  if (!roofRunActive && traveled > nextPowerDist) {
     let alive = 0;
     for (let i = 0; i < powerups.length; i++) if (!powerups[i].dead) alive++;
     if (alive < 1) {
@@ -1457,6 +1554,21 @@ function update(dt) {
     if (o.dead) return false;
     return o.z >= -((o.depth || 0.6) / 2 + 1.8);
   });
+
+  // 车顶挑战：最后一段车顶离场后宣告完成，恢复正常刷车
+  if (roofRunActive) {
+    let alive = false;
+    for (let i = 0; i < roofRunObstacles.length; i++) {
+      if (obstacles.indexOf(roofRunObstacles[i]) >= 0) { alive = true; break; }
+    }
+    if (!alive) {
+      roofRunActive = false;
+      roofRunObstacles = [];
+      nextTunnelDist = traveled + 1500 + Math.random() * 1500;
+      tunnelCd = Math.max(tunnelCd, 30 + Math.random() * 10);
+      showToast('车顶跑酷挑战完成！', 3);
+    }
+  }
 
   // 金币推进 + 磁铁 + 收集
   const magnet = powerActive('magnet');

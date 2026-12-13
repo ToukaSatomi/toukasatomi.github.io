@@ -1328,21 +1328,29 @@ function drawPlayer() {
   let bodyAlpha = 1;
   if (invuln > 0) bodyAlpha = 0.55 + 0.45 * Math.abs(Math.sin(env.t * 22));
 
+  // 姿态交叉淡化 + 起跳拉伸 / 落地压缩
+  const ease = animT >= 1 ? 1 : animT * animT * (3 - 2 * animT);
+  const sqX = 1 + 0.15 * landSquash - 0.07 * takeoffSquash;
+  const sqY = 1 - 0.18 * landSquash + 0.13 * takeoffSquash +
+    (animPose === 'jump' ? clamp(vy * 0.010, -0.05, 0.08) : 0);
+
   // Blender 烘焙的 3D 贴图（8 帧跑步循环 / 跳跃 / 滑铲）
   if (heroRunImg.complete && heroRunImg.naturalWidth > 0) {
     const ih = 2.0 * s;          // 贴图 320px 对应 2.0 个世界单位
     const iw = ih * 0.8;
-    let img = heroRunImg;
-    let sx = 0;
-    if (sliding && heroSlideImg.complete && heroSlideImg.naturalWidth > 0) {
-      img = heroSlideImg;
-    // 只有真正腾空时才用跳跃姿势；跑上斜坡、跑在车顶上仍然用跑步循环
-    } else if (!onGround && playerY > 0.02 && heroJumpImg.complete && heroJumpImg.naturalWidth > 0) {
-      img = heroJumpImg;
-    } else {
+    const slideReady = heroSlideImg.complete && heroSlideImg.naturalWidth > 0;
+    const jumpReady = heroJumpImg.complete && heroJumpImg.naturalWidth > 0;
+    const frameFor = function (pose) {
+      if (pose === 'slide' && slideReady) return { img: heroSlideImg, sx: 0 };
+      if ((pose === 'jump' || pose === 'fly') && jumpReady) return { img: heroJumpImg, sx: 0 };
       const cyc = (runPhase / (Math.PI * 2)) % 1;
-      sx = (Math.floor(cyc * 8) % 8) * 256;
-    }
+      return { img: heroRunImg, sx: (Math.floor(cyc * 8) % 8) * 256 };
+    };
+    const cur = frameFor(animPose);
+    const prev = frameFor(animPrevPose);
+    const img = cur.img;
+    const sx = cur.sx;
+
     // 飞行：保持直立、身体略微前倾，头朝飞行方向；背上是喷气背包
     if (jetActive()) {
       const lean = -0.16 + clamp((targetX - playerX) * 0.10, -0.10, 0.10);
@@ -1361,7 +1369,7 @@ function drawPlayer() {
       drawJetFlamesLocal(-0.084 * ih, 0.115 * ih, s, flameLen, 0.4, 0.95);
       drawJetFlamesLocal(0.084 * ih, 0.115 * ih, s, flameLen, 1.7, 0.95);
       // 角色本体：直立微前倾，头在屏幕上方（朝前）
-      const flyImg = (heroJumpImg.complete && heroJumpImg.naturalWidth > 0) ? heroJumpImg : img;
+      const flyImg = jumpReady ? heroJumpImg : img;
       ctx.drawImage(flyImg, 0, 0, 256, 320, -iw / 2, -ih * 0.5, iw, ih);
       // 背包画在背上，跟随身体倾斜
       drawJetPackLocal(s, ih);
@@ -1373,8 +1381,14 @@ function drawPlayer() {
     ctx.save();
     ctx.translate(p.x, feetY);
     ctx.rotate(clamp((targetX - playerX) * 0.28, -0.22, 0.22) + bumpTilt * 0.3);
-    ctx.globalAlpha = bodyAlpha;
-    ctx.drawImage(img, sx, 0, 256, 320, -iw / 2, -ih, iw, ih);
+    ctx.scale(sqX, sqY);
+    // 上一姿态的残影：短暂淡出，让跑→跳→滑的切换不生硬
+    if (animT < 1 && (prev.img !== cur.img || prev.sx !== cur.sx)) {
+      ctx.globalAlpha = bodyAlpha * (1 - ease);
+      ctx.drawImage(prev.img, prev.sx, 0, 256, 320, -iw / 2, -ih, iw, ih);
+    }
+    ctx.globalAlpha = bodyAlpha * ease;
+    ctx.drawImage(cur.img, cur.sx, 0, 256, 320, -iw / 2, -ih, iw, ih);
     ctx.restore();
     ctx.globalAlpha = 1;
     return;
@@ -1387,6 +1401,7 @@ function drawPlayer() {
     ctx.translate(p.x, feetY);
     const leanS = clamp((targetX - playerX) * 0.28, -0.22, 0.22);
     ctx.rotate(leanS);
+    ctx.scale(sqX, sqY);
     ctx.globalAlpha = bodyAlpha;
     if (sliding) ctx.drawImage(art.player, -w / 2, -h * 0.55, w, h * 0.55);
     else ctx.drawImage(art.player, -w / 2, -h, w, h);
@@ -1397,10 +1412,10 @@ function drawPlayer() {
 
   ctx.save();
   ctx.translate(p.x, feetY);
-  ctx.scale(s, s);
   // 换道时身体轻微倾斜
   const lean = clamp((targetX - playerX) * 0.28, -0.22, 0.22);
   ctx.rotate(lean);
+  ctx.scale(s * sqX, s * sqY);
   if (sliding) ctx.scale(1.12, 0.52);
   ctx.globalAlpha = bodyAlpha;
   drawSimpleRunner();

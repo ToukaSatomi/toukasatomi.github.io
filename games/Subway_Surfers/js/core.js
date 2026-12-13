@@ -156,6 +156,18 @@ let slideTimer = 0;
 let slideCd = 0;
 let runPhase = 0;
 
+/* 动作过渡动画状态 */
+let animPose = 'run';      // run | jump | slide | fly
+let animPrevPose = 'run';
+let animT = 1;             // 0~1 过渡进度
+let animDur = 0.12;        // 当前过渡时长
+let landSquash = 0;        // 落地压缩
+let takeoffSquash = 0;     // 起跳蓄力
+
+/* 车顶跑酷挑战 */
+let roofRunActive = false;
+let roofRunObstacles = [];
+
 let lives = MAX_LIVES;
 let regenTimer = 0;
 let bumpCd = 0;
