@@ -112,7 +112,7 @@ function buildEnvGradients() {
  * @param {number} z 距离玩家的纵深（越大越远）
  */
 function proj(x, y, z) {
-  const d = Math.max(0.2, z + CAM_BACK);
+  const d = Math.max(0.2, z + camBack);
   const s = focal / d;
   // 远处道路的轻微弯道，纯视觉，不影响判定
   const zb = z > 0 ? (z < 45 ? z : 45) : 0;
@@ -197,6 +197,7 @@ let shownMult = -1;
 
 /* ---------- 扩展状态：列车 / 隧道 / 道具 / 环境 ---------- */
 let camY = CAM_HEIGHT;      // 摄像机高度（踩车顶时平滑抬高）
+let camBack = CAM_BACK;     // 摄像机后退距离（车顶俯视时拉远）
 let tunnels = [];           // { zEnter, zExit, len, side, pillarOffs, warned }
 let powerups = [];          // { kind:'power', type, x, z, y, spin, dead }
 let activePower = null;     // { type, timeLeft, max }

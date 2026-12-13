@@ -176,7 +176,7 @@ function drawTrainRoof(o, zn, zf, style, roofY) {
     let z = zA;
     let guard = 0;
     while (z < zf - 1e-4 && guard++ < 500) {
-      const dist = Math.max(0.2, z + CAM_BACK);
+      const dist = Math.max(0.2, z + camBack);
       const dh = Math.max(0.5, Math.abs(camY - hy));
       let dz = 3 * dist * dist / (focal * dh);
       dz = Math.max(0.02, Math.min(1.5, dz));

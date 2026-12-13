@@ -77,6 +77,10 @@ const ROOF = {
   sneakerJump: 1.9    // 弹跳鞋跳跃倍率：足够越过车顶，可直接落上普通车厢
 };
 
+/* 斜坡 / 车顶阶段的俯视相机：抬高并后拉，地面仍用 CAM_HEIGHT / CAM_BACK */
+const ROOF_CAM_HEIGHT = 6.2;
+const ROOF_CAM_BACK = 6.5;
+
 /* ---------- 车顶跑酷挑战关卡 ---------- */
 const ROOF_RUN = {
   gap: 2.6,              // 相邻长车厢车顶之间的空隙

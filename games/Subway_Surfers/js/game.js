@@ -36,6 +36,7 @@ function resetGame() {
   updateLives();
 
   camY = CAM_HEIGHT;
+  camBack = CAM_BACK;
   tunnels = [];
   powerups = [];
   activePower = null;
@@ -1185,14 +1186,27 @@ function update(dt) {
     jetCoinClock = 0;
   }
 
-  // 镜头：踩车顶 / 喷气时抬高，方便看清；飞得越高镜头抬得越多
+  // 镜头：踩斜坡 / 车顶时抬高成俯视，提前看清前路与车顶间隙；
+  // 离地后仍保持，落到地面再平滑降回普通视角
   const jetLift = jet
     ? (JET.cruiseAlt + 0.7 - CAM_HEIGHT) * clamp(playerY / JET.cruiseAlt, 0, 1) +
       Math.max(0, playerY - JET.cruiseAlt) * 0.95
     : 0;
-  const camGoal = CAM_HEIGHT + (roofTrain ? roofHeightOf(roofTrain) * 1.1 + 0.2 : 0) +
-    (rampTrain ? playerY * 0.55 : 0) + jetLift;
-  camY += (camGoal - camY) * Math.min(1, dt * (jet ? 7 : 4.2));
+  let camGoal = CAM_HEIGHT + jetLift;
+  let camBackGoal = CAM_BACK;
+  let camRate = jet ? 7 : 4.2;
+  if (!jet) {
+    let high = 0;
+    if (roofTrain || jumpFromRoof) high = 1;
+    else if (rampTrain) high = clamp(playerY / ROOF.rampHeight, 0, 1);
+    if (high > 0) {
+      camGoal = CAM_HEIGHT + (ROOF_CAM_HEIGHT - CAM_HEIGHT) * high;
+      camBackGoal = CAM_BACK + (ROOF_CAM_BACK - CAM_BACK) * high;
+      camRate = 7.5;
+    }
+  }
+  camY += (camGoal - camY) * Math.min(1, dt * camRate);
+  camBack += (camBackGoal - camBack) * Math.min(1, dt * camRate);
 
   // 平滑换道（飞行中使用 JET.laneSpeed 单独调节）
   playerX += (targetX - playerX) * Math.min(1, dt * (jet ? JET.laneSpeed : 16));

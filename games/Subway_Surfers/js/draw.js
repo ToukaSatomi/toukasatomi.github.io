@@ -344,7 +344,7 @@ function drawSideProps() {
       let bendNow = 0;
       for (let it = 0; it < 3; it++) {
         const dist = (x - camX + bendNow) * focal / target;
-        zEnter = dist - CAM_BACK;
+        zEnter = dist - camBack;
         const zb = Math.max(0, Math.min(45, zEnter));
         bendNow = curve * zb * zb * 0.0035;
       }
@@ -361,7 +361,7 @@ function drawSideProps() {
       let guard = 0;
 
       while (z0 < zEnd - 1e-4 && guard++ < 1600) {
-        const dist = Math.max(0.2, z0 + CAM_BACK);
+        const dist = Math.max(0.2, z0 + camBack);
         let dz = 3 * dist * dist / (focal * WALL_X);
         dz = Math.max(0.002, Math.min(1.5, dz));
         const z1 = Math.min(zEnd, z0 + dz);
