@@ -1226,20 +1226,97 @@
       }
 
       // 6. 读取静态 manifest.json 清单（由 GitHub Actions 自动生成，零 API 限流），本地调试时兜底扫描目录索引
+      const MANIFEST_MIRRORS = [
+        "https://gcore.jsdelivr.net/gh/ToukaSatomi/toukasatomi.github.io@main/manifest.json",
+        "https://testingcf.jsdelivr.net/gh/ToukaSatomi/toukasatomi.github.io@main/manifest.json"
+      ];
+
+      function fetchWithTimeout(url, ms) {
+        return new Promise(function (resolve) {
+          var done = false;
+          var ctrl = null;
+          try { ctrl = new AbortController(); } catch (e) { ctrl = null; }
+          var timer = setTimeout(function () {
+            if (done) return;
+            done = true;
+            if (ctrl) ctrl.abort();
+            resolve(null);
+          }, ms);
+          fetch(url, ctrl ? { cache: "no-store", signal: ctrl.signal } : { cache: "no-store" })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              resolve(data);
+            })
+            .catch(function () {
+              if (done) return;
+              done = true;
+              clearTimeout(timer);
+              resolve(null);
+            });
+        });
+      }
+
+      async function fetchManifestMirrorItems(folderName) {
+        var results = await Promise.all(MANIFEST_MIRRORS.map(function (url) {
+          return fetchWithTimeout(url + "?t=" + Date.now(), 2200);
+        }));
+        for (var i = 0; i < results.length; i++) {
+          var data = results[i];
+          if (data && data.sections && Array.isArray(data.sections[folderName])) {
+            return data.sections[folderName];
+          }
+        }
+        return null;
+      }
+
+      function mergeManifestItems(localItems, mirrorItems) {
+        var out = (localItems || []).slice();
+        (mirrorItems || []).forEach(function (item) {
+          if (!item || !item.name) return;
+          var exists = out.some(function (x) {
+            return x.name === item.name || (x.targetUrl && x.targetUrl === item.targetUrl);
+          });
+          if (!exists) out.push(item);
+        });
+        out.sort(function (a, b) {
+          return String(b.date || "").localeCompare(String(a.date || "")) ||
+            String(a.name || "").localeCompare(String(b.name || ""));
+        });
+        return out;
+      }
+
       async function crawlSubfoldersAsArticles(sectionKey, sectionData) {
         const folderName = sectionData.folder || sectionKey;
 
-        // 策略 1：优先读取同源静态 manifest.json（零限流、秒级加载、墙内直连无阻）
+        // 策略 1：同源清单 + CDN 镜像合并（旧清单缓存缺失新作品时仍能补齐）
         try {
           const manifestResp = await fetch("./manifest.json?t=" + Date.now(), { cache: "no-store" });
           if (manifestResp.ok) {
             const manifestData = await manifestResp.json();
             if (manifestData && manifestData.sections && Array.isArray(manifestData.sections[folderName])) {
+              const localItems = manifestData.sections[folderName];
+              const mirrorItems = await fetchManifestMirrorItems(folderName);
               return {
-                source: "已从静态清单 manifest.json 加载 /" + folderName + " 目录",
-                items: manifestData.sections[folderName]
+                source: mirrorItems
+                  ? "已从静态清单 manifest.json + CDN 镜像合并 /" + folderName + " 目录"
+                  : "已从静态清单 manifest.json 加载 /" + folderName + " 目录",
+                items: mergeManifestItems(localItems, mirrorItems)
               };
             }
+          }
+        } catch (e) {}
+
+        // 同源清单不可用时直接尝试 CDN 镜像
+        try {
+          const mirrorItems = await fetchManifestMirrorItems(folderName);
+          if (mirrorItems && mirrorItems.length) {
+            return {
+              source: "已从 CDN 镜像清单加载 /" + folderName + " 目录",
+              items: mirrorItems
+            };
           }
         } catch (e) {}
 
