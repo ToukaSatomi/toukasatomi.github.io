@@ -1,0 +1,107 @@
+{
+  "sections": {
+    "tech": [],
+    "literature": [],
+    "games": [
+      {
+        "name": "Subway_Surfers",
+        "path": "games/Subway_Surfers",
+        "targetUrl": "/games/Subway_Surfers/index.html",
+        "articleTitle": "地铁跑酷 · Canvas",
+        "desc": "Canvas 2D 三车道无尽跑酷：列车与隧道、斜坡车顶跳跃，磁铁/双倍/喷气背包等道具，支持键盘、触屏与鼠标操作",
+        "date": "2026-12-12",
+        "tags": [
+          "跑酷",
+          "Canvas 2D",
+          "无尽模式"
+        ]
+      },
+      {
+        "name": "PvZ_Portable",
+        "path": "games/PvZ_Portable",
+        "targetUrl": "/games/PvZ_Portable/index.html",
+        "articleTitle": "植物大战僵尸 OAT",
+        "desc": "PvZ-Portable WebAssembly 网页版：自动装载 PVZOAT 素材，全植物/全模式及全商店（除钉耙外）解锁，支持冒险模式一/二周目选关",
+        "date": "2026-11-30",
+        "tags": [
+          "植物大战僵尸",
+          "PvZ-Portable",
+          "WASM"
+        ]
+      },
+      {
+        "name": "University_craft",
+        "path": "games/University_craft",
+        "targetUrl": "/games/University_craft/index.html",
+        "articleTitle": "合成名校",
+        "desc": "15阶名校校徽大圆盘物理合成游戏，从上海财经大学一路合成至普林斯顿大学",
+        "date": "2026-11-26",
+        "tags": [
+          "合成名校",
+          "合成大西瓜"
+        ]
+      },
+      {
+        "name": "Gravity_chess",
+        "path": "games/Gravity_chess",
+        "targetUrl": "/games/Gravity_chess/index.html",
+        "articleTitle": "重力四子棋",
+        "desc": "7×6毛玻璃重力四子棋人机对战，内置可拖动调节 Gemini 推理强度（low / medium / high / ultra）的博弈引擎",
+        "date": "2026-11-26",
+        "tags": [
+          "重力四子棋",
+          "人机博弈"
+        ]
+      },
+      {
+        "name": "Sao_Lei",
+        "path": "games/Sao_Lei",
+        "targetUrl": "/games/Sao_Lei/index.html",
+        "articleTitle": "无猜扫雷",
+        "desc": "100%纯逻辑可解无猜扫雷游戏，内置不等式子集约束求解器、3D碎块崩飞与激光锁定特效",
+        "date": "2026-11-25",
+        "tags": [
+          "无猜扫雷",
+          "逻辑推理"
+        ]
+      },
+      {
+        "name": "Hit_plane",
+        "path": "games/Hit_plane",
+        "targetUrl": "/games/Hit_plane/index.html",
+        "articleTitle": "苍穹弹幕",
+        "desc": "全鼠标可控华丽空战弹幕射击游戏，含前中后期七阶武器进化、六大关底Boss十八重符卡与动态难度系统",
+        "date": "2026-11-25",
+        "tags": [
+          "空战弹幕",
+          "STG射击"
+        ]
+      },
+      {
+        "name": "2048",
+        "path": "games/2048",
+        "targetUrl": "/games/2048/index.html",
+        "articleTitle": "2048",
+        "desc": "4×4毛玻璃数字滑块合成游戏",
+        "date": "2026-11-24",
+        "tags": [
+          "2048",
+          "数字合成"
+        ]
+      },
+      {
+        "name": "America_blocks",
+        "path": "games/America_blocks",
+        "targetUrl": "/games/America_blocks/index.html",
+        "articleTitle": "美国方块",
+        "desc": "5格正六边形棋盘消行拼图游戏",
+        "date": "2026-11-23",
+        "tags": [
+          "美国方块",
+          "六边形消行"
+        ]
+      }
+    ],
+    "resources": []
+  }
+}
