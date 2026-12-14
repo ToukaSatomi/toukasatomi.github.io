@@ -112,6 +112,9 @@ const TUNNEL_LONG_MULT = 10;       // 长隧道 = 短隧道长度 × 10
 const TUNNEL_LONG_CHANCE = 0.3;    // 长隧道出现概率
 const TUNNEL_TRAIN_EXTRA = 0.45;   // 洞内短车的迎面速度（相对隧道额外加速，×当前速度）
 const TUNNEL_TRAIN_CHANCE = 0.62;  // 两根立柱之间出现一列短车的概率
+const TUNNEL_LONG_TRAIN_CHANCE = 0.92;        // 长隧道每段立柱区间的来车概率
+const TUNNEL_LONG_TRAIN_SECOND_CHANCE = 0.6;  // 长隧道同侧边道再追加一列的概率
+const TUNNEL_LONG_TRAIN_GAP = 7;              // 长隧道同侧两列车的间距
 
 /* ---------- 喷气背包参数（集中定义，调这里即可） ---------- */
 const JET = {

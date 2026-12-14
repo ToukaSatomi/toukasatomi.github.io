@@ -835,13 +835,20 @@ function buildTunnel(zEnter, len, side, isLong) {
   };
   tunnels.push(t);
 
-  // 每两根立柱之间最多放一列短车（只占一条边道）。迎面车相对隧道有额外速度，
-  // 两条边道永不同时来车，保证立柱挡在脚下时仍至少有一条边道可以走。
+  // 短隧道每两根立柱之间最多一列；长隧道立柱间距更大，按更高概率来车，
+  // 并有机会在同一侧边道追加一列。追加车与前车同侧，另一侧边道始终畅通，
+  // 不会出现两条边道同时封死。
+  const trainChance = isLong ? TUNNEL_LONG_TRAIN_CHANCE : TUNNEL_TRAIN_CHANCE;
   for (let i = 0; i + 1 < pillarOffs.length; i++) {
-    if (Math.random() >= TUNNEL_TRAIN_CHANCE) continue;
+    if (Math.random() >= trainChance) continue;
     const a = pillarOffs[i], b = pillarOffs[i + 1];
     const zNear = zEnter + (a + b) / 2 - CAR_LEN / 2;
-    addTunnelTrain(zNear, Math.random() < 0.5 ? 0 : 2);
+    const lane = Math.random() < 0.5 ? 0 : 2;
+    addTunnelTrain(zNear, lane);
+    if (isLong && Math.random() < TUNNEL_LONG_TRAIN_SECOND_CHANCE) {
+      const secondNear = zNear + CAR_LEN + TUNNEL_LONG_TRAIN_GAP;
+      if (secondNear + CAR_LEN <= zEnter + len - 2) addTunnelTrain(secondNear, lane);
+    }
   }
   return t;
 }

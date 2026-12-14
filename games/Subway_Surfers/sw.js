@@ -1,4 +1,4 @@
-const CACHE = 'subway-app-20261213p';
+const CACHE = 'subway-app-20261214a';
 const PAGE = './index.html';
 
 self.addEventListener('install', function () {

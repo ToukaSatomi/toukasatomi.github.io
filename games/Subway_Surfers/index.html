@@ -3762,6 +3762,9 @@ const TUNNEL_LONG_MULT = 10;       // 长隧道 = 短隧道长度 × 10
 const TUNNEL_LONG_CHANCE = 0.3;    // 长隧道出现概率
 const TUNNEL_TRAIN_EXTRA = 0.45;   // 洞内短车的迎面速度（相对隧道额外加速，×当前速度）
 const TUNNEL_TRAIN_CHANCE = 0.62;  // 两根立柱之间出现一列短车的概率
+const TUNNEL_LONG_TRAIN_CHANCE = 0.92;        // 长隧道每段立柱区间的来车概率
+const TUNNEL_LONG_TRAIN_SECOND_CHANCE = 0.6;  // 长隧道同侧边道再追加一列的概率
+const TUNNEL_LONG_TRAIN_GAP = 7;              // 长隧道同侧两列车的间距
 
 /* ---------- 喷气背包参数（集中定义，调这里即可） ---------- */
 const JET = {
@@ -8130,13 +8133,20 @@ function buildTunnel(zEnter, len, side, isLong) {
   };
   tunnels.push(t);
 
-  // 每两根立柱之间最多放一列短车（只占一条边道）。迎面车相对隧道有额外速度，
-  // 两条边道永不同时来车，保证立柱挡在脚下时仍至少有一条边道可以走。
+  // 短隧道每两根立柱之间最多一列；长隧道立柱间距更大，按更高概率来车，
+  // 并有机会在同一侧边道追加一列。追加车与前车同侧，另一侧边道始终畅通，
+  // 不会出现两条边道同时封死。
+  const trainChance = isLong ? TUNNEL_LONG_TRAIN_CHANCE : TUNNEL_TRAIN_CHANCE;
   for (let i = 0; i + 1 < pillarOffs.length; i++) {
-    if (Math.random() >= TUNNEL_TRAIN_CHANCE) continue;
+    if (Math.random() >= trainChance) continue;
     const a = pillarOffs[i], b = pillarOffs[i + 1];
     const zNear = zEnter + (a + b) / 2 - CAR_LEN / 2;
-    addTunnelTrain(zNear, Math.random() < 0.5 ? 0 : 2);
+    const lane = Math.random() < 0.5 ? 0 : 2;
+    addTunnelTrain(zNear, lane);
+    if (isLong && Math.random() < TUNNEL_LONG_TRAIN_SECOND_CHANCE) {
+      const secondNear = zNear + CAR_LEN + TUNNEL_LONG_TRAIN_GAP;
+      if (secondNear + CAR_LEN <= zEnter + len - 2) addTunnelTrain(secondNear, lane);
+    }
   }
   return t;
 }
@@ -9950,7 +9960,7 @@ requestAnimationFrame(frame);
     location.hostname === 'localhost' || location.hostname === '127.0.0.1';
   if (!('serviceWorker' in navigator) || !('caches' in window) || !secure) return;
 
-  var cacheName = 'subway-app-20261213p';
+  var cacheName = 'subway-app-20261214a';
   var pageUrl = './index.html';
   var box = document.getElementById('cacheState');
   var text = document.getElementById('cacheStateText');
@@ -10035,7 +10045,7 @@ requestAnimationFrame(frame);
     return pump();
   }
 
-  navigator.serviceWorker.register('sw.js?v=20261213p', { scope: './' }).then(function () {
+  navigator.serviceWorker.register('sw.js?v=20261214a', { scope: './' }).then(function () {
     return caches.open(cacheName);
   }).then(function (cache) {
     return cache.match(pageUrl).then(function (hit) {
