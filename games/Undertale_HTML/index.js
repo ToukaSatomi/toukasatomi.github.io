@@ -709,8 +709,10 @@ function ensureAspectRatio() {
 
   canvasElement.classList.add("active");
 
-  const maxWidth = window.innerWidth;
-  const maxHeight = window.innerHeight;
+  const hostElement = document.getElementById("undertale-canvas-container");
+  const hostRect = hostElement ? hostElement.getBoundingClientRect() : null;
+  const maxWidth = hostRect && hostRect.width > 0 ? hostRect.width : window.innerWidth;
+  const maxHeight = hostRect && hostRect.height > 0 ? hostRect.height : window.innerHeight;
   var newHeight, newWidth;
 
   // Find the limiting dimension.

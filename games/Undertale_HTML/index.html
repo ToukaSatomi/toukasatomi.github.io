@@ -4,8 +4,8 @@
     <base href="./" />
     <meta charset="utf-8" />
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eef4fa" />
     <title>传说之下 Undertale | TM_Sharweek</title>
     <meta name="post-title" content="传说之下 Undertale" />
     <meta name="description" content="浏览器版 Undertale（基于 Undertale-HTML）：像素风剧情 RPG，支持键盘与触屏操作" />
@@ -14,36 +14,100 @@
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="stylesheet" href="../../style.css?v=20261129c" />
     <style>
-      /* 游戏只补充全屏画布和加载/暂停布局，页面视觉沿用门户 style.css */
-      html {
-        background: #000;
-      }
-      html, body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        overflow: hidden;
-        background: #000;
-      }
       body {
-        font-family: var(--font-sans, "Segoe UI", "Microsoft YaHei", sans-serif);
-        min-height: 100vh;
-        min-height: 100dvh;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        background: #000;
-        color: #fff;
+        background-attachment: scroll;
+        transition: none;
       }
       body.scrollingDisabled { overflow: hidden; }
 
-      .undertale-back-home {
-        position: fixed;
-        top: max(14px, env(safe-area-inset-top));
-        left: max(14px, env(safe-area-inset-left));
-        z-index: 70;
+      .main-stage.game-page-stage {
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 10px 16px;
+        max-width: 1040px;
+      }
+
+      /* 游戏窗口外框：与门户其他游戏一致的浅色卡片 */
+      .glass-main-frame.game-undertale-frame {
+        max-width: 960px;
+        padding: 12px 18px 14px;
+        gap: 10px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(248, 251, 255, 0.90);
+        box-shadow: 0 20px 50px -14px rgba(15, 23, 42, 0.22);
+      }
+
+      .game-top-bar {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      }
+      .game-title-group,
+      .top-action-group {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .game-logo-badge.undertale-logo-badge {
+        background: linear-gradient(135deg, #ef4444, #f43f5e);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+        font-size: 1.05rem;
+      }
+      .game-title-text h1 {
+        font-size: 1.2rem;
+        font-weight: 800;
+        line-height: 1.2;
+        color: #0f172a;
+      }
+      .game-title-sub {
+        font-size: 0.74rem;
+        font-weight: 600;
+        color: #475569;
+        margin-top: 1px;
+      }
+
+      /* 游戏舞台：浅色圆角托盘 + 黑色画布窗口 */
+      .undertale-stage-card {
+        position: relative;
+        width: 100%;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.94);
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        contain: layout paint;
+      }
+      #undertale-canvas-container {
+        position: relative;
+        width: 100%;
+        max-width: min(100%, calc((100dvh - 190px) * 4 / 3));
+        aspect-ratio: 4 / 3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #0f172a;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+        contain: layout paint;
+      }
+      #undertale-canvas-container:fullscreen {
+        width: 100vw;
+        height: 100vh;
+        max-width: none;
+        aspect-ratio: auto;
+        border-radius: 0;
+        background: #000;
       }
 
       .emscripten { padding-right: 0; display: block; }
@@ -51,9 +115,9 @@
         text-align: center;
         font-family: var(--font-mono, "Lucida Console", Monaco, monospace);
       }
-
       canvas.emscripten {
         display: none;
+        flex: 0 0 auto;
         background-color: #000;
         opacity: 0;
         filter: blur(0) grayscale(0);
@@ -63,8 +127,6 @@
         image-rendering: -o-crisp-edges;
         image-rendering: pixelated;
         -ms-interpolation-mode: nearest-neighbor;
-        max-width: 100vw;
-        max-height: 100vh;
       }
       canvas.active {
         animation-name: undertale-fade-in;
@@ -86,30 +148,33 @@
         to { transform: rotate(360deg); }
       }
 
-      /* 加载界面：沿用门户 .glass-main-frame 毛玻璃卡片 */
+      /* 加载界面：覆盖在游戏窗口内的浅色面板 */
       div.loading {
-        position: fixed;
+        position: absolute;
         inset: 0;
-        z-index: 50;
+        z-index: 25;
         display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        padding: 20px;
-        background: rgba(2, 6, 23, 0.58);
-        backdrop-filter: blur(5px);
-        -webkit-backdrop-filter: blur(5px);
-        pointer-events: none;
+        gap: 12px;
+        padding: 24px;
+        text-align: center;
+        background: rgba(248, 250, 252, 0.92);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        transition: opacity 0.28s ease, visibility 0.28s ease;
       }
-      div.loading.is-hidden { display: none; }
-      .undertale-loading-card {
-        width: 100% !important;
-        max-width: 420px !important;
-        padding: 28px 30px !important;
-        gap: 14px;
+      div.loading.is-hidden {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
       }
       .undertale-brand {
         font-family: var(--font-mono, "Lucida Console", Monaco, monospace);
-        font-size: 1.3rem;
+        font-size: 1.25rem;
         font-weight: 800;
         letter-spacing: 0.12em;
         color: var(--text-primary, #0f172a);
@@ -132,7 +197,7 @@
         text-align: center;
       }
       #progress {
-        width: min(260px, 100%);
+        width: min(280px, 100%);
         height: 10px;
         padding: 0;
         border: none;
@@ -154,15 +219,15 @@
         background-image: linear-gradient(90deg, var(--accent-primary, #2563eb), var(--accent-secondary, #0ea5e9));
       }
 
-      /* 暂停菜单：沿用门户 .glass-main-frame 和 .back-home-btn */
+      /* 暂停菜单：覆盖在游戏画布上的门户毛玻璃卡片 */
       #pauseMenuContainer {
-        position: fixed;
+        position: absolute;
         inset: 0;
-        z-index: 60;
+        z-index: 30;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
+        padding: 16px;
         background: rgba(2, 6, 23, 0.5);
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
@@ -170,15 +235,18 @@
       #pauseMenuContainer[hidden] { display: none !important; }
       .undertale-pause-card {
         width: 100% !important;
-        max-width: 400px !important;
-        padding: 28px 30px !important;
+        max-width: 380px !important;
+        padding: 24px 26px !important;
+        background: rgba(248, 251, 255, 0.94);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
       }
       #pauseMenu {
         width: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         text-align: center;
       }
       .undertale-pause-kicker {
@@ -189,14 +257,14 @@
         color: var(--accent-primary, #2563eb);
       }
       .undertale-pause-title {
-        font-size: 1.45rem;
+        font-size: 1.4rem;
         font-weight: 800;
         line-height: 1.2;
         color: var(--text-primary, #0f172a);
       }
       .undertale-pause-desc {
-        margin-bottom: 6px;
-        font-size: 0.82rem;
+        margin-bottom: 4px;
+        font-size: 0.8rem;
         color: var(--text-muted, #475569);
       }
       .undertale-pause-actions {
@@ -208,9 +276,9 @@
         gap: 10px;
       }
       .undertale-pause-actions .back-home-btn {
-        min-width: 118px;
-        padding: 10px 20px;
-        font-size: 0.9rem;
+        min-width: 112px;
+        padding: 9px 18px;
+        font-size: 0.88rem;
       }
 
       /* 回滚提示条 */
@@ -225,7 +293,7 @@
         padding: 8px 14px;
         border: 1px solid rgba(255, 255, 255, 0.16);
         border-radius: 14px;
-        background: rgba(9, 28, 44, 0.82);
+        background: rgba(15, 23, 42, 0.82);
         color: #fff;
         font-size: 0.8rem;
         line-height: 1.5;
@@ -262,44 +330,81 @@
         font-size: 0.78rem;
         resize: vertical;
       }
+
+      @media (max-width: 640px) {
+        .glass-main-frame.game-undertale-frame {
+          padding: 10px 12px 12px;
+        }
+        .game-title-text h1 {
+          font-size: 1.08rem;
+        }
+        .game-top-bar {
+          gap: 6px;
+        }
+      }
     </style>
   </head>
   <body>
-    <a href="../../index.html" id="backBlogHomeBtn" class="back-home-btn undertale-back-home">← 返回 TM_Sharweek 首页</a>
-
-    <canvas
-      class="emscripten"
-      id="canvas"
-      oncontextmenu="event.preventDefault()"
-      tabindex="-1">
-    </canvas>
-
-    <div id="pauseMenuContainer" hidden>
-      <div id="pauseMenuBorder" class="glass-main-frame undertale-pause-card">
-        <div id="pauseMenu">
-          <div class="undertale-pause-kicker">UNDERTALE</div>
-          <h2 class="undertale-pause-title">已暂停</h2>
-          <p class="undertale-pause-desc">按 Esc / P 或点击下方按钮继续</p>
-          <div class="undertale-pause-actions">
-            <button id="resumeButton" type="button" class="back-home-btn is-primary" onclick="resume()">
-              继续游戏
-            </button>
-            <button id="quitButton" type="button" class="back-home-btn" onclick="quitIfSupported()">
-              返回首页
-            </button>
+    <main class="main-stage game-page-stage">
+      <div class="glass-main-frame game-page-frame game-undertale-frame">
+        <header class="game-top-bar">
+          <div class="game-title-group">
+            <div class="game-logo-badge undertale-logo-badge" aria-hidden="true">♥</div>
+            <div class="game-title-text">
+              <h1>传说之下 Undertale</h1>
+              <div class="game-title-sub">基于 Undertale-HTML · 像素风剧情 RPG · 键盘 / 触屏操作</div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+          <div class="top-action-group">
+            <button type="button" id="pauseToolbarBtn" class="back-home-btn" title="暂停游戏（Esc / P）" onclick="if (typeof pause === 'function') pause();">
+              ⏸ 暂停
+            </button>
+            <button type="button" id="fullscreenBtn" class="back-home-btn" title="全屏切换">
+              ⛶ 全屏
+            </button>
+            <a href="../../index.html" id="backBlogHomeBtn" class="back-home-btn is-primary">
+              ← 返回主页
+            </a>
+          </div>
+        </header>
 
-    <div class="loading" id="loading">
-      <div class="glass-main-frame undertale-loading-card">
-        <div class="undertale-brand">UNDERTALE</div>
-        <div class="spinner" id="spinner"></div>
-        <div class="emscripten" id="status">正在加载 Undertale…</div>
-        <progress value="0" max="100" id="progress" hidden="1"></progress>
+        <section class="undertale-stage-card" aria-label="传说之下游戏画布">
+          <div id="undertale-canvas-container">
+            <canvas
+              class="emscripten"
+              id="canvas"
+              oncontextmenu="event.preventDefault()"
+              tabindex="-1">
+            </canvas>
+
+            <div class="loading" id="loading">
+              <div class="undertale-brand">UNDERTALE</div>
+              <div class="spinner" id="spinner"></div>
+              <div class="emscripten" id="status">正在加载 Undertale…</div>
+              <progress value="0" max="100" id="progress" hidden="1"></progress>
+            </div>
+
+            <div id="pauseMenuContainer" hidden>
+              <div id="pauseMenuBorder" class="glass-main-frame undertale-pause-card">
+                <div id="pauseMenu">
+                  <div class="undertale-pause-kicker">UNDERTALE</div>
+                  <h2 class="undertale-pause-title">已暂停</h2>
+                  <p class="undertale-pause-desc">按 Esc / P 或点击下方按钮继续</p>
+                  <div class="undertale-pause-actions">
+                    <button id="resumeButton" type="button" class="back-home-btn is-primary" onclick="resume()">
+                      继续游戏
+                    </button>
+                    <button id="quitButton" type="button" class="back-home-btn" onclick="quitIfSupported()">
+                      返回首页
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
 
     <div id="message-container">
       <div id="messages">
@@ -327,6 +432,41 @@
         if (status) new MutationObserver(syncLoading).observe(status, { childList: true, characterData: true, subtree: true });
         if (canvas) new MutationObserver(syncLoading).observe(canvas, { attributes: true, attributeFilter: ["class", "style"] });
         window.addEventListener("load", syncLoading);
+
+        var container = document.getElementById("undertale-canvas-container");
+        var fullscreenBtn = document.getElementById("fullscreenBtn");
+        if (fullscreenBtn && container) {
+          fullscreenBtn.addEventListener("click", function () {
+            if (document.fullscreenElement) {
+              document.exitFullscreen().catch(function () {});
+            } else if (container.requestFullscreen) {
+              container.requestFullscreen().catch(function () {});
+            }
+          });
+        }
+        document.addEventListener("fullscreenchange", function () {
+          window.requestAnimationFrame(function () {
+            if (typeof ensureAspectRatio === "function") ensureAspectRatio();
+          });
+        });
+
+        window.addEventListener("keydown", function (event) {
+          if (event.repeat) return;
+          if (event.key !== "Escape" && event.key !== "p" && event.key !== "P") return;
+          if (typeof pause !== "function" || typeof resume !== "function") return;
+          var pauseMenu = document.getElementById("pauseMenuContainer");
+          var gameCanvas = document.getElementById("canvas");
+          if (!pauseMenu || !gameCanvas) return;
+          if (pauseMenu.hidden) {
+            if (gameCanvas.classList.contains("active")) {
+              event.preventDefault();
+              pause();
+            }
+          } else {
+            event.preventDefault();
+            resume();
+          }
+        });
       })();
     </script>
     <script>
