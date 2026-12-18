@@ -4,6 +4,19 @@
     "literature": [],
     "games": [
       {
+        "name": "Undertale_HTML",
+        "path": "games/Undertale_HTML",
+        "targetUrl": "./games/Undertale_HTML/index.html",
+        "articleTitle": "传说之下 Undertale",
+        "desc": "浏览器版 Undertale（基于 Undertale-HTML）：像素风剧情 RPG，支持键盘与触屏操作",
+        "date": "2026-12-18",
+        "tags": [
+          "Undertale",
+          "传说之下",
+          "像素RPG"
+        ]
+      },
+      {
         "name": "Subway_Surfers",
         "path": "games/Subway_Surfers",
         "targetUrl": "./games/Subway_Surfers/index.html",
