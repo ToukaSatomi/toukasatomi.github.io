@@ -281,6 +281,49 @@
         font-size: 0.88rem;
       }
 
+      .back-home-btn.is-accent-indigo {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), rgba(14, 165, 233, 0.16));
+        border-color: rgba(79, 70, 229, 0.42);
+        color: #4338ca;
+        font-weight: 700;
+      }
+      .back-home-btn.is-accent-indigo:hover:not(:disabled) {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(14, 165, 233, 0.22));
+        color: #3730a3;
+      }
+
+      /* 鼠标手势模式：画布光标与操作提示 */
+      #undertale-canvas-container.mouse-mode canvas.emscripten {
+        cursor: crosshair;
+        touch-action: none;
+      }
+      .undertale-gesture-hint {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        z-index: 20;
+        width: max-content;
+        max-width: calc(100% - 24px);
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.76);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #fff;
+        font-size: 0.76rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      .undertale-gesture-hint.is-visible {
+        opacity: 1;
+      }
+
       /* 回滚提示条 */
       #message-container {
         display: none;
@@ -356,8 +399,11 @@
             </div>
           </div>
           <div class="top-action-group">
-            <button type="button" id="pauseToolbarBtn" class="back-home-btn" title="暂停游戏（Esc / P）" onclick="if (typeof pause === 'function') pause();">
+            <button type="button" id="pauseToolbarBtn" class="back-home-btn" title="暂停游戏（Esc / P）">
               ⏸ 暂停
+            </button>
+            <button type="button" id="mouseModeBtn" class="back-home-btn" aria-pressed="false" title="切换鼠标手势操作：移动鼠标控制方向，左键确认，右键取消，中键菜单">
+              🖱 鼠标操作：关
             </button>
             <button type="button" id="fullscreenBtn" class="back-home-btn" title="全屏切换">
               ⛶ 全屏
@@ -401,6 +447,10 @@
                 </div>
               </div>
             </div>
+
+            <div class="undertale-gesture-hint" id="gestureHint" aria-hidden="true">
+              移动鼠标控制方向 · 左键确认 · 右键取消 · 中键菜单 · 回到中心停住
+            </div>
           </div>
         </section>
       </div>
@@ -434,7 +484,11 @@
         window.addEventListener("load", syncLoading);
 
         var container = document.getElementById("undertale-canvas-container");
+        var pauseMenu = document.getElementById("pauseMenuContainer");
+        var pauseToolbarBtn = document.getElementById("pauseToolbarBtn");
         var fullscreenBtn = document.getElementById("fullscreenBtn");
+        var mouseModeBtn = document.getElementById("mouseModeBtn");
+        var gestureHint = document.getElementById("gestureHint");
         if (fullscreenBtn && container) {
           fullscreenBtn.addEventListener("click", function () {
             if (document.fullscreenElement) {
@@ -450,16 +504,186 @@
           });
         });
 
+        var KEY_DEFS = {
+          up: { key: "ArrowUp", code: "ArrowUp", keyCode: 38 },
+          down: { key: "ArrowDown", code: "ArrowDown", keyCode: 40 },
+          left: { key: "ArrowLeft", code: "ArrowLeft", keyCode: 37 },
+          right: { key: "ArrowRight", code: "ArrowRight", keyCode: 39 },
+          z: { key: "z", code: "KeyZ", keyCode: 90 },
+          x: { key: "x", code: "KeyX", keyCode: 88 },
+          c: { key: "c", code: "KeyC", keyCode: 67 }
+        };
+        var BUTTON_KEYS = { 0: "z", 1: "c", 2: "x" };
+        var MOUSE_MODE_KEY = "tm-sharweek-undertale-mouse-mode";
+        var DEAD_ZONE = 0.22;
+        var mouseMode = false;
+        var pressedKeys = {};
+        var activeButtons = {};
+        var activeDirection = null;
+        var hintTimer = -1;
+
+        function sendKey(type, id) {
+          var def = KEY_DEFS[id];
+          window.dispatchEvent(new KeyboardEvent(type, {
+            key: def.key,
+            code: def.code,
+            keyCode: def.keyCode,
+            which: def.keyCode,
+            bubbles: true,
+            cancelable: true,
+            composed: true
+          }));
+        }
+        function pressKey(id) {
+          if (pressedKeys[id]) return;
+          pressedKeys[id] = true;
+          sendKey("keydown", id);
+        }
+        function releaseKey(id) {
+          if (!pressedKeys[id]) return;
+          pressedKeys[id] = false;
+          sendKey("keyup", id);
+        }
+        function releaseDirections() {
+          if (!activeDirection) return;
+          releaseKey(activeDirection);
+          activeDirection = null;
+        }
+        function releaseAllGestureKeys() {
+          Object.keys(activeButtons).forEach(function (button) {
+            var id = activeButtons[button];
+            if (id) releaseKey(id);
+          });
+          activeButtons = {};
+          releaseDirections();
+          Object.keys(pressedKeys).forEach(function (id) {
+            if (pressedKeys[id]) releaseKey(id);
+          });
+        }
+        function clearHint() {
+          if (hintTimer !== -1) {
+            clearTimeout(hintTimer);
+            hintTimer = -1;
+          }
+          if (gestureHint) gestureHint.classList.remove("is-visible");
+        }
+        function showHint() {
+          if (!gestureHint) return;
+          clearHint();
+          gestureHint.classList.add("is-visible");
+          hintTimer = setTimeout(function () {
+            hintTimer = -1;
+            gestureHint.classList.remove("is-visible");
+          }, 4200);
+        }
+        function applyMouseMode(enabled, showHintOnEnable) {
+          mouseMode = !!enabled;
+          try {
+            window.localStorage.setItem(MOUSE_MODE_KEY, mouseMode ? "1" : "0");
+          } catch (e) {}
+          if (mouseModeBtn) {
+            mouseModeBtn.textContent = mouseMode ? "🖱 鼠标操作：开" : "🖱 鼠标操作：关";
+            mouseModeBtn.setAttribute("aria-pressed", mouseMode ? "true" : "false");
+            mouseModeBtn.classList.toggle("is-accent-indigo", mouseMode);
+          }
+          if (container) container.classList.toggle("mouse-mode", mouseMode);
+          releaseAllGestureKeys();
+          if (mouseMode && showHintOnEnable) showHint();
+          else clearHint();
+        }
+        function updateDirection(event) {
+          if (!mouseMode || !canvas) return;
+          if (event.pointerType === "touch") return;
+          if (event.buttons) return;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          var nx = ((event.clientX - rect.left) - rect.width / 2) / (rect.width / 2);
+          var ny = ((event.clientY - rect.top) - rect.height / 2) / (rect.height / 2);
+          var next = null;
+          if (Math.sqrt(nx * nx + ny * ny) > DEAD_ZONE) {
+            if (Math.abs(nx) >= Math.abs(ny)) next = nx > 0 ? "right" : "left";
+            else next = ny > 0 ? "down" : "up";
+          }
+          if (next === activeDirection) return;
+          releaseDirections();
+          if (next) {
+            activeDirection = next;
+            pressKey(next);
+          }
+        }
+
+        if (mouseModeBtn) {
+          mouseModeBtn.addEventListener("click", function () {
+            applyMouseMode(!mouseMode, true);
+          });
+        }
+        var savedMouseMode = false;
+        try {
+          savedMouseMode = window.localStorage.getItem(MOUSE_MODE_KEY) === "1";
+        } catch (e) {}
+        applyMouseMode(savedMouseMode, false);
+
+        if (canvas && container) {
+          canvas.addEventListener("pointerenter", updateDirection);
+          canvas.addEventListener("pointermove", updateDirection);
+          canvas.addEventListener("pointerleave", function () {
+            releaseDirections();
+          });
+          canvas.addEventListener("pointerdown", function (event) {
+            if (!mouseMode || event.pointerType === "touch") return;
+            var id = BUTTON_KEYS[event.button];
+            if (!id) return;
+            event.preventDefault();
+            releaseDirections();
+            activeButtons[event.button] = id;
+            pressKey(id);
+            try {
+              canvas.focus({ preventScroll: true });
+            } catch (e) {
+              canvas.focus();
+            }
+          });
+          canvas.addEventListener("mousedown", function (event) {
+            if (mouseMode && BUTTON_KEYS[event.button]) event.preventDefault();
+          });
+          canvas.addEventListener("auxclick", function (event) {
+            if (mouseMode) event.preventDefault();
+          });
+          window.addEventListener("pointerup", function (event) {
+            var id = activeButtons[event.button];
+            if (!id) return;
+            delete activeButtons[event.button];
+            releaseKey(id);
+          });
+          window.addEventListener("pointercancel", releaseAllGestureKeys);
+          window.addEventListener("blur", releaseAllGestureKeys);
+          document.addEventListener("visibilitychange", function () {
+            if (document.hidden) releaseAllGestureKeys();
+          });
+        }
+
+        if (pauseToolbarBtn) {
+          pauseToolbarBtn.addEventListener("click", function () {
+            releaseAllGestureKeys();
+            if (typeof pause === "function") pause();
+          });
+        }
+        if (pauseMenu) {
+          new MutationObserver(function () {
+            if (!pauseMenu.hidden) releaseAllGestureKeys();
+          }).observe(pauseMenu, { attributes: true, attributeFilter: ["hidden"] });
+        }
+
         window.addEventListener("keydown", function (event) {
           if (event.repeat) return;
           if (event.key !== "Escape" && event.key !== "p" && event.key !== "P") return;
           if (typeof pause !== "function" || typeof resume !== "function") return;
-          var pauseMenu = document.getElementById("pauseMenuContainer");
           var gameCanvas = document.getElementById("canvas");
           if (!pauseMenu || !gameCanvas) return;
           if (pauseMenu.hidden) {
             if (gameCanvas.classList.contains("active")) {
               event.preventDefault();
+              releaseAllGestureKeys();
               pause();
             }
           } else {
