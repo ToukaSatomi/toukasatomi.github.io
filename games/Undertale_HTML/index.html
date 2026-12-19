@@ -521,14 +521,18 @@
         var activeButtons = {};
         var activeDirection = null;
         var hintTimer = -1;
+        var directionTimer = -1;
+        var repeatTimer = -1;
+        var lastPointer = { x: 0, y: 0, known: false, type: "" };
 
-        function sendKey(type, id) {
+        function sendKey(type, id, isRepeat) {
           var def = KEY_DEFS[id];
           window.dispatchEvent(new KeyboardEvent(type, {
             key: def.key,
             code: def.code,
             keyCode: def.keyCode,
             which: def.keyCode,
+            repeat: !!isRepeat,
             bubbles: true,
             cancelable: true,
             composed: true
@@ -544,7 +548,30 @@
           pressedKeys[id] = false;
           sendKey("keyup", id);
         }
+        function activeButtonsHeld() {
+          return Object.keys(activeButtons).some(function (button) {
+            return !!activeButtons[button];
+          });
+        }
+        function stopDirectionRepeat() {
+          if (repeatTimer !== -1) {
+            clearTimeout(repeatTimer);
+            repeatTimer = -1;
+          }
+        }
+        function startDirectionRepeat() {
+          stopDirectionRepeat();
+          function pulse() {
+            repeatTimer = -1;
+            if (!activeDirection || activeButtonsHeld()) return;
+            sendKey("keyup", activeDirection);
+            sendKey("keydown", activeDirection, false);
+            repeatTimer = setTimeout(pulse, 500);
+          }
+          repeatTimer = setTimeout(pulse, 350);
+        }
         function releaseDirections() {
+          stopDirectionRepeat();
           if (!activeDirection) return;
           releaseKey(activeDirection);
           activeDirection = null;
@@ -588,28 +615,63 @@
           }
           if (container) container.classList.toggle("mouse-mode", mouseMode);
           releaseAllGestureKeys();
+          if (mouseMode) startDirectionSync();
+          else stopDirectionSync();
           if (mouseMode && showHintOnEnable) showHint();
           else clearHint();
         }
-        function updateDirection(event) {
-          if (!mouseMode || !canvas) return;
-          if (event.pointerType === "touch") return;
-          if (event.buttons) return;
-          var rect = canvas.getBoundingClientRect();
-          if (!rect.width || !rect.height) return;
-          var nx = ((event.clientX - rect.left) - rect.width / 2) / (rect.width / 2);
-          var ny = ((event.clientY - rect.top) - rect.height / 2) / (rect.height / 2);
-          var next = null;
-          if (Math.sqrt(nx * nx + ny * ny) > DEAD_ZONE) {
-            if (Math.abs(nx) >= Math.abs(ny)) next = nx > 0 ? "right" : "left";
-            else next = ny > 0 ? "down" : "up";
+        function startDirectionSync() {
+          if (directionTimer !== -1) return;
+          directionTimer = setInterval(syncDirection, 70);
+        }
+        function stopDirectionSync() {
+          if (directionTimer !== -1) {
+            clearInterval(directionTimer);
+            directionTimer = -1;
           }
+        }
+        function getDirectionFromPointer() {
+          if (!mouseMode || !canvas || !container) return null;
+          if (!lastPointer.known || lastPointer.type === "touch") return null;
+          if (activeButtonsHeld()) return null;
+          if (!document.hasFocus()) return null;
+          if (pauseMenu && !pauseMenu.hidden) return null;
+          if (loading && !loading.classList.contains("is-hidden")) return null;
+          if (!canvas.classList.contains("active")) return null;
+          var box = container.getBoundingClientRect();
+          if (!box.width || !box.height) return null;
+          if (lastPointer.x < box.left || lastPointer.x > box.right ||
+              lastPointer.y < box.top || lastPointer.y > box.bottom) return null;
+          var rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return null;
+          var nx = ((lastPointer.x - rect.left) - rect.width / 2) / (rect.width / 2);
+          var ny = ((lastPointer.y - rect.top) - rect.height / 2) / (rect.height / 2);
+          if (Math.sqrt(nx * nx + ny * ny) <= DEAD_ZONE) return null;
+          if (Math.abs(nx) >= Math.abs(ny)) return nx > 0 ? "right" : "left";
+          return ny > 0 ? "down" : "up";
+        }
+        function syncDirection() {
+          var next = getDirectionFromPointer();
           if (next === activeDirection) return;
           releaseDirections();
           if (next) {
             activeDirection = next;
             pressKey(next);
+            startDirectionRepeat();
           }
+        }
+        function updatePointer(event) {
+          if (event.pointerType === "touch") {
+            lastPointer.known = false;
+            lastPointer.type = "touch";
+            syncDirection();
+            return;
+          }
+          lastPointer.x = event.clientX;
+          lastPointer.y = event.clientY;
+          lastPointer.known = true;
+          lastPointer.type = event.pointerType || "mouse";
+          syncDirection();
         }
 
         if (mouseModeBtn) {
@@ -624,16 +686,20 @@
         applyMouseMode(savedMouseMode, false);
 
         if (canvas && container) {
-          canvas.addEventListener("pointerenter", updateDirection);
-          canvas.addEventListener("pointermove", updateDirection);
-          canvas.addEventListener("pointerleave", function () {
-            releaseDirections();
+          window.addEventListener("pointermove", updatePointer, { passive: true });
+          document.documentElement.addEventListener("mouseleave", function () {
+            lastPointer.known = false;
+            syncDirection();
           });
           canvas.addEventListener("pointerdown", function (event) {
             if (!mouseMode || event.pointerType === "touch") return;
             var id = BUTTON_KEYS[event.button];
             if (!id) return;
             event.preventDefault();
+            lastPointer.x = event.clientX;
+            lastPointer.y = event.clientY;
+            lastPointer.known = true;
+            lastPointer.type = event.pointerType || "mouse";
             releaseDirections();
             activeButtons[event.button] = id;
             pressKey(id);
@@ -650,10 +716,18 @@
             if (mouseMode) event.preventDefault();
           });
           window.addEventListener("pointerup", function (event) {
+            if (event.pointerType !== "touch") {
+              lastPointer.x = event.clientX;
+              lastPointer.y = event.clientY;
+              lastPointer.known = true;
+              lastPointer.type = event.pointerType || "mouse";
+            }
             var id = activeButtons[event.button];
-            if (!id) return;
-            delete activeButtons[event.button];
-            releaseKey(id);
+            if (id) {
+              delete activeButtons[event.button];
+              releaseKey(id);
+            }
+            syncDirection();
           });
           window.addEventListener("pointercancel", releaseAllGestureKeys);
           window.addEventListener("blur", releaseAllGestureKeys);
