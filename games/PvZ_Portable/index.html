@@ -2,7 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#eef4fa" />
   <title>植物大战僵尸 OAT | TM_Sharweek</title>
   <meta name="post-title" content="植物大战僵尸 OAT" />
@@ -12,6 +15,14 @@
   <link rel="preconnect" href="https://cdn.luogu.com.cn" crossorigin />
   <link rel="stylesheet" href="../../style.css?v=20261129c" />
   <style>
+    html,
+    body {
+      overscroll-behavior: none;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: none;
+      -webkit-touch-callout: none;
+    }
+
     body {
       background-attachment: scroll;
       transition: none;
@@ -115,6 +126,29 @@
       background: linear-gradient(135deg, rgba(99, 102, 241, 0.20), rgba(14, 165, 233, 0.18));
     }
 
+    .back-home-btn.is-accent-rose {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.10), rgba(249, 115, 22, 0.10));
+      border-color: rgba(225, 29, 72, 0.36);
+      color: #be123c;
+      font-weight: 700;
+    }
+
+    .back-home-btn.is-accent-rose:hover {
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(249, 115, 22, 0.16));
+    }
+
+    .back-home-btn.is-trainer-active {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.22), rgba(234, 88, 12, 0.18));
+      border-color: rgba(190, 18, 60, 0.72);
+      color: #9f1239;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.16);
+    }
+
+    .back-home-btn.is-trainer-active:hover {
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.30), rgba(234, 88, 12, 0.24));
+    }
+
     .pvz-stage-card {
       position: relative;
       width: 100%;
@@ -141,13 +175,108 @@
       background: #0f172a;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
       contain: layout paint;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
     }
 
-    #canvas-container:fullscreen {
-      width: 100vw;
-      height: 100vh;
-      border-radius: 0;
-      background: #000;
+    #canvas-container:fullscreen,
+    #canvas-container:-webkit-full-screen,
+    #canvas-container.is-immersive-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+      border-radius: 0 !important;
+      background: #000 !important;
+      box-shadow: none !important;
+      z-index: 9999 !important;
+      contain: none !important;
+      box-sizing: border-box;
+    }
+
+    body.is-immersive-fullscreen {
+      overflow: hidden !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+    }
+
+    body.is-immersive-fullscreen .main-stage.game-page-stage,
+    body.is-immersive-fullscreen .glass-main-frame.game-pvz-frame,
+    body.is-immersive-fullscreen .pvz-stage-card {
+      transform: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      contain: none !important;
+      overflow: visible !important;
+    }
+
+    .fs-floating-bar {
+      display: none;
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 20;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    #canvas-container:fullscreen .fs-floating-bar,
+    #canvas-container:-webkit-full-screen .fs-floating-bar,
+    #canvas-container.is-immersive-fullscreen .fs-floating-bar {
+      display: flex;
+    }
+
+    .fs-floating-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.68);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      line-height: 1.2;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .fs-floating-btn:hover {
+      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .fs-floating-btn:active {
+      transform: scale(0.96);
+    }
+
+    .fs-floating-btn:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .fs-floating-btn.is-speed-2x {
+      background: rgba(217, 119, 6, 0.85);
+      border-color: rgba(251, 191, 36, 0.85);
+      color: #fffbeb;
+    }
+
+    .fs-floating-btn.is-trainer-active {
+      background: rgba(190, 18, 60, 0.88);
+      border-color: rgba(253, 164, 175, 0.9);
+      color: #fff1f2;
     }
 
     canvas#canvas {
@@ -158,6 +287,11 @@
       height: 600px;
       max-width: 100%;
       cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
     }
 
     canvas#canvas:focus-visible {
@@ -592,8 +726,169 @@
       background: rgba(241, 245, 249, 0.72);
     }
 
+    .trainer-modal-card {
+      max-width: 720px;
+    }
+
+    .trainer-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trainer-section-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .trainer-toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .trainer-toggle-btn {
+      appearance: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(248, 250, 252, 0.92);
+      text-align: left;
+      cursor: pointer;
+      color: #0f172a;
+      transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .trainer-toggle-btn:hover {
+      background: #ffffff;
+      border-color: rgba(225, 29, 72, 0.38);
+    }
+
+    .trainer-toggle-btn:focus-visible {
+      outline: 2px solid #e11d48;
+      outline-offset: 2px;
+    }
+
+    .trainer-toggle-btn.is-on {
+      background: linear-gradient(135deg, rgba(255, 241, 242, 0.96), rgba(255, 247, 237, 0.96));
+      border-color: rgba(225, 29, 72, 0.65);
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.12);
+    }
+
+    .trainer-toggle-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .trainer-toggle-text strong {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+
+    .trainer-toggle-text span {
+      font-size: 0.72rem;
+      color: #475569;
+      line-height: 1.3;
+    }
+
+    .trainer-switch-pill {
+      position: relative;
+      flex-shrink: 0;
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      transition: background-color 0.16s ease;
+    }
+
+    .trainer-switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.16s ease;
+    }
+
+    .trainer-toggle-btn.is-on .trainer-switch-pill {
+      background: linear-gradient(135deg, #e11d48, #ea580c);
+    }
+
+    .trainer-toggle-btn.is-on .trainer-switch-thumb {
+      transform: translateX(16px);
+    }
+
+    .trainer-actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .trainer-spawn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(241, 245, 249, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    .trainer-select {
+      padding: 6px 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .trainer-select:focus-visible {
+      outline: 2px solid #e11d48;
+      outline-offset: 1px;
+    }
+
+    .trainer-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
     @media (max-width: 720px) {
       .feature-list-scroll {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .trainer-toggle-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -611,6 +906,21 @@
     }
 
     @media (max-width: 640px) {
+      .main-stage.game-page-stage {
+        padding: 6px 8px;
+      }
+
+      .glass-main-frame.game-pvz-frame {
+        padding: 10px 10px 12px;
+        gap: 8px;
+      }
+
+      .pvz-stage-card {
+        min-height: 240px;
+        padding: 6px;
+        border-radius: 14px;
+      }
+
       .stage-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
       }
@@ -626,7 +936,10 @@
       .level-modal-backdrop,
       .level-modal-card,
       .playthrough-pill,
-      .stage-cell-btn {
+      .stage-cell-btn,
+      .trainer-toggle-btn,
+      .trainer-switch-pill,
+      .trainer-switch-thumb {
         transition: none !important;
       }
     }
@@ -651,6 +964,9 @@
           <button type="button" id="toggleSpeedBtn" class="back-home-btn" aria-pressed="false" title="切换全局二倍速 / 原速">
             ⚡ 二倍速：关
           </button>
+          <button type="button" id="openTrainerBtn" class="back-home-btn is-accent-rose" aria-haspopup="dialog" title="打开测试修改器（默认全关，支持血量显示、无限阳光、无冷却等）">
+            🛠 修改器
+          </button>
           <button type="button" id="openFeaturesBtn" class="back-home-btn is-accent-indigo" title="查看当前 OAT 改版特性与数值调整">
             📜 改版特性
           </button>
@@ -664,7 +980,7 @@
             📂 导入读档
           </button>
           <input type="file" id="importSaveInput" accept=".zip,application/zip,application/x-zip-compressed" style="display: none;" />
-          <button type="button" id="fullscreenBtn" class="back-home-btn" title="全屏切换">
+          <button type="button" id="fullscreenBtn" class="back-home-btn" aria-pressed="false" title="进入/退出全屏（支持手机端沉浸式全屏）">
             ⛶ 全屏
           </button>
           <button type="button" id="randomBgBtn" class="back-home-btn" title="按设定权重随机切换背景图">
@@ -682,6 +998,11 @@
       <section class="pvz-stage-card" aria-label="植物大战僵尸游戏画布">
         <div id="canvas-container">
           <canvas id="canvas" width="800" height="600" tabindex="0" aria-label="植物大战僵尸 OAT WebAssembly 画布"></canvas>
+          <div id="fsFloatingBar" class="fs-floating-bar" aria-label="全屏快捷操作">
+            <button type="button" id="fsSpeedBtn" class="fs-floating-btn" aria-pressed="false" title="切换二倍速">⚡ 2x：关</button>
+            <button type="button" id="fsTrainerBtn" class="fs-floating-btn" aria-haspopup="dialog" title="打开测试修改器">🛠 修改器</button>
+            <button type="button" id="fsExitBtn" class="fs-floating-btn" title="退出全屏">✕ 退出全屏</button>
+          </div>
         </div>
 
         <div id="bootOverlay" class="pvz-boot-overlay" role="status" aria-live="polite">
@@ -782,6 +1103,176 @@
     </div>
   </div>
 
+  <!-- 测试修改器弹窗 -->
+  <div id="trainerModal" class="level-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="trainerModalTitle">
+    <div class="level-modal-card trainer-modal-card">
+      <div class="level-modal-header">
+        <div>
+          <h2 class="level-modal-title" id="trainerModalTitle">测试修改器 · Trainer</h2>
+          <p class="level-modal-desc">
+            所有功能默认关闭且不写入本地缓存，刷新页面自动恢复全关，方便随时测试数值、血量与机制。
+          </p>
+        </div>
+        <button type="button" id="closeTrainerModalBtn" class="back-home-btn" aria-label="关闭修改器弹窗">✕</button>
+      </div>
+
+      <div class="trainer-section">
+        <div class="trainer-section-title">
+          <span>实时开关（11 项 · 默认全关）</span>
+        </div>
+        <div class="trainer-toggle-grid" id="trainerToggleGrid">
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="0">
+            <span class="trainer-toggle-text">
+              <strong>🌿 显示植物血量</strong>
+              <span>实时显示场上植物当前/最大血量与血条</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="1">
+            <span class="trainer-toggle-text">
+              <strong>🧟 显示僵尸血量</strong>
+              <span>实时显示本体、防具(+A)、护盾(+S)与气球(+F)血量</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="2">
+            <span class="trainer-toggle-text">
+              <strong>☀ 无限阳光</strong>
+              <span>锁定阳光 9990，种植不消耗阳光</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="3">
+            <span class="trainer-toggle-text">
+              <strong>⏱ 卡片无冷却</strong>
+              <span>种下立刻就绪，无视卡牌刷新冷却</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="4">
+            <span class="trainer-toggle-text">
+              <strong>🧲 自动收集</strong>
+              <span>自动拾取阳光、银币、金币与钻石</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="5">
+            <span class="trainer-toggle-text">
+              <strong>🛡 植物无敌</strong>
+              <span>免疫啃咬、子弹、碾压与玩偶匣爆炸</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="6">
+            <span class="trainer-toggle-text">
+              <strong>⚡ 僵尸秒杀</strong>
+              <span>敌方僵尸受任意伤害一击必杀（不伤魅惑）</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="7">
+            <span class="trainer-toggle-text">
+              <strong>🚫 自由种植</strong>
+              <span>忽略地形、睡莲/花盆、墓碑与重叠限制</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="8">
+            <span class="trainer-toggle-text">
+              <strong>⏸ 暂停出怪</strong>
+              <span>冻结波次倒计时，方便安心摆阵测试</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="9">
+            <span class="trainer-toggle-text">
+              <strong>📐 碰撞箱调试</strong>
+              <span>显示植物、僵尸、攻击范围与子弹判定框</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="10">
+            <span class="trainer-toggle-text">
+              <strong>🔇 隐藏伤害数字</strong>
+              <span>隐藏植物命中时跳出的泰拉瑞亚风格伤害数字</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="trainer-section">
+        <div class="trainer-section-title">
+          <span>快捷测试操作（关卡内单次触发）</span>
+        </div>
+        <div class="trainer-actions-grid">
+          <button type="button" class="back-home-btn" data-trainer-cmd="1" data-trainer-label="+1000 阳光">☀ +1000 阳光</button>
+          <button type="button" class="back-home-btn" data-trainer-cmd="2" data-trainer-label="阳光拉满 (9990)">☀ 阳光满 (9990)</button>
+          <button type="button" class="back-home-btn" data-trainer-cmd="3" data-trainer-label="秒杀敌方僵尸">💥 秒杀敌方僵尸</button>
+          <button type="button" class="back-home-btn" data-trainer-cmd="4" data-trainer-label="立即来下一波">⏭ 立即来下一波</button>
+          <button type="button" class="back-home-btn" data-trainer-cmd="5" data-trainer-label="清空场上植物">🗑 清空场上植物</button>
+          <button type="button" class="back-home-btn" data-trainer-cmd="6" data-trainer-label="吹散浓雾">🌬 吹散浓雾</button>
+        </div>
+        <div class="trainer-spawn-bar" aria-label="召唤测试僵尸">
+          <select id="trainerZombieSelect" class="trainer-select" aria-label="选择僵尸类型">
+            <option value="0">普通僵尸</option>
+            <option value="1">旗帜僵尸</option>
+            <option value="2">路障僵尸</option>
+            <option value="3">撑杆跳僵尸</option>
+            <option value="4" selected>铁桶僵尸</option>
+            <option value="5">读报僵尸</option>
+            <option value="6">铁栅门僵尸</option>
+            <option value="7">橄榄球僵尸</option>
+            <option value="8">舞王僵尸</option>
+            <option value="11">潜水僵尸（泳池）</option>
+            <option value="12">冰车僵尸</option>
+            <option value="13">雪橇车小队</option>
+            <option value="14">海豚骑士（泳池）</option>
+            <option value="15">玩偶匣僵尸</option>
+            <option value="16">气球僵尸</option>
+            <option value="17">矿工僵尸</option>
+            <option value="18">跳跳僵尸</option>
+            <option value="19">雪人僵尸</option>
+            <option value="20">蹦极僵尸</option>
+            <option value="21">扶梯僵尸</option>
+            <option value="22">投篮车僵尸</option>
+            <option value="23">巨人僵尸</option>
+            <option value="24">小鬼僵尸</option>
+            <option value="26">豌豆僵尸</option>
+            <option value="27">坚果僵尸</option>
+            <option value="28">辣椒僵尸</option>
+            <option value="29">机枪僵尸</option>
+            <option value="30">窝瓜僵尸</option>
+            <option value="31">高坚果僵尸</option>
+            <option value="32">红眼巨人僵尸</option>
+          </select>
+          <select id="trainerRowSelect" class="trainer-select" aria-label="选择出怪行">
+            <option value="0">随机行</option>
+            <option value="1">第 1 行</option>
+            <option value="2">第 2 行</option>
+            <option value="3">第 3 行</option>
+            <option value="4">第 4 行</option>
+            <option value="5">第 5 行</option>
+            <option value="6">第 6 行</option>
+          </select>
+          <label class="trainer-checkbox-label">
+            <input type="checkbox" id="trainerCharmedCheck" />
+            <span>魅惑（从左侧出击）</span>
+          </label>
+          <button type="button" id="trainerSpawnZombieBtn" class="back-home-btn is-accent-rose">🧟 召唤</button>
+        </div>
+      </div>
+
+      <div class="level-modal-footer">
+        <span class="level-selection-summary" id="trainerActiveSummary">当前已开启 0 / 11 项（默认全关）</span>
+        <div class="top-action-group">
+          <button type="button" id="trainerResetAllBtn" class="back-home-btn">↺ 一键全关</button>
+          <button type="button" id="doneTrainerModalBtn" class="back-home-btn is-primary">关闭</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
 
   <script src="./assets/jszip.min.js?v=3.10.2"></script>
@@ -865,6 +1356,23 @@
       },
       onRuntimeInitialized: function () {
         window._resolveModuleReady();
+        setTimeout(function () {
+          if (window._pvzBubbleGestureGuardInstalled) return;
+          window._pvzBubbleGestureGuardInstalled = true;
+          const stopRightBubble = function (e) {
+            const target = e.target;
+            if (!target || typeof target.closest !== "function" || !target.closest("#canvas-container")) return;
+            const isRight = (e.type === "contextmenu" || e.type === "auxclick") ||
+              (e.button === 2 || e.button === 3 || e.button === 4) ||
+              ((e.buttons & 2) !== 0);
+            if (!isRight) return;
+            e.preventDefault();
+            e.stopPropagation();
+          };
+          ["mousedown", "mousemove", "mouseup", "pointerdown", "pointermove", "pointerup", "contextmenu", "auxclick"].forEach(function (evName) {
+            document.addEventListener(evName, stopRightBubble, { capture: false, passive: false });
+          });
+        }, 0);
       },
       onAbort: function (msg) {
         window._pvzRuntimeAborted = true;
@@ -885,7 +1393,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261213c" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261220a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -921,13 +1429,28 @@
       const activeStageBadge = document.getElementById("activeStageBadge");
       const openLevelSelectBtn = document.getElementById("openLevelSelectBtn");
       const toggleSpeedBtn = document.getElementById("toggleSpeedBtn");
+      const openTrainerBtn = document.getElementById("openTrainerBtn");
       const openFeaturesBtn = document.getElementById("openFeaturesBtn");
       const resetUnlockedBtn = document.getElementById("resetUnlockedBtn");
       const exportSaveBtn = document.getElementById("exportSaveBtn");
       const importSaveBtn = document.getElementById("importSaveBtn");
       const importSaveInput = document.getElementById("importSaveInput");
       const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const fsSpeedBtn = document.getElementById("fsSpeedBtn");
+      const fsTrainerBtn = document.getElementById("fsTrainerBtn");
+      const fsExitBtn = document.getElementById("fsExitBtn");
       const backBlogHomeBtn = document.getElementById("backBlogHomeBtn");
+
+      const trainerModal = document.getElementById("trainerModal");
+      const closeTrainerModalBtn = document.getElementById("closeTrainerModalBtn");
+      const doneTrainerModalBtn = document.getElementById("doneTrainerModalBtn");
+      const trainerResetAllBtn = document.getElementById("trainerResetAllBtn");
+      const trainerToggleGrid = document.getElementById("trainerToggleGrid");
+      const trainerActiveSummary = document.getElementById("trainerActiveSummary");
+      const trainerZombieSelect = document.getElementById("trainerZombieSelect");
+      const trainerRowSelect = document.getElementById("trainerRowSelect");
+      const trainerCharmedCheck = document.getElementById("trainerCharmedCheck");
+      const trainerSpawnZombieBtn = document.getElementById("trainerSpawnZombieBtn");
 
       const levelSelectModal = document.getElementById("levelSelectModal");
       const closeLevelModalBtn = document.getElementById("closeLevelModalBtn");
@@ -947,27 +1470,30 @@
       const featureCountSummary = document.getElementById("featureCountSummary");
 
       const MOD_FEATURES = [
-        { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与快速冷却", meta: "香蒲 30s · 其余 7 张 10s", desc: "移除全部 8 张紫卡的前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；香蒲为 30s 冷却，其余 7 张紫卡统一为 10s 冷却，图鉴同步显示对应冷却。" },
+        { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与快速冷却", meta: "香蒲 30s · Wither_melon 60s · 其余 10s", desc: "移除全部紫卡的前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；香蒲为 30s 冷却，二周目紫卡 Wither_melon 为 60s 冷却，其余 7 张紫卡统一为 10s 冷却，图鉴同步显示对应冷却。" },
         { category: "zombie", kind: "system", name: "全局材质 · 江南游戏 PVZ2PAK 完结版", meta: "PvZ2 风格高清贴图 & 粒子音效", desc: "整包替换为江南游戏 PVZ2PAK 完结版（2020.7）材质、字体、动画粒子与音效资源，并补全 GOTY 兼容资源清单。" },
-        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档与网页二倍速", meta: "小25 / 普50 / 大75", desc: "调整阳光面值与掉落体系；网页顶部支持一键开启全游戏 2 倍速与随时浏览本特性表。" },
+        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档、伤害跳字、二倍速与修改器", meta: "小25 / 普50 / 大75 · 泰拉瑞亚风伤害数字", desc: "调整阳光面值与掉落体系；植物命中僵尸时弹出醒目的 5 档分级描边泰拉瑞亚风格伤害数字（杨桃等高频伤害逐发弹出 1/3 并允许自然叠压，5 档环形缓冲池上限 408，可在修改器中随时隐藏）；网页顶部支持二倍速、特性表与默认全关的 11 项测试修改器（魅惑僵尸召唤改为从左侧出击）。" },
         { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
-        { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 极速首波", meta: "全模式 ~2.5 倍出怪 · 首波 4.5s", desc: "回调至 Beta 版密集出怪预算（全模式相当于原版约 2.5 倍出怪量，突破原版单波 50 上限，旗帜波冲锋与泳池/屋顶突袭人数保持同步缩放）；第一小波到来时间提前至 4.5s（开局几乎只来得及种下第一株向日葵）。" },
+        { category: "zombie", kind: "system", name: "多页植物图鉴 / 僵尸图鉴 / 选卡 & 模仿者全植物翻页", meta: "支持 2 面及以上动态扩展 · 模仿者支持紫卡与新卡", desc: "为植物图鉴、僵尸图鉴、选卡界面与模仿者弹窗新增多页翻页控制（不遮挡标题，清晰显示 PREV PAGE / NEXT PAGE 与页码，支持方向键翻页）；通关冒险模式后解锁第二面新植物（Explode-o-nut 爆炸坚果、Giant Wall-nut 大坚果、Reverse Repeater 倒双发、Sprout 发芽、Wither_melon 凋零瓜）；模仿者可模仿包括紫卡升级植物与二周目新卡在内的全部植物。" },
+        { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 稀疏关卡增援", meta: "低波次/稀疏小游戏加量 · 保龄球独立血量", desc: "回调至 Beta 版密集出怪预算（突破单波 50 上限，第一小波 4.5s 来袭）；第一大关、第二大关每一关的第一大波及以前（含 2-5）与 5-5 保持上一版出怪节奏，第二大关第一大波之后及第三～五大关低波次抬底，为植物僵尸 1/2、空袭、冰车雪橇、重力/星光/种子雨/老虎机/墓碑危机、黑夜暴风雨小游戏、坚不可摧、锤僵尸小游戏（含终波 2 倍墓碑出怪）、跳跳/快跑/宝石迷阵及普通生存补足偏少出怪；坚果保龄球模式内读报（270+150）、橄榄（270+1400）、铁门（270+1100，移除铁桶）、舞王（500）采用保龄球专用低血量，仅对保龄球生效。" },
+        { category: "zombie", kind: "system", name: "植物 7 职业徽章系统（含双职业 & 种植浮现）", meta: "射手/投手/近战/辅助/法师/召唤/突击 · 42 单职 + 12 双职", desc: "为全部 54 种植物绘制矢量职业徽章（射手、投手、近战、辅助、法师、召唤、突击）：卡片左上角显示主职业徽章；图鉴植物名称左侧按顺序显示主/副职业徽章；种下植物后头顶按 PvZ2C 阶级样式短暂浮现职业徽章（单职居中，双职左上主职/右上副职）。双职包括寒冰射手、水兵菇、卷心菜、玉米投手、冰瓜、Wither_melon、玉米加农炮、爆炸坚果、大蒜、火炬树桩、寒冰菇与三叶草。" },
 
         { category: "offense", kind: "plant", name: "忧郁菇（曾哥）", meta: "250 阳光 · 5×5 · 10s", desc: "攻击与索敌范围扩展至以自身为中心的 5×5（25 格），并搭配中心放大＋外圈四向轮转紫雾孢子爆破动画。" },
         { category: "offense", kind: "plant", name: "豌豆射手", meta: "100 阳光 · 7.5s", desc: "射速随场上存活时间每 100 帧递增，最快提升至 0.5s/发，且头部发射动画速度同步加快。" },
         { category: "offense", kind: "plant", name: "寒冰射手", meta: "150 阳光 · 7.5s", desc: "保留冰豌豆的同时，每次攻击有 25% 概率投掷一颗冰瓜。" },
-        { category: "offense", kind: "plant", name: "双发射手", meta: "175 阳光 · 7.5s", desc: "每轮连射整组随机弹药：豌豆、冰豌豆、火球（共 75% 占比）、西瓜、冰瓜或星星。" },
+        { category: "offense", kind: "plant", name: "双发射手 & 倒双发", meta: "175 / 50 阳光 · 7.5s", desc: "正向与倒双发每轮均连射整组随机弹药：豌豆、冰豌豆、火球（共 75% 占比）、西瓜、冰瓜或星星；倒双发仅售 50 阳光（冒险通关解锁），朝左反向射击。" },
         { category: "offense", kind: "plant", name: "三线射手", meta: "325 阳光 · 7.5s", desc: "无威胁行的炮口自动转而集中支援最近有僵尸的相邻行；射出子弹为 45% 尖刺 / 5% 杨桃 / 50% 豌豆。" },
         { category: "offense", kind: "plant", name: "裂荚豌豆", meta: "175 阳光 · 7.5s", desc: "前面相当于原版双发（每轮 2 发）、后面相当于原版机枪（每轮 4 发），前后双头独立锁定并播放对应高速吐豆动画。" },
         { category: "upgrade", kind: "plant", name: "机枪射手", meta: "375 阳光 · 10s", desc: "每 0.9s 高频六连发并额外向斜上下发射 2 组双弹，单轮有 25% 概率整轮化为火球连射。" },
-        { category: "offense", kind: "plant", name: "小喷菇 & 水兵菇", meta: "0 阳光 · 7.5s", desc: "二者均享射速随时间递增至 0.5s/发 与躲避僵尸豌豆特性；水兵菇冷却同步为 7.5s，清醒激活后立刻产出 1 颗 25 阳光（不再重复）。" },
+        { category: "offense", kind: "plant", name: "小喷菇 & 水兵菇", meta: "0 阳光 · 7.5s / 原版 30s", desc: "二者均享射速随时间递增至 0.5s/发 与躲避僵尸豌豆特性；水兵菇恢复原版 30s 冷却，清醒激活后立刻产出 1 颗 25 阳光（不再重复）。" },
         { category: "offense", kind: "plant", name: "大喷菇", meta: "175 阳光 · 7.5s", desc: "孢子喷吐延伸至整行贯穿伤害，命中附带小幅击退与整行紫色喷雾动画。" },
         { category: "offense", kind: "plant", name: "胆小菇", meta: "100 阳光 · 0.9s 基础", desc: "基础攻速加快至 0.9s/发，靠近僵尸低头躲藏状态下依然能持续射击。" },
         { category: "offense", kind: "plant", name: "仙人掌", meta: "125 阳光 · 7.5s", desc: "高/低姿态均改为发射可穿透的尖刺。" },
         { category: "upgrade", kind: "plant", name: "香蒲（猫尾草）", meta: "300 阳光 · 30s", desc: "发射全屏追踪尖刺，单枚尖刺最多可连续穿透打击 3 个不同僵尸目标，冷却调整为 30s（无开局初冷）。" },
-        { category: "offense", kind: "plant", name: "杨桃", meta: "225 阳光 · 7.5s", desc: "五星子弹命中僵尸时减速至低速并持续多段高频切割伤害，脱离僵尸未击中时自动恢复原速度。" },
+        { category: "offense", kind: "plant", name: "杨桃", meta: "225 阳光 · 7.5s", desc: "五星子弹命中僵尸时减速至低速并持续多段高频切割伤害（对处于卷心菜红光易伤期间的僵尸帧伤 +2 变为 3 点/帧），脱离僵尸未击中时自动恢复原速度。" },
         { category: "offense", kind: "plant", name: "玉米投手", meta: "150 阳光 · 7.5s", desc: "90% 高概率直接投掷黄油定身僵尸，其余投掷大型玉米炮。" },
-        { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光 · 冰瓜冻 1s", desc: "卷心菜攻速提升（1.4s）且命中时为单格僵尸施加 3s 红色滤镜易伤 debuff（期间每次命中任意子弹额外受到 10 点伤害）；抛射的普通西瓜在基础 80 直伤与标准溅射基础上，对溅射范围内的每只僵尸分别额外造成其各自 (本体血量上限 + 一类防具血量上限) × 2% 伤害（不含双发直弹、冰瓜与报纸/铁门等二类防具）；冰瓜为 10s 紫卡冷却，群体冻结时间削减为 1s。" },
+        { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光 · 冰瓜冻 2s", desc: "卷心菜攻速提升（1.4s）且命中时为单格僵尸施加 3s 红色滤镜易伤 debuff（期间每次碰到任何子弹额外受到 10 点伤害，且受杨桃切割帧伤从 1 升至 3）；抛射的普通西瓜在基础 80 直伤与标准溅射基础上，对溅射范围内的每只僵尸分别额外造成其各自 (本体血量上限 + 一类防具血量上限) × 2% 伤害（不含双发直弹、冰瓜与报纸/铁门等二类防具）；冰瓜为 10s 紫卡冷却，群体冻结时间调整为 2s。" },
+        { category: "upgrade", kind: "plant", name: "Wither_melon（二周目新卡）", meta: "750 阳光 · 60s · 紫卡 · 10% 黑洞秒杀", desc: "位于第二面植物图鉴/选卡对应冰瓜的格子（通关冒险模式自动获得），拥有专属原创「寒渊星蚀」外形与 73 帧骨骼动画；90% 概率投掷兼具冰瓜 2s 冻结与普通西瓜 +2% 百分比溅射伤害的凋零寒瓜弹；10% 概率投掷湮灭黑洞瓜弹，命中时不震屏，直接浮现带空间扭曲涟漪与分层相对论光环的纯黑事件视界黑洞，将 1×1 格内僵尸螺旋吸入坍缩秒杀（对僵王造成 1800 伤害），同时保留 3×3 冰瓜级 2s 冰冻与 +2% 百分比溅射。" },
         { category: "upgrade", kind: "plant", name: "玉米加农炮", meta: "700 阳光 · 10s · 5000 核爆 · 追踪辅炮", desc: "可直接在空置的水平双格地块直接种植（无需前置玉米投手），冷却大幅缩短至 10s；手动发射的大炮弹爆炸伤害提升至 5000；同时额外以 50 帧（0.5s）攻击间隔全图追踪发射 75% 玉米粒 / 25% 定身黄油子弹。" },
         { category: "offense", kind: "plant", name: "樱桃炸弹 & 毁灭菇 & 火爆辣椒", meta: "150 / 200 / 225 阳光", desc: "樱桃炸后若原格空闲自动种下土豆雷；毁灭菇 10000 破甲大爆炸（弹坑计时加快）；火爆辣椒呈 X 形跨行蔓烧（2500 伤害）。" },
         { category: "offense", kind: "plant", name: "窝瓜 & 大嘴花 & 缠绕水草", meta: "50 / 150 / 25 阳光", desc: "窝瓜首跳砸击后弹回原位可攻击 2 次；大嘴花缩短吞咽消化；缠绕水草可同时拖下左右共 3 格水域多名僵尸。" },
@@ -977,15 +1503,17 @@
         { category: "utility", kind: "plant", name: "金盏花", meta: "50 阳光 · 90%金 / 10%钻", desc: "生产奖励升级为 90% 概率产出金币、10% 概率产出钻石。" },
         { category: "utility", kind: "plant", name: "花盆", meta: "0 阳光 · 7.5s", desc: "屋顶铺盆彻底免费（0 阳光）。" },
         { category: "utility", kind: "plant", name: "坚果墙 & 高坚果墙", meta: "50 / 175 阳光 · 反伤减半", desc: "坚果墙死亡时原地触发一次樱桃炸弹爆炸；高坚果可拦截撑杆/海豚/跳跳与橄榄球冲撞，全类反伤均降为原来的一半（冲撞与碾压反伤 200 点，啃咬每次反伤 5 点）。" },
+        { category: "utility", kind: "plant", name: "爆炸坚果 & 大坚果（二周目新卡）", meta: "100 / 250 阳光 · 30s / 50s", desc: "爆炸坚果（100 阳光）：继承改版坚果死亡爆炸效果，且被啃咬时造成相当于高坚果一半（2.5/口）的灰烬反伤；大坚果（250 阳光）：9000 血，受各类秒杀仅损失 1800 血，每秒最多承受 1800 伤害，可稳稳挡住狂暴二爷、冰车、投篮车等并阻挡越过（并修复了挡住后导致投手错误索敌的问题）。" },
+        { category: "utility", kind: "plant", name: "发芽（二周目新卡）", meta: "100 阳光 · 15s · 2s 变身", desc: "种下 2 秒后播放变身动画并随机化为一棵战斗植物（自动排除花盆、莲叶等载体植物以及不适配当前地块的植物）。" },
         { category: "utility", kind: "plant", name: "火炬树桩", meta: "275 阳光 · 4000 血", desc: "血量提升至 4000，死亡时引燃并烧毁整行僵尸与梯子。" },
         { category: "utility", kind: "plant", name: "南瓜头", meta: "125 阳光 · 10 倍护盾", desc: "使内部植物最大血量翻 10 倍（多次套/换至多触发一次，含地刺蜕变），且南瓜存活期间内部植物始终保持满血与完好外观。" },
         { category: "utility", kind: "plant", name: "大蒜", meta: "75 阳光 · 右格光环换行", desc: "无论僵尸是否啃咬大蒜，只要踏入大蒜右侧第一格便触发厌恶反应与换行（兼顾各特殊僵尸平滑换道）。" },
         { category: "utility", kind: "plant", name: "叶子保护伞", meta: "100 阳光 · 弹飞小鬼", desc: "除反弹蹦极与投篮手篮球外，还会将巨人抛出的空中防空小鬼直接 BOING 弹飞出屏幕。" },
-        { category: "utility", kind: "plant", name: "磁力菇 & 吸金磁", meta: "100 / 175(10s) 阳光", desc: "磁力菇可同时吸附 3 个金属防具或梯子并错位悬浮在菌盖周围；吸金磁可独立 10s 冷却直植。" },
+        { category: "utility", kind: "plant", name: "磁力菇 & 吸金磁", meta: "100 / 175(10s) 阳光 · 吸金磁全屏吸铁", desc: "磁力菇可同时吸附 3 个金属防具或梯子并错位悬浮在菌盖周围；吸金磁（175 阳光，10s 冷却直植）在保留全屏吸金效果的基础上，额外获得改版磁力菇的全屏吸铁版本（全图范围内每次同样最多吸取 3 个金属防具或梯子）。" },
         { category: "utility", kind: "plant", name: "地刺 & 地刺王", meta: "100 / 225(10s) 阳光", desc: "普通地刺在场上存活满 60s 后自动成长蜕变为地刺王，且继承南瓜头 10 倍血量增益；地刺王可直接 10s 紫卡种植。" },
         { category: "utility", kind: "plant", name: "土豆地雷 / 墓碑吞噬者 / 魅惑菇 / 三叶草", meta: "25 / 0 / 150 / 100 阳光", desc: "土豆雷破甲且无需预热直接出土；墓碑吞噬者 0 阳光；魅惑菇亡语群体魅惑附近僵尸；三叶草额外减速全场僵尸。" },
 
-        { category: "upgrade", kind: "system", name: "紫卡统一重做清单（共 8 张）", meta: "香蒲 30s · 其余 10s", desc: "机枪射手(375)、双子向日葵(125)、忧郁菇(250)、冰瓜(450)、吸金磁(175)、地刺王(225)、玉米加农炮(700) 为 10s 冷却，香蒲(300) 为 30s 冷却；全部无前置依赖与开局灰锁。" },
+        { category: "upgrade", kind: "system", name: "紫卡统一重做清单（共 9 张）", meta: "香蒲 30s · Wither_melon 60s · 其余 10s", desc: "机枪射手(375)、双子向日葵(125)、忧郁菇(250)、冰瓜(450)、吸金磁(175)、地刺王(225)、玉米加农炮(700) 为 10s 冷却，香蒲(300) 为 30s 冷却，二周目新卡 Wither_melon(750) 为 60s 冷却；全部无前置依赖与开局灰锁。" },
 
         { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环 · 在场全体免控", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸在场时额外令全场所有僵尸乘 1.5 倍速，并令全体僵尸实时免疫及解除冰冻、减速、黄油定身、大喷击退、大蒜换道与魅惑等控制效果。" },
         { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "3600 本体 · 临界 90 · 破报免伤", desc: "本体血量提升至 3600（断头临界值仍为 90），破报前本体免疫所有伤害（不会被灰烬秒杀），破报后以 Beta 版高速狂暴冲刺并碾压植物。" },
@@ -999,8 +1527,17 @@
         { category: "zombie", kind: "zombie", name: "投篮车僵尸", meta: "索敌最前排 · 命中随机召唤", desc: "改为优先攻击同行最前面（最右侧）的植物；每次命中未受保护伞拦截的植物格后，立刻在该格召唤：50% 瞬爆玩偶匣 / 25% 撑杆跳 / 20% 铁桶 / 5% 扶梯僵尸。" },
         { category: "zombie", kind: "zombie", name: "巨人 & 红眼巨人僵尸", meta: "10000 / 30000 血 · 2 倍攻速 · 冻缓击退免疫", desc: "普通巨人 10000 血、红眼巨人 30000 血（半血掷小鬼）；锤击砸地攻速翻倍（2×）；只免疫冰冻、减速、黄油定身与大喷击退，不免疫大蒜换道与魅惑（旗帜僵尸在场时则仍享全免控光环）。" },
         { category: "zombie", kind: "zombie", name: "橄榄球僵尸", meta: "9700 头盔 · 2 倍速 · 践踏", desc: "头盔提升至 9700 血（破盔前本体不受伤）、移速翻倍、免疫大嘴花直接吞噬，并会直接践踏碾压遇到的第一个植物（被高坚果反伤 200 点）。" },
-        { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 六混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 25% 伴舞 / 25% 路障 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 橄榄球僵尸 破土登场。" }
+        { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 六混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 25% 伴舞 / 25% 路障 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 橄榄球僵尸 破土登场。" },
+        { category: "zombie", kind: "zombie", name: "雪橇车僵尸小队", meta: "45% 路障 / 44% 铁桶 / 1% 橄榄", desc: "小队每名成员随机携带 45% 路障、44% 铁桶或 1% 橄榄球头盔（队长在雪橇碎裂后生效）；携带路障/铁桶打破时会在陆地原格生成墓碑；携带橄榄球头盔下车步行时免疫灰烬与大嘴花直接吞噬（在雪橇车上时不免疫）。" },
+        { category: "zombie", kind: "system", name: "全僵尸 ZvZ（魅惑互殴）机制修复", meta: "读报/橄榄/巨人/冰车/投篮/植物僵尸等全适配", desc: "全面修复魅惑僵尸与非魅惑僵尸之间的双向对战：狂暴读报、橄榄球冲撞、冰车/投篮车/雪橇碾压、投篮车互投召唤、巨人锤击与抛掷小鬼、撑杆/海豚/跳跳脱械迎战，以及豌豆/机枪/辣椒/窝瓜植物僵尸双向正常互动。" }
       ];
+      for (let i = 0; i < MOD_FEATURES.length; i++) {
+        const f = MOD_FEATURES[i];
+        f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
+      }
+      const CURRENT_WASM_KEY = "wasm_v40";
+      const CURRENT_PAK_KEY = "pak_v4";
+      const CURRENT_ZIP_KEY = "zip_v8";
       let activeFeatureCategory = "all";
 
       let toastTimer = null;
@@ -1008,6 +1545,8 @@
       let saveFsReadyPromise = null;
       let saveSyncInFlight = null;
       let saveSyncQueued = false;
+      let saveSyncForceQueued = false;
+      let lastSyncedSavesSig = "";
       let saveSyncIntervalId = null;
       let gameStarted = false;
       let exitingPage = false;
@@ -1085,23 +1624,233 @@
         }
       }
 
+      let isImmersiveFullscreen = false;
+      let savedScrollY = 0;
+      let nativeFsPendingUntil = 0;
+
+      function getNativeFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+      }
+
+      function isAnyFullscreen() {
+        return Boolean(getNativeFullscreenElement() || isImmersiveFullscreen);
+      }
+
+      function isEditableElement(target) {
+        if (!target || typeof target.closest !== "function") return false;
+        if (target.closest("#canvas-container")) return false;
+        const tag = target.tagName;
+        return tag === "INPUT" || tag === "TEXTAREA" || Boolean(target.isContentEditable);
+      }
+
+      function setupGestureGuard() {
+        const blockRightGesture = function (e) {
+          if (e.button === 3 || e.button === 4) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          if (e.button === 1 && !isEditableElement(e.target)) {
+            e.preventDefault();
+          }
+          if (e.button === 2 && e.target && typeof e.target.closest === "function" && e.target.closest("#canvas-container")) {
+            // Prevent browser right-drag mouse gestures without stopping SDL3 right-click propagation.
+            e.preventDefault();
+          }
+        };
+
+        window.addEventListener("contextmenu", function (e) {
+          if (!isEditableElement(e.target)) {
+            e.preventDefault();
+          }
+        }, { capture: true, passive: false });
+
+        window.addEventListener("mousedown", blockRightGesture, { capture: true, passive: false });
+        window.addEventListener("mouseup", blockRightGesture, { capture: true, passive: false });
+        window.addEventListener("pointerdown", blockRightGesture, { capture: true, passive: false });
+        window.addEventListener("pointerup", blockRightGesture, { capture: true, passive: false });
+
+        window.addEventListener("auxclick", function (e) {
+          if (e.button === 1 || e.button === 2 || e.button === 3 || e.button === 4) {
+            e.preventDefault();
+          }
+        }, { capture: true, passive: false });
+
+        const blockRightDragMove = function (e) {
+          if ((e.buttons & 2) !== 0 && e.target && typeof e.target.closest === "function" && e.target.closest("#canvas-container")) {
+            e.preventDefault();
+          }
+        };
+        window.addEventListener("mousemove", blockRightDragMove, { capture: true, passive: false });
+        window.addEventListener("pointermove", blockRightDragMove, { capture: true, passive: false });
+
+        window.addEventListener("dragstart", function (e) {
+          if (!isEditableElement(e.target)) {
+            e.preventDefault();
+          }
+        }, { capture: true, passive: false });
+
+        if (canvasContainer) {
+          canvasContainer.addEventListener("selectstart", function (e) {
+            e.preventDefault();
+          }, { capture: true, passive: false });
+        }
+
+        const blockSafariGesture = function (e) {
+          e.preventDefault();
+        };
+        document.addEventListener("gesturestart", blockSafariGesture, { capture: true, passive: false });
+        document.addEventListener("gesturechange", blockSafariGesture, { capture: true, passive: false });
+        document.addEventListener("gestureend", blockSafariGesture, { capture: true, passive: false });
+
+        window.addEventListener("wheel", function (e) {
+          if (e.ctrlKey || (e.target && typeof e.target.closest === "function" && e.target.closest("#canvas-container"))) {
+            e.preventDefault();
+          }
+        }, { capture: true, passive: false });
+      }
+
+      setupGestureGuard();
+
+      function tryLockLandscape() {
+        const isTouchLike = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints > 0);
+        if (!isTouchLike || !window.screen || !window.screen.orientation || typeof window.screen.orientation.lock !== "function") {
+          return;
+        }
+        window.screen.orientation.lock("landscape").catch(function () {});
+      }
+
+      function tryUnlockOrientation() {
+        if (window.screen && window.screen.orientation && typeof window.screen.orientation.unlock === "function") {
+          try {
+            window.screen.orientation.unlock();
+          } catch (err) {}
+        }
+      }
+
+      function syncFullscreenUi() {
+        const nativeActive = Boolean(getNativeFullscreenElement());
+        if (!nativeActive && !isImmersiveFullscreen && nativeFsPendingUntil > 0 && Date.now() <= nativeFsPendingUntil) {
+          nativeFsPendingUntil = 0;
+          enterImmersiveFullscreen();
+          return;
+        }
+        const active = nativeActive || isImmersiveFullscreen;
+        if (fullscreenBtn) {
+          fullscreenBtn.textContent = active ? "✕ 退出全屏" : "⛶ 全屏";
+          fullscreenBtn.setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        resizeCanvas();
+      }
+
+      function enterImmersiveFullscreen() {
+        if (!canvasContainer || isImmersiveFullscreen) return;
+        nativeFsPendingUntil = 0;
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        isImmersiveFullscreen = true;
+        document.body.classList.add("is-immersive-fullscreen");
+        canvasContainer.classList.add("is-immersive-fullscreen");
+        try {
+          window.scrollTo(0, 1);
+        } catch (err) {}
+        tryLockLandscape();
+        syncFullscreenUi();
+      }
+
+      function exitImmersiveFullscreen() {
+        if (!isImmersiveFullscreen) return;
+        isImmersiveFullscreen = false;
+        document.body.classList.remove("is-immersive-fullscreen");
+        if (canvasContainer) {
+          canvasContainer.classList.remove("is-immersive-fullscreen");
+        }
+        tryUnlockOrientation();
+        try {
+          window.scrollTo(0, savedScrollY);
+        } catch (err) {}
+        syncFullscreenUi();
+      }
+
+      async function enterFullscreen() {
+        if (!canvasContainer) return;
+        const fsSupported = Boolean(
+          document.fullscreenEnabled ||
+          document.webkitFullscreenEnabled ||
+          document.msFullscreenEnabled
+        );
+        const reqFs = canvasContainer.requestFullscreen || canvasContainer.webkitRequestFullscreen || canvasContainer.msRequestFullscreen;
+        if (fsSupported && typeof reqFs === "function") {
+          nativeFsPendingUntil = Date.now() + 600;
+          setTimeout(function () {
+            if (!getNativeFullscreenElement() && !isImmersiveFullscreen && nativeFsPendingUntil > 0) {
+              nativeFsPendingUntil = 0;
+              enterImmersiveFullscreen();
+            }
+          }, 260);
+          try {
+            const ret = canvasContainer.requestFullscreen
+              ? canvasContainer.requestFullscreen({ navigationUI: "hide" })
+              : reqFs.call(canvasContainer);
+            if (ret && typeof ret.then === "function") {
+              await ret;
+              if (getNativeFullscreenElement()) {
+                tryLockLandscape();
+                syncFullscreenUi();
+                return;
+              }
+            } else {
+              return;
+            }
+          } catch (err) {}
+          nativeFsPendingUntil = 0;
+        }
+        enterImmersiveFullscreen();
+      }
+
+      async function exitFullscreen() {
+        nativeFsPendingUntil = 0;
+        const nativeEl = getNativeFullscreenElement();
+        if (nativeEl) {
+          const exitFs = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (typeof exitFs === "function") {
+            try {
+              await exitFs.call(document);
+            } catch (err) {}
+          }
+        }
+        exitImmersiveFullscreen();
+        tryUnlockOrientation();
+        syncFullscreenUi();
+      }
+
       function resizeCanvas() {
         if (!canvasEl || !canvasContainer) return;
-        if (document.fullscreenElement === canvasContainer) {
-          const fw = window.innerWidth;
-          const fh = window.innerHeight;
+        if (isAnyFullscreen()) {
+          const vv = window.visualViewport;
+          const fw = Math.max(240, vv ? vv.width : window.innerWidth);
+          const fh = Math.max(200, vv ? vv.height : window.innerHeight);
           const scale = Math.min(fw / 800, fh / 600);
           canvasEl.style.width = Math.floor(800 * scale) + "px";
           canvasEl.style.height = Math.floor(600 * scale) + "px";
+          if (!getNativeFullscreenElement()) {
+            canvasContainer.style.width = "";
+            canvasContainer.style.height = "";
+          }
           return;
         }
         const topBar = document.querySelector(".game-top-bar");
         const topBarH = topBar ? topBar.getBoundingClientRect().height : 56;
-        const availW = Math.max(320, Math.min(900, window.innerWidth - 72));
-        const isDesktop = window.innerWidth > 640 && window.innerHeight >= 580;
-        const availH = isDesktop
-          ? Math.max(360, window.innerHeight - topBarH - 76)
-          : Math.max(300, Math.floor(availW * 0.75));
+        const isSmallViewport = window.innerWidth <= 640;
+        const availW = Math.max(280, Math.min(900, window.innerWidth - (isSmallViewport ? 32 : 72)));
+        const isDesktop = !isSmallViewport && window.innerHeight >= 580;
+        let availH;
+        if (isDesktop) {
+          availH = Math.max(360, window.innerHeight - topBarH - 76);
+        } else if (window.innerWidth > 640 && window.innerHeight < 580) {
+          availH = Math.max(220, window.innerHeight - 28);
+        } else {
+          availH = Math.max(210, Math.floor(availW * 0.75));
+        }
         const scale = Math.min(availW / 800, availH / 600);
         const w = Math.floor(800 * scale);
         const h = Math.floor(600 * scale);
@@ -1363,15 +2112,57 @@
               else resolve();
             });
           });
+          lastSyncedSavesSig = getSavesSignature();
         })();
         return saveFsReadyPromise;
       }
 
-      async function syncSaves() {
+      function getSavesSignature() {
+        if (!savesMounted || !Module.FS || typeof Module.FS.readdir !== "function" || typeof Module.FS.stat !== "function") {
+          return "";
+        }
+        const parts = [];
+        function walk(dir) {
+          let entries = [];
+          try {
+            entries = Module.FS.readdir(dir);
+          } catch (err) {
+            return;
+          }
+          for (let i = 0; i < entries.length; i++) {
+            const name = entries[i];
+            if (name === "." || name === "..") continue;
+            const full = dir + "/" + name;
+            let st = null;
+            try {
+              st = Module.FS.stat(full);
+            } catch (err) {
+              continue;
+            }
+            if (Module.FS.isDir(st.mode)) {
+              walk(full);
+            } else {
+              const mtime = st.mtime instanceof Date ? st.mtime.getTime() : Number(st.mtime || 0);
+              parts.push(full + ":" + Number(st.size || 0) + ":" + mtime);
+            }
+          }
+        }
+        walk("/saves");
+        parts.sort();
+        return parts.join("|");
+      }
+
+      async function syncSaves(force) {
         if (!savesMounted || !Module.FS || typeof Module.FS.syncfs !== "function") return;
+        const shouldForce = Boolean(force);
         if (saveSyncInFlight) {
           saveSyncQueued = true;
+          if (shouldForce) saveSyncForceQueued = true;
           return saveSyncInFlight;
+        }
+        const sigBefore = getSavesSignature();
+        if (!shouldForce && sigBefore && sigBefore === lastSyncedSavesSig) {
+          return;
         }
         saveSyncInFlight = new Promise(function (resolve, reject) {
           Module.FS.syncfs(false, function (err) {
@@ -1381,11 +2172,14 @@
         });
         try {
           await saveSyncInFlight;
+          lastSyncedSavesSig = getSavesSignature() || sigBefore;
         } finally {
           saveSyncInFlight = null;
           if (saveSyncQueued) {
+            const queuedForce = saveSyncForceQueued;
             saveSyncQueued = false;
-            syncSaves().catch(function () {});
+            saveSyncForceQueued = false;
+            syncSaves(queuedForce).catch(function () {});
           }
         }
       }
@@ -1637,6 +2431,7 @@
       function triggerBootRetry() {
         clearAutoRetryTimer();
         if (window._pvzEngineScriptFailed || window._pvzRuntimeAborted) {
+          exitingPage = true;
           window.location.reload();
           return;
         }
@@ -1686,42 +2481,31 @@
           const assetDb = await openAssetDb();
           if (assetDb) {
             try {
+              const keepKeys = new Set([CURRENT_WASM_KEY, CURRENT_PAK_KEY, CURRENT_ZIP_KEY]);
               const cleanTx = assetDb.transaction(ASSET_STORE_NAME, "readwrite");
               const cleanStore = cleanTx.objectStore(ASSET_STORE_NAME);
-              cleanStore.delete("wasm_v2");
-              cleanStore.delete("wasm_v3");
-              cleanStore.delete("wasm_v4");
-              cleanStore.delete("wasm_v5");
-              cleanStore.delete("wasm_v6");
-              cleanStore.delete("wasm_v7");
-              cleanStore.delete("wasm_v8");
-              cleanStore.delete("wasm_v9");
-              cleanStore.delete("wasm_v10");
-              cleanStore.delete("wasm_v11");
-              cleanStore.delete("wasm_v12");
-              cleanStore.delete("wasm_v13");
-              cleanStore.delete("wasm_v14");
-              cleanStore.delete("wasm_v15");
-              cleanStore.delete("wasm_v16");
-              cleanStore.delete("wasm_v17");
-              cleanStore.delete("wasm_v18");
-              cleanStore.delete("wasm_v19");
-              cleanStore.delete("wasm_v20");
-              cleanStore.delete("pak_v2");
-              cleanStore.delete("pak_v3");
-              cleanStore.delete("zip_v2");
-              cleanStore.delete("zip_v3");
+              if (typeof cleanStore.getAllKeys === "function") {
+                const keysReq = cleanStore.getAllKeys();
+                keysReq.onsuccess = function () {
+                  const keys = keysReq.result || [];
+                  for (let i = 0; i < keys.length; i++) {
+                    if (!keepKeys.has(keys[i])) {
+                      try { cleanStore.delete(keys[i]); } catch (err) {}
+                    }
+                  }
+                };
+              }
             } catch (err) {}
           }
           if (window._pvzEngineScriptFailed) {
             throw new Error("无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试");
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, "wasm_v24", "./pvz-portable.wasm?v=20261213c", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261220a", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
             assetDb,
-            "pak_v4",
+            CURRENT_PAK_KEY,
             [
               "./assets/main.pak.part01.bin?v=20261208b",
               "./assets/main.pak.part02.bin?v=20261208b",
@@ -1736,7 +2520,7 @@
             45,
             97100880
           );
-          const zipBytes = await fetchBinaryWithIdbCache(assetDb, "zip_v4", "./assets/pvz_assets.zip?v=20261208b", "PVZ2PAK 骨骼配置包", 68, 12);
+          const zipBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_ZIP_KEY, "./assets/pvz_assets.zip?v=20261220a", "PVZ2PAK 骨骼配置包", 68, 12);
 
           setBootState("正在启动 WebAssembly 运行时…", "等待核心引擎就绪", 82);
           await window.moduleReadyPromise;
@@ -1796,10 +2580,10 @@
           const hasSave = fileExistsInFs("/saves/userdata/users.dat") && fileExistsInFs("/saves/userdata/user1.dat");
           if (!hasSave || pendingApply) {
             writeCrackedSaves(activeCfg.level, activeCfg.finishedAdv, true);
-            await syncSaves();
+            await syncSaves(true);
           } else {
             if (patchExistingSaveSurvivalIfNeeded()) {
-              await syncSaves();
+              await syncSaves(true);
             }
             const diskCfg = readConfigFromExistingSave();
             if (diskCfg) {
@@ -1811,17 +2595,35 @@
           clearAutoRetryTimer();
           autoRetryAttempt = 0;
           resizeCanvas();
-          window.addEventListener("resize", resizeCanvas);
-          window.addEventListener("fullscreenchange", resizeCanvas);
 
           bootOverlay.classList.add("is-hidden");
           gameStarted = true;
+          if (!window._pvzHistoryGuardInstalled && window.history && typeof window.history.pushState === "function") {
+            window._pvzHistoryGuardInstalled = true;
+            try {
+              window.history.pushState({ pvzGuard: true }, "", window.location.href);
+            } catch (err) {}
+            window.addEventListener("popstate", function () {
+              if (gameStarted && !exitingPage) {
+                try {
+                  window.history.pushState({ pvzGuard: true }, "", window.location.href);
+                } catch (err) {}
+                showToast("已拦截返回手势，如需离开请点击顶部「返回主页」");
+              }
+            });
+            window.addEventListener("beforeunload", function (e) {
+              if (gameStarted && !exitingPage) {
+                e.preventDefault();
+                e.returnValue = "";
+              }
+            });
+          }
           canvasEl.focus();
 
           if (saveSyncIntervalId === null) {
             saveSyncIntervalId = window.setInterval(function () {
-              syncSaves().catch(function () {});
-            }, 15000);
+              syncSaves(false).catch(function () {});
+            }, 30000);
           }
 
           window._pvzCallMainAt = Date.now();
@@ -1871,7 +2673,7 @@
         exportSaveBtn.disabled = true;
         try {
           await ensureSaveFsReady();
-          await syncSaves();
+          await syncSaves(true);
           const list = collectSaveFiles("/saves/userdata");
           if (list.length === 0) {
             showToast("暂无可导出的存档数据");
@@ -1962,9 +2764,10 @@
             saveLaunchConfig(loadedCfg);
           }
 
-          await syncSaves();
+          await syncSaves(true);
           showToast("读档成功（共 " + mappedFiles.length + " 个存档文件），正在重载生效…");
           window.setTimeout(function () {
+            exitingPage = true;
             window.location.reload();
           }, 180);
         } catch (err) {
@@ -1983,13 +2786,14 @@
 
         if (savesMounted) {
           writeCrackedSaves(activeCfg.level, activeCfg.finishedAdv, true);
-          await syncSaves();
+          await syncSaves(true);
           try {
             localStorage.removeItem(PENDING_APPLY_KEY);
           } catch (err) {}
         }
         showToast(noticeText || "已切换关卡，正在重载…");
         window.setTimeout(function () {
+          exitingPage = true;
           window.location.reload();
         }, 120);
       }
@@ -2001,14 +2805,12 @@
           clearInterval(saveSyncIntervalId);
           saveSyncIntervalId = null;
         }
-        if (document.fullscreenElement) {
-          try {
-            await document.exitFullscreen();
-          } catch (err) {}
+        if (isAnyFullscreen()) {
+          await exitFullscreen();
         }
         try {
           await Promise.race([
-            syncSaves(),
+            syncSaves(true),
             new Promise(function (resolve) { setTimeout(resolve, 600); })
           ]);
         } catch (err) {}
@@ -2046,6 +2848,8 @@
             closeLevelModal();
           } else if (modFeaturesModal && modFeaturesModal.classList.contains("is-open")) {
             closeFeaturesModal();
+          } else if (trainerModal && trainerModal.classList.contains("is-open")) {
+            closeTrainerModal();
           }
         }
       });
@@ -2070,6 +2874,12 @@
           toggleSpeedBtn.setAttribute("aria-pressed", is2x ? "true" : "false");
           toggleSpeedBtn.classList.toggle("is-speed-2x", is2x);
         }
+        if (fsSpeedBtn) {
+          const is2x = nextMult === 2;
+          fsSpeedBtn.textContent = is2x ? "⚡ 2x：开" : "⚡ 2x：关";
+          fsSpeedBtn.setAttribute("aria-pressed", is2x ? "true" : "false");
+          fsSpeedBtn.classList.toggle("is-speed-2x", is2x);
+        }
         if (announce) {
           showToast(nextMult === 2 ? "已开启全局二倍速（2x）" : "已恢复原速（1x）");
         }
@@ -2086,19 +2896,15 @@
             return false;
           }
           if (!query) return true;
-          return (
-            item.name.toLowerCase().indexOf(query) !== -1 ||
-            item.meta.toLowerCase().indexOf(query) !== -1 ||
-            item.desc.toLowerCase().indexOf(query) !== -1
-          );
+          return item._searchText.indexOf(query) !== -1;
         });
 
-        featureListContainer.innerHTML = "";
+        const frag = document.createDocumentFragment();
         if (filtered.length === 0) {
           const emptyEl = document.createElement("div");
           emptyEl.className = "feature-empty-state";
           emptyEl.textContent = "没有找到匹配的改版特性，试试更换分类或清空搜索词。";
-          featureListContainer.appendChild(emptyEl);
+          frag.appendChild(emptyEl);
         } else {
           for (let i = 0; i < filtered.length; i++) {
             const item = filtered[i];
@@ -2125,9 +2931,10 @@
 
             card.appendChild(head);
             card.appendChild(descEl);
-            featureListContainer.appendChild(card);
+            frag.appendChild(card);
           }
         }
+        featureListContainer.replaceChildren(frag);
 
         if (featureCountSummary) {
           featureCountSummary.textContent = "已显示 " + filtered.length + " / " + MOD_FEATURES.length + " 项已实装特性";
@@ -2152,6 +2959,131 @@
       }
 
       applySpeedMultiplier(loadSpeedPreference(), false);
+
+      window._pvzTrainerFlags = 0;
+      window._pvzTrainerCmdQueue = [];
+      const trainerToggleBtns = trainerToggleGrid ? trainerToggleGrid.querySelectorAll(".trainer-toggle-btn") : [];
+      const trainerTotalCount = trainerToggleBtns.length;
+
+      function countActiveTrainerFlags() {
+        let count = 0;
+        const mask = window._pvzTrainerFlags | 0;
+        for (let i = 0; i < trainerTotalCount; i++) {
+          const bit = Number(trainerToggleBtns[i].dataset.flagBit);
+          if ((mask & (1 << bit)) !== 0) count++;
+        }
+        return count;
+      }
+
+      function syncTrainerUi() {
+        const mask = window._pvzTrainerFlags | 0;
+        for (let i = 0; i < trainerTotalCount; i++) {
+          const btn = trainerToggleBtns[i];
+          const bit = Number(btn.dataset.flagBit);
+          const isOn = (mask & (1 << bit)) !== 0;
+          btn.classList.toggle("is-on", isOn);
+          btn.setAttribute("aria-checked", isOn ? "true" : "false");
+        }
+        const activeCount = countActiveTrainerFlags();
+        const isActive = activeCount > 0;
+        if (openTrainerBtn) {
+          openTrainerBtn.textContent = isActive ? ("🛠 修改器 (" + activeCount + ")") : "🛠 修改器";
+          openTrainerBtn.classList.toggle("is-trainer-active", isActive);
+        }
+        if (fsTrainerBtn) {
+          fsTrainerBtn.textContent = isActive ? ("🛠 修改器 (" + activeCount + ")") : "🛠 修改器";
+          fsTrainerBtn.classList.toggle("is-trainer-active", isActive);
+        }
+        if (trainerActiveSummary) {
+          trainerActiveSummary.textContent = "当前已开启 " + activeCount + " / " + trainerTotalCount + " 项" + (isActive ? "" : "（默认全关）");
+        }
+      }
+
+      function openTrainerModal() {
+        if (!trainerModal) return;
+        syncTrainerUi();
+        trainerModal.classList.add("is-open");
+      }
+
+      function closeTrainerModal() {
+        if (!trainerModal) return;
+        trainerModal.classList.remove("is-open");
+        if (gameStarted && canvasEl) {
+          canvasEl.focus();
+        }
+      }
+
+      function enqueueTrainerCommand(cmd, label) {
+        if (!gameStarted) {
+          showToast("请先等待引擎进入关卡后再执行：" + label);
+          return;
+        }
+        if (!Array.isArray(window._pvzTrainerCmdQueue)) {
+          window._pvzTrainerCmdQueue = [];
+        }
+        window._pvzTrainerCmdQueue.push(cmd | 0);
+        showToast("已执行：" + label);
+      }
+
+      syncTrainerUi();
+      if (openTrainerBtn) {
+        openTrainerBtn.addEventListener("click", openTrainerModal);
+      }
+      if (fsTrainerBtn) {
+        fsTrainerBtn.addEventListener("click", openTrainerModal);
+      }
+      if (closeTrainerModalBtn) {
+        closeTrainerModalBtn.addEventListener("click", closeTrainerModal);
+      }
+      if (doneTrainerModalBtn) {
+        doneTrainerModalBtn.addEventListener("click", closeTrainerModal);
+      }
+      if (trainerModal) {
+        trainerModal.addEventListener("click", function (e) {
+          if (e.target === trainerModal) closeTrainerModal();
+        });
+        const cmdBtns = trainerModal.querySelectorAll("[data-trainer-cmd]");
+        for (let i = 0; i < cmdBtns.length; i++) {
+          cmdBtns[i].addEventListener("click", function () {
+            const cmd = Number(this.dataset.trainerCmd);
+            const label = this.dataset.trainerLabel || "快捷操作";
+            enqueueTrainerCommand(cmd, label);
+          });
+        }
+      }
+      for (let i = 0; i < trainerToggleBtns.length; i++) {
+        trainerToggleBtns[i].addEventListener("click", function () {
+          const bit = Number(this.dataset.flagBit);
+          const bitMask = 1 << bit;
+          const nextOn = (window._pvzTrainerFlags & bitMask) === 0;
+          window._pvzTrainerFlags = nextOn ? (window._pvzTrainerFlags | bitMask) : (window._pvzTrainerFlags & ~bitMask);
+          syncTrainerUi();
+          const titleEl = this.querySelector("strong");
+          const label = titleEl ? titleEl.textContent.trim() : "修改项";
+          showToast(label + (nextOn ? "：已开启" : "：已关闭"));
+        });
+      }
+      if (trainerResetAllBtn) {
+        trainerResetAllBtn.addEventListener("click", function () {
+          window._pvzTrainerFlags = 0;
+          syncTrainerUi();
+          showToast("已关闭全部修改器开关");
+        });
+      }
+      if (trainerSpawnZombieBtn) {
+        trainerSpawnZombieBtn.addEventListener("click", function () {
+          const zType = trainerZombieSelect ? Number(trainerZombieSelect.value) : 4;
+          const zName = (trainerZombieSelect && trainerZombieSelect.selectedOptions[0])
+            ? trainerZombieSelect.selectedOptions[0].textContent
+            : "僵尸";
+          const rowVal = trainerRowSelect ? Number(trainerRowSelect.value) : 0;
+          const charmed = !!(trainerCharmedCheck && trainerCharmedCheck.checked);
+          const cmd = 10000 + (charmed ? 1000 : 0) + (rowVal * 100) + zType;
+          const rowText = rowVal > 0 ? ("第 " + rowVal + " 行") : "随机行";
+          enqueueTrainerCommand(cmd, "召唤" + (charmed ? "魅惑" : "") + zName + "（" + rowText + "）");
+        });
+      }
+
       if (toggleSpeedBtn) {
         toggleSpeedBtn.addEventListener("click", function () {
           applySpeedMultiplier(window._pvzSpeedMultiplier === 2 ? 1 : 2, true);
@@ -2242,25 +3174,54 @@
         triggerBootRetry();
       });
 
+      if (fsSpeedBtn) {
+        fsSpeedBtn.addEventListener("click", function () {
+          applySpeedMultiplier(window._pvzSpeedMultiplier === 2 ? 1 : 2, true);
+        });
+      }
+
       fullscreenBtn.addEventListener("click", function () {
         if (!canvasContainer) return;
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(function () {});
-        } else if (canvasContainer.requestFullscreen) {
-          canvasContainer.requestFullscreen().catch(function () {
-            showToast("当前浏览器限制全屏请求");
-          });
+        if (isAnyFullscreen()) {
+          exitFullscreen();
+        } else {
+          enterFullscreen();
         }
       });
 
+      if (fsExitBtn) {
+        fsExitBtn.addEventListener("click", function () {
+          exitFullscreen();
+        });
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && isImmersiveFullscreen && !getNativeFullscreenElement()) {
+          exitFullscreen();
+        }
+      });
+
+      window.addEventListener("resize", resizeCanvas);
+      window.addEventListener("orientationchange", function () {
+        setTimeout(resizeCanvas, 80);
+        setTimeout(resizeCanvas, 260);
+      });
+      if (window.visualViewport && typeof window.visualViewport.addEventListener === "function") {
+        window.visualViewport.addEventListener("resize", resizeCanvas);
+      }
+      document.addEventListener("fullscreenchange", syncFullscreenUi);
+      document.addEventListener("webkitfullscreenchange", syncFullscreenUi);
+      document.addEventListener("msfullscreenchange", syncFullscreenUi);
+      resizeCanvas();
+
       document.addEventListener("visibilitychange", function () {
         if (document.visibilityState === "hidden") {
-          syncSaves().catch(function () {});
+          syncSaves(true).catch(function () {});
         }
       });
 
       window.addEventListener("pagehide", function () {
-        syncSaves().catch(function () {});
+        syncSaves(true).catch(function () {});
       });
 
       function pickWeightedBackground(showMsg) {
@@ -2410,7 +3371,7 @@
             });
           } else {
             showToast("已关闭看板娘（释放双 WebGL 占用），正在刷新…");
-            window.setTimeout(function () { window.location.reload(); }, 180);
+            window.setTimeout(function () { exitingPage = true; window.location.reload(); }, 180);
           }
         });
       }
