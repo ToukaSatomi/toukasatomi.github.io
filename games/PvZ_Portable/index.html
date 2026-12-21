@@ -1393,7 +1393,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261220a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261221b" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1476,7 +1476,8 @@
         { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
         { category: "zombie", kind: "system", name: "多页植物图鉴 / 僵尸图鉴 / 选卡 & 模仿者全植物翻页", meta: "支持 2 面及以上动态扩展 · 模仿者支持紫卡与新卡", desc: "为植物图鉴、僵尸图鉴、选卡界面与模仿者弹窗新增多页翻页控制（不遮挡标题，清晰显示 PREV PAGE / NEXT PAGE 与页码，支持方向键翻页）；通关冒险模式后解锁第二面新植物（Explode-o-nut 爆炸坚果、Giant Wall-nut 大坚果、Reverse Repeater 倒双发、Sprout 发芽、Wither_melon 凋零瓜）；模仿者可模仿包括紫卡升级植物与二周目新卡在内的全部植物。" },
         { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 稀疏关卡增援", meta: "低波次/稀疏小游戏加量 · 保龄球独立血量", desc: "回调至 Beta 版密集出怪预算（突破单波 50 上限，第一小波 4.5s 来袭）；第一大关、第二大关每一关的第一大波及以前（含 2-5）与 5-5 保持上一版出怪节奏，第二大关第一大波之后及第三～五大关低波次抬底，为植物僵尸 1/2、空袭、冰车雪橇、重力/星光/种子雨/老虎机/墓碑危机、黑夜暴风雨小游戏、坚不可摧、锤僵尸小游戏（含终波 2 倍墓碑出怪）、跳跳/快跑/宝石迷阵及普通生存补足偏少出怪；坚果保龄球模式内读报（270+150）、橄榄（270+1400）、铁门（270+1100，移除铁桶）、舞王（500）采用保龄球专用低血量，仅对保龄球生效。" },
-        { category: "zombie", kind: "system", name: "植物 7 职业徽章系统（含双职业 & 种植浮现）", meta: "射手/投手/近战/辅助/法师/召唤/突击 · 42 单职 + 12 双职", desc: "为全部 54 种植物绘制矢量职业徽章（射手、投手、近战、辅助、法师、召唤、突击）：卡片左上角显示主职业徽章；图鉴植物名称左侧按顺序显示主/副职业徽章；种下植物后头顶按 PvZ2C 阶级样式短暂浮现职业徽章（单职居中，双职左上主职/右上副职）。双职包括寒冰射手、水兵菇、卷心菜、玉米投手、冰瓜、Wither_melon、玉米加农炮、爆炸坚果、大蒜、火炬树桩、寒冰菇与三叶草。" },
+        { category: "zombie", kind: "system", name: "植物 7 职业徽章系统（含双职业 & 种植浮现 & 筛选）", meta: "射手/投手/近战/辅助/法师/召唤/突击 · 42 单职 + 12 双职", desc: "为全部 54 种植物绘制矢量职业徽章（射手、投手、近战、辅助、法师、召唤、突击）：卡片左上角显示主职业徽章；图鉴植物名称左侧按顺序显示主/副职业徽章并在名称下方标注职业名称与定位；选卡界面右侧新增 8 标签职业筛选栏（ALL + 7 职业）与悬停职业提示；种下植物后头顶按 PvZ2C 阶级样式短暂浮现职业徽章（单职居中，双职左上主职/右上副职）。" },
+        { category: "zombie", kind: "system", name: "存档一致性 · 改版自定义状态持久化（SAVE4_CHUNK_MOD_RUNTIME）", meta: "中途退回主菜单继续游戏不丢状态", desc: "将卷心菜红光易伤、巨型坚果挡怪/每秒承伤窗口、黑洞吸入/漩涡动画、雪橇Bonus头盔、凋零弹药标记、植物自定义状态与 Beta 溢出波次队列统一写入独立存档块，保证中途退回主菜单继续游戏时与旧存档均能稳定还原。" },
 
         { category: "offense", kind: "plant", name: "忧郁菇（曾哥）", meta: "250 阳光 · 5×5 · 10s", desc: "攻击与索敌范围扩展至以自身为中心的 5×5（25 格），并搭配中心放大＋外圈四向轮转紫雾孢子爆破动画。" },
         { category: "offense", kind: "plant", name: "豌豆射手", meta: "100 阳光 · 7.5s", desc: "射速随场上存活时间每 100 帧递增，最快提升至 0.5s/发，且头部发射动画速度同步加快。" },
@@ -1535,7 +1536,7 @@
         const f = MOD_FEATURES[i];
         f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
       }
-      const CURRENT_WASM_KEY = "wasm_v40";
+      const CURRENT_WASM_KEY = "wasm_v41b";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
       let activeFeatureCategory = "all";
@@ -2500,7 +2501,7 @@
           if (window._pvzEngineScriptFailed) {
             throw new Error("无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试");
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261220a", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261221b", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
