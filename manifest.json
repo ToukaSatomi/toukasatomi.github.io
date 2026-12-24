@@ -8,13 +8,14 @@
         "path": "games/Touhou_08",
         "targetUrl": "./games/Touhou_08/index.html",
         "articleTitle": "东方永夜抄 · th08",
-        "desc": "th08-rs WebAssembly 简体中文汉化完整版：支持网页顶端「纯鼠标操作」一键开关（悬停/拖拽跟手、中键低速、右键Bomb、滚轮选单），按需分段流式加载原版 BGM 并缓存",
-        "date": "2026-12-24",
+        "desc": "Touhou 08（th08-rs）WebAssembly 完整网页版：全剧情/Extra/129+符卡练习/音乐室，简体中文汉化，内置可开关的纯鼠标操控与流式 BGM 按需加载",
+        "date": "2026-12-23",
         "tags": [
           "东方永夜抄",
-          "STG弹幕",
-          "纯鼠标操作",
-          "WASM"
+          "Touhou 08",
+          "弹幕STG",
+          "WASM",
+          "纯鼠标操作"
         ]
       },
       {
