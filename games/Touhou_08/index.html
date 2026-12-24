@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#eef4fa" />
+  <title>东方永夜抄 ~ Imperishable Night | TM_Sharweek</title>
+  <meta name="post-title" content="东方永夜抄 · th08" />
+  <meta name="description" content="Touhou 08（th08-rs）WebAssembly 完整网页版：全剧情/Extra/129+符卡练习/音乐室，简体中文汉化，内置可开关的纯鼠标操控与流式 BGM 按需加载" />
+  <meta name="post-date" content="2026-12-23" />
+  <meta name="post-tags" content="东方永夜抄,Touhou 08,弹幕STG,WASM,纯鼠标操作" />
+  <link rel="preconnect" href="https://cdn.luogu.com.cn" crossorigin />
+  <link rel="stylesheet" href="../../style.css?v=20261129c" />
+  <style>
+    html,
+    body {
+      width: 100%;
+      min-width: 300px;
+      overscroll-behavior: none;
+      overscroll-behavior-x: none;
+      overscroll-behavior-y: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      background-attachment: scroll;
+      transition: none;
+    }
+
+    .main-stage.game-page-stage {
+      width: 100%;
+      min-width: 300px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 10px 16px;
+      max-width: 1040px;
+    }
+
+    .glass-main-frame.game-th08-frame {
+      max-width: 960px;
+      padding: 12px 18px 14px;
+      gap: 10px;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background: rgba(248, 251, 255, 0.90);
+      box-shadow: 0 20px 50px -14px rgba(15, 23, 42, 0.22);
+    }
+
+    .game-top-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+    }
+
+    .game-title-group,
+    .top-action-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .game-logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #be123c, #4338ca);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(190, 18, 60, 0.26);
+    }
+
+    .game-title-text h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: #0f172a;
+    }
+
+    .game-title-sub {
+      font-size: 0.77rem;
+      color: #475569;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bgm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: rgba(67, 56, 202, 0.09);
+      color: #3730a3;
+      border: 1px solid rgba(67, 56, 202, 0.22);
+    }
+
+    .bgm-pill.is-buffering {
+      background: rgba(217, 119, 6, 0.12);
+      color: #92400e;
+      border-color: rgba(217, 119, 6, 0.28);
+    }
+
+    .back-home-btn.is-accent-rose {
+      border-color: rgba(225, 29, 72, 0.35);
+      background: rgba(255, 241, 242, 0.9);
+      color: #9f1239;
+    }
+
+    .back-home-btn.is-accent-rose:hover {
+      background: rgba(255, 228, 230, 0.98);
+      border-color: rgba(225, 29, 72, 0.52);
+    }
+
+    .back-home-btn.is-accent-rose.is-active {
+      background: linear-gradient(135deg, #be123c, #e11d48);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(225, 29, 72, 0.28);
+    }
+
+    .back-home-btn.is-accent-indigo {
+      border-color: rgba(79, 70, 229, 0.3);
+      background: rgba(238, 242, 255, 0.9);
+      color: #3730a3;
+    }
+
+    .back-home-btn.is-accent-indigo:hover {
+      background: rgba(224, 231, 255, 0.98);
+      border-color: rgba(79, 70, 229, 0.48);
+    }
+
+    .back-home-btn.is-accent-indigo.is-active {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.26);
+    }
+
+    .back-home-btn.is-accent-amber.is-active {
+      background: linear-gradient(135deg, #d97706, #ea580c);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.28);
+    }
+
+    .back-home-btn.is-compact {
+      padding: 6px 10px;
+      font-size: 0.79rem;
+    }
+
+    .back-home-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .top-pill-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      border-radius: 999px;
+      background: rgba(226, 232, 240, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+    }
+
+    .top-pill-cluster .back-home-btn {
+      padding: 5px 9px;
+      font-size: 0.78rem;
+      box-shadow: none;
+    }
+
+    .th08-stage-card {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      overflow: hidden;
+      min-height: 440px;
+      contain: layout paint;
+    }
+
+    #canvas-container {
+      position: relative;
+      width: 800px;
+      height: 600px;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #090814;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      contain: layout paint;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+    }
+
+    #canvas-container canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      background: #000;
+      outline: 0;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-user-drag: none;
+      cursor: crosshair;
+    }
+
+    #canvas-container.mouse-off canvas {
+      cursor: default;
+    }
+
+    #canvas-container canvas:focus-visible {
+      outline: 2px solid #e11d48;
+      outline-offset: -2px;
+    }
+
+    #canvas-container:fullscreen,
+    #canvas-container:-webkit-full-screen,
+    #canvas-container.is-immersive-fullscreen {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      margin: 0 !important;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+      border-radius: 0 !important;
+      background: #000 !important;
+      box-shadow: none !important;
+      z-index: 9999 !important;
+      contain: none !important;
+      box-sizing: border-box;
+    }
+
+    #canvas-container:fullscreen canvas,
+    #canvas-container:-webkit-full-screen canvas,
+    #canvas-container.is-immersive-fullscreen canvas {
+      max-width: 100% !important;
+      max-height: 100% !important;
+      object-fit: contain;
+    }
+
+    body.is-immersive-fullscreen {
+      overflow: hidden !important;
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100% !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+    }
+
+    body.is-immersive-fullscreen .main-stage.game-page-stage,
+    body.is-immersive-fullscreen .glass-main-frame.game-th08-frame,
+    body.is-immersive-fullscreen .th08-stage-card {
+      transform: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      contain: none !important;
+      overflow: visible !important;
+    }
+
+    .fs-floating-bar {
+      display: none;
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
+      z-index: 20;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    #canvas-container:fullscreen .fs-floating-bar,
+    #canvas-container:-webkit-full-screen .fs-floating-bar,
+    #canvas-container.is-immersive-fullscreen .fs-floating-bar {
+      display: flex;
+    }
+
+    .fs-floating-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      line-height: 1.2;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .fs-floating-btn:hover {
+      background: rgba(30, 41, 59, 0.88);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .fs-floating-btn.is-active {
+      background: rgba(190, 18, 60, 0.88);
+      border-color: rgba(253, 164, 175, 0.85);
+    }
+
+    .fs-floating-btn:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 2px;
+    }
+
+    .th08-mouse-status-strip {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: rgba(241, 245, 249, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 0.76rem;
+      color: #334155;
+    }
+
+    .th08-mouse-status-strip strong {
+      color: #0f172a;
+    }
+
+    .scene-state-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+      background: rgba(79, 70, 229, 0.11);
+      color: #3730a3;
+    }
+
+    .scene-state-tag.is-stage {
+      background: rgba(225, 29, 72, 0.12);
+      color: #9f1239;
+    }
+
+    .th08-boot-overlay {
+      position: absolute;
+      inset: 10px;
+      border-radius: 14px;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 24px;
+      text-align: center;
+      z-index: 25;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .th08-boot-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .th08-boot-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #9f1239;
+      background: rgba(225, 29, 72, 0.10);
+      border: 1px solid rgba(225, 29, 72, 0.26);
+    }
+
+    .th08-boot-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .th08-boot-detail {
+      font-size: 0.87rem;
+      color: #475569;
+      max-width: 480px;
+      line-height: 1.55;
+    }
+
+    .th08-progress-track {
+      width: min(360px, 86%);
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+
+    .th08-progress-fill {
+      width: 6%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #be123c, #4f46e5);
+      transition: width 0.22s ease;
+    }
+
+    .th08-boot-error {
+      display: none;
+      max-width: 520px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.10);
+      border: 1px solid rgba(239, 68, 68, 0.30);
+      color: #b91c1c;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    .th08-boot-error.is-visible {
+      display: block;
+    }
+
+    .th08-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .th08-modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .th08-modal-card {
+      width: min(640px, 100%);
+      max-height: min(86vh, 720px);
+      overflow-y: auto;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.38);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: #0f172a;
+    }
+
+    .th08-modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .th08-modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .th08-help-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .th08-help-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .th08-help-card h3 {
+      margin: 0;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #9f1239;
+    }
+
+    .th08-help-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.78rem;
+      line-height: 1.6;
+      color: #334155;
+    }
+
+    .th08-modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .toast-notice {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 1500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast-notice.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 720px) {
+      .th08-help-grid {
+        grid-template-columns: 1fr;
+      }
+      .game-top-bar {
+        gap: 6px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .th08-progress-fill,
+      .th08-boot-overlay,
+      .toast-notice,
+      .fs-floating-btn {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="main-stage game-page-stage">
+    <div class="glass-main-frame game-th08-frame">
+      <header class="game-top-bar">
+        <div class="game-title-group">
+          <div class="game-logo-badge">🏮</div>
+          <div class="game-title-text">
+            <h1>东方永夜抄 ~ Imperishable Night</h1>
+            <div class="game-title-sub">
+              <span>简体中文汉化 · 全关卡 &amp; 符卡练习 &amp; 音乐室</span>
+              <span class="bgm-pill" id="bgmStatusPill">🎵 BGM 按需流式加载</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-action-group">
+          <button
+            type="button"
+            id="togglePureMouseBtn"
+            class="back-home-btn is-accent-rose is-active"
+            role="switch"
+            aria-checked="true"
+            title="开启或关闭纯鼠标操作（可仅用鼠标控制移动、射击、Bomb、低速与菜单）"
+          >
+            🖱️ 纯鼠标操作：开
+          </button>
+
+          <button
+            type="button"
+            id="toggleMoveStyleBtn"
+            class="back-home-btn is-accent-indigo is-compact"
+            title="切换舞台内的鼠标移动方式：悬停跟手（无需按住）或按住左键拖拽"
+          >
+            🎯 跟手：悬停
+          </button>
+
+          <button
+            type="button"
+            id="toggleAutoShotBtn"
+            class="back-home-btn is-compact"
+            aria-pressed="false"
+            title="进入关卡后自动持续射击，无需一直按住鼠标左键"
+          >
+            🔥 连射：关
+          </button>
+
+          <button
+            type="button"
+            id="toggleFocusLockBtn"
+            class="back-home-btn is-compact"
+            aria-pressed="false"
+            title="锁定低速精密移动（Shift / 切换人妖搭档），也可按住鼠标中键临时进入低速"
+          >
+            ❄️ 低速：关
+          </button>
+
+          <div class="top-pill-cluster" role="group" aria-label="菜单与关卡快捷按键">
+            <button type="button" id="quickUpBtn" class="back-home-btn" title="菜单向上选择 (↑)">▲</button>
+            <button type="button" id="quickDownBtn" class="back-home-btn" title="菜单向下选择 (↓)">▼</button>
+            <button type="button" id="quickLeftBtn" class="back-home-btn" title="菜单向左切换 / 调整难度与自机 (←)">◀</button>
+            <button type="button" id="quickRightBtn" class="back-home-btn" title="菜单向右切换 / 调整难度与自机 (→)">▶</button>
+            <button type="button" id="quickSkipBtn" class="back-home-btn" title="对话快进 (Ctrl)">⏭ 快进</button>
+            <button type="button" id="quickPauseBtn" class="back-home-btn" title="游戏暂停 / 菜单返回 (Esc)">⏸ 暂停</button>
+          </div>
+
+          <button type="button" id="openHelpBtn" class="back-home-btn is-compact" aria-haspopup="dialog" title="查看纯鼠标与键盘操作说明">
+            📖 说明
+          </button>
+
+          <button type="button" id="fullscreenBtn" class="back-home-btn is-compact" aria-pressed="false" title="进入或退出全屏">
+            ⛶ 全屏
+          </button>
+
+          <button type="button" id="randomBgBtn" class="back-home-btn is-compact" title="随机切换背景图">
+            🎲 <span id="currentBgLabel">背景</span>
+          </button>
+
+          <button type="button" id="toggleLive2dBtn" class="back-home-btn is-compact" title="开启或关闭右下角看板娘（关闭可保障弹幕帧率）">
+            🎀 看板娘：关
+          </button>
+
+          <a href="../../index.html" id="backBlogHomeBtn" class="back-home-btn is-primary is-compact">
+            ← 主页
+          </a>
+        </div>
+      </header>
+
+      <section class="th08-stage-card" aria-label="东方永夜抄游戏区域">
+        <div id="canvas-container">
+          <div id="fsFloatingBar" class="fs-floating-bar" aria-label="全屏快捷控制">
+            <button type="button" id="fsMouseBtn" class="fs-floating-btn is-active" aria-pressed="true">🖱️ 纯鼠标：开</button>
+            <button type="button" id="fsAutoShotBtn" class="fs-floating-btn" aria-pressed="false">🔥 连射：关</button>
+            <button type="button" id="fsPauseBtn" class="fs-floating-btn">⏸ 暂停</button>
+            <button type="button" id="fsExitBtn" class="fs-floating-btn">✕ 退出全屏</button>
+          </div>
+        </div>
+
+        <div class="th08-mouse-status-strip" id="mouseStatusStrip">
+          <div>
+            <span class="scene-state-tag" id="sceneStateTag">📋 菜单模式</span>
+            <span id="mouseHintText" style="margin-left: 6px;">
+              <strong>滚轮</strong> 上下选单 · <strong>左键</strong> 确认/射击 · <strong>右键</strong> 取消/Bomb · <strong>中键(按住)</strong> 低速 · <strong>◀▶/右键+滚轮</strong> 左右切换
+            </span>
+          </div>
+          <div id="touchCacheStats">键盘方向键 + Z / X / Shift / Esc 始终同时可用</div>
+        </div>
+
+        <div id="bootOverlay" class="th08-boot-overlay" role="status" aria-live="polite">
+          <span class="th08-boot-badge">th08-rs WebAssembly · 简体中文汉化版</span>
+          <div class="th08-boot-title" id="bootTitle">正在初始化永夜抄引擎与本地资源…</div>
+          <div class="th08-progress-track">
+            <div class="th08-progress-fill" id="bootProgressFill"></div>
+          </div>
+          <p class="th08-boot-detail" id="bootDetail">
+            首次加载仅下载约 56 MB 核心与剧情资源（永久缓存于 IndexedDB），429 MB 音轨库将随关卡与音乐室按需分段加载。
+          </p>
+          <div class="th08-boot-error" id="bootErrorBox"></div>
+          <button type="button" id="retryBootBtn" class="back-home-btn is-primary" style="display: none;">
+            ↻ 立即重试
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="helpModal" class="th08-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+    <div class="th08-modal-card">
+      <div class="th08-modal-header">
+        <div>
+          <h2 class="th08-modal-title" id="helpModalTitle">东方永夜抄 · 操控与资源说明</h2>
+          <p style="margin: 4px 0 0; font-size: 0.78rem; color: #475569;">
+            纯鼠标操作与键盘操作可随时并存，顶部开关可一键启用或彻底关闭鼠标接管。
+          </p>
+        </div>
+        <button type="button" id="closeHelpModalBtn" class="back-home-btn" aria-label="关闭说明弹窗">✕</button>
+      </div>
+
+      <div class="th08-help-grid">
+        <div class="th08-help-card">
+          <h3>🖱️ 纯鼠标操作（顶栏总开关：开时生效）</h3>
+          <ul class="th08-help-list">
+            <li><strong>菜单 / 选关 / 音乐室：</strong>滚轮上下移动光标（防悬停误触）；按住右键滑动滚轮、鼠标侧键或点顶栏 <strong>◀ / ▶</strong> 可左右切换；左键确认，右键取消。</li>
+            <li><strong>关卡通关战斗（悬停模式）：</strong>鼠标在画面内移动即可 1:1 丝滑操纵自机，无需按住左键。</li>
+            <li><strong>关卡通关战斗（按左键拖拽）：</strong>若习惯手按触发移动，可切换顶栏「跟手：按左键」。</li>
+            <li><strong>射击 / Bomb / 低速：</strong>左键按住射击（或开启「🔥 连射」），右键释放 Bomb（灵击），中键按住（或开启「❄️ 低速」）精密低速移动并切换人类/妖怪搭档。</li>
+          </ul>
+        </div>
+
+        <div class="th08-help-card">
+          <h3>⌨️ 标准键盘 &amp; 触屏支持</h3>
+          <ul class="th08-help-list">
+            <li><strong>移动自机 / 光标：</strong>方向键（↑ ↓ ← →）</li>
+            <li><strong>射击 / 确认：</strong>Z 键（或 Enter 确认）</li>
+            <li><strong>Bomb / 取消：</strong>X 键</li>
+            <li><strong>低速移动 / 显示判定点：</strong>左 Shift</li>
+            <li><strong>快进剧情对话：</strong>Ctrl 键（或点顶栏 ⏭ 快进）</li>
+            <li><strong>暂停 / 存档：</strong>Esc 暂停（进度自动保存在浏览器本地存储）</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="th08-modal-footer">
+        <span style="font-size: 0.76rem; color: #64748b;" id="helpStorageSummary">资源缓存状态检测中…</span>
+        <div class="top-action-group">
+          <button type="button" id="clearCacheBtn" class="back-home-btn" title="清除离线分片资源缓存并重新校验下载">🗑 清理资源缓存</button>
+          <button type="button" id="doneHelpModalBtn" class="back-home-btn is-primary">知道了</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
+
+  <script>
+    const BLOG_CONFIG = {
+      backgrounds: [
+        { name: "阿绫", url: "https://cdn.luogu.com.cn/upload/image_hosting/t55ghywt.png", weight: 13 },
+        { name: "二重变革", url: "https://cdn.luogu.com.cn/upload/image_hosting/5c26cnb1.png", weight: 3 },
+        { name: "月巷", url: "https://cdn.luogu.com.cn/upload/image_hosting/hjqw3cv3.png", weight: 1 },
+        { name: "九重现实", url: "https://cdn.luogu.com.cn/upload/image_hosting/9qdrt0hk.png", weight: 1 },
+        { name: "傲娇绫", url: "https://cdn.luogu.com.cn/upload/image_hosting/cuna6iak.png", weight: 1 },
+        { name: "五重空洞", url: "https://cdn.luogu.com.cn/upload/image_hosting/rpd6v91b.png", weight: 1 },
+        { name: "世末绫", url: "https://cdn.luogu.com.cn/upload/image_hosting/nw1msrkd.png", weight: 1 },
+        { name: "世末歌者", url: "https://cdn.luogu.com.cn/upload/image_hosting/kut13cln.png", weight: 1 },
+        { name: "小焰", url: "https://cdn.luogu.com.cn/upload/image_hosting/s57te7ko.png", weight: 1 },
+        { name: "待我归乡", url: "https://cdn.luogu.com.cn/upload/image_hosting/vgphr83p.png", weight: 1 },
+        { name: "遗忘的物语", url: "https://cdn.luogu.com.cn/upload/image_hosting/ksdftve2.png", weight: 1 },
+        { name: "病房组", url: "https://cdn.luogu.com.cn/upload/image_hosting/a4j7q31r.png", weight: 1 }
+      ],
+      live2d: {
+        enabled: true,
+        engine: "oml2d",
+        scriptUrl: "https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js",
+        oml2dScriptUrl: "https://cdn.jsdelivr.net/npm/oh-my-live2d@latest/dist/index.min.js",
+        modelJsonUrl: "../../102800/model.model3.json",
+        githubModelUrl: "https://raw.githubusercontent.com/ToukaSatomi/toukasatomi.github.io/main/102800/model.model3.json",
+        cdnModelUrl: "https://cdn.jsdelivr.net/gh/ToukaSatomi/toukasatomi.github.io@main/102800/model.model3.json"
+      }
+    };
+  </script>
+  <script type="module">
+    const ENGINE_LAYOUT =
+      "L:move,0.5,0.5,1,1,0,1;stick,0.1,0.7,24,24,0,0;shot,0.9,0.7,15,15,0,0;bomb,0.9,0.4,11,11,0,0;focus,0.8,0.9,12,12,0,0;auto,0.8,0.5,8,8,0,0;skip,0.8,0.1,8,8,0,0;pause,0.9,0.1,8,8,0,0;menu,0.1,0.1,8,8,0,0|" +
+      "P:move,0.5,0.5,1,1,0,1;stick,0.2,0.8,24,24,0,0;shot,0.8,0.8,15,15,0,0;bomb,0.8,0.7,11,11,0,0;focus,0.6,0.9,12,12,0,0;auto,0.6,0.8,8,8,0,0;skip,0.7,0.1,8,8,0,0;pause,0.9,0.1,8,8,0,0;menu,0.1,0.1,8,8,0,0";
+
+    const __th08Diag = (window.__th08Diag = {
+      keyDispatches: 0,
+      wheelCount: 0,
+      leftDown: 0,
+      rightDown: 0,
+      virtualMouseMoves: 0,
+      bgmReads: 0,
+    });
+    function flushDiagAttr() {
+      if (canvasContainer) {
+        canvasContainer.dataset.diag = JSON.stringify({
+          s: currentScene,
+          pm: pureMouseEnabled,
+          vp: virtualPointerDown,
+          kd: __th08Diag.keyDispatches,
+          wc: __th08Diag.wheelCount,
+          ld: __th08Diag.leftDown,
+          rd: __th08Diag.rightDown,
+          vm: __th08Diag.virtualMouseMoves,
+          bg: __th08Diag.bgmReads,
+        });
+      }
+    }
+
+    // Apply engine query flags before th08.js inspects window.location.search.
+    (function ensureEngineQueryParams() {
+      const url = new URL(window.location.href);
+      const enforced = {
+        launcher: "0",
+        pack: "cn",
+        touch: "on",
+        touch_move: "drag",
+        touch_autofire: "off",
+        touch_mouse: "on",
+        touch_sens: "110",
+        pause_unfocused: "off",
+        mute_unfocused: "off",
+        touch_layout: ENGINE_LAYOUT,
+      };
+      let changed = false;
+      for (const [k, v] of Object.entries(enforced)) {
+        if (url.searchParams.get(k) !== v) {
+          url.searchParams.set(k, v);
+          changed = true;
+        }
+      }
+      if (changed) {
+        window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
+    })();
+
+    const ASSET_DB_NAME = "th08_portable_asset_db_v1";
+    const ASSET_STORE_NAME = "blobs";
+    const PREF_MOUSE_KEY = "th08_pure_mouse_v1";
+    const PREF_MOVE_STYLE_KEY = "th08_mouse_move_style_v1";
+    const PREF_LIVE2D_KEY = "th08_live2d_v1";
+    const AUTO_RETRY_DELAY_SEC = 5;
+    const VIRTUAL_POINTER_ID = 908;
+
+    const canvasContainer = document.getElementById("canvas-container");
+    const fsFloatingBar = document.getElementById("fsFloatingBar");
+    const bootOverlay = document.getElementById("bootOverlay");
+    const bootTitle = document.getElementById("bootTitle");
+    const bootDetail = document.getElementById("bootDetail");
+    const bootProgressFill = document.getElementById("bootProgressFill");
+    const bootErrorBox = document.getElementById("bootErrorBox");
+    const retryBootBtn = document.getElementById("retryBootBtn");
+    const bgmStatusPill = document.getElementById("bgmStatusPill");
+    const sceneStateTag = document.getElementById("sceneStateTag");
+    const mouseHintText = document.getElementById("mouseHintText");
+    const toastNotice = document.getElementById("toastNotice");
+
+    const togglePureMouseBtn = document.getElementById("togglePureMouseBtn");
+    const toggleMoveStyleBtn = document.getElementById("toggleMoveStyleBtn");
+    const toggleAutoShotBtn = document.getElementById("toggleAutoShotBtn");
+    const toggleFocusLockBtn = document.getElementById("toggleFocusLockBtn");
+    const quickUpBtn = document.getElementById("quickUpBtn");
+    const quickDownBtn = document.getElementById("quickDownBtn");
+    const quickLeftBtn = document.getElementById("quickLeftBtn");
+    const quickRightBtn = document.getElementById("quickRightBtn");
+    const quickSkipBtn = document.getElementById("quickSkipBtn");
+    const quickPauseBtn = document.getElementById("quickPauseBtn");
+    const openHelpBtn = document.getElementById("openHelpBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const randomBgBtn = document.getElementById("randomBgBtn");
+    const currentBgLabel = document.getElementById("currentBgLabel");
+    const toggleLive2dBtn = document.getElementById("toggleLive2dBtn");
+
+    const fsMouseBtn = document.getElementById("fsMouseBtn");
+    const fsAutoShotBtn = document.getElementById("fsAutoShotBtn");
+    const fsPauseBtn = document.getElementById("fsPauseBtn");
+    const fsExitBtn = document.getElementById("fsExitBtn");
+
+    const helpModal = document.getElementById("helpModal");
+    const closeHelpModalBtn = document.getElementById("closeHelpModalBtn");
+    const doneHelpModalBtn = document.getElementById("doneHelpModalBtn");
+    const clearCacheBtn = document.getElementById("clearCacheBtn");
+    const helpStorageSummary = document.getElementById("helpStorageSummary");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!toastNotice) return;
+      toastNotice.textContent = msg;
+      toastNotice.classList.add("is-visible");
+      if (toastTimer !== null) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toastNotice.classList.remove("is-visible");
+      }, 2200);
+    }
+
+    function setBootState(title, detail, pct) {
+      if (bootTitle && typeof title === "string") bootTitle.textContent = title;
+      if (bootDetail && typeof detail === "string") bootDetail.textContent = detail;
+      if (bootProgressFill && typeof pct === "number" && Number.isFinite(pct)) {
+        bootProgressFill.style.width = Math.max(2, Math.min(100, pct)) + "%";
+      }
+    }
+
+    // ---------- Background & Optional Live2D ----------
+    const bgState = { list: BLOG_CONFIG.backgrounds, activeName: "" };
+    function pickWeightedBackground() {
+      const total = bgState.list.reduce((s, item) => s + Math.max(1, Number(item.weight) || 1), 0);
+      let r = Math.random() * total;
+      for (const item of bgState.list) {
+        r -= Math.max(1, Number(item.weight) || 1);
+        if (r <= 0) return item;
+      }
+      return bgState.list[0];
+    }
+
+    function applyBackground(item, notify) {
+      if (!item) return;
+      const img = new Image();
+      img.onload = () => {
+        document.body.style.backgroundImage = `url("${item.url}")`;
+        bgState.activeName = item.name;
+        if (currentBgLabel) currentBgLabel.textContent = item.name;
+        if (notify) showToast("已切换背景：" + item.name);
+      };
+      img.src = item.url;
+    }
+
+    applyBackground(pickWeightedBackground(), false);
+    randomBgBtn.addEventListener("click", () => {
+      const candidates = bgState.list.filter((b) => b.name !== bgState.activeName);
+      const next = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : bgState.list[0];
+      applyBackground(next, true);
+      refocusCanvas();
+    });
+
+    function getLive2dEnabled() {
+      try {
+        return localStorage.getItem(PREF_LIVE2D_KEY) === "on";
+      } catch {
+        return false;
+      }
+    }
+    let live2dLoaded = false;
+    function syncLive2dUi() {
+      const on = getLive2dEnabled();
+      toggleLive2dBtn.textContent = on ? "🎀 看板娘：开" : "🎀 看板娘：关";
+      toggleLive2dBtn.classList.toggle("is-active", on);
+      const omlEl = document.getElementById("oml2d-stage");
+      if (omlEl) omlEl.style.display = on ? "" : "none";
+    }
+    async function initLive2dIfRequested() {
+      syncLive2dUi();
+      if (!getLive2dEnabled() || live2dLoaded) return;
+      live2dLoaded = true;
+      try {
+        await new Promise((res, rej) => {
+          const s = document.createElement("script");
+          s.src = BLOG_CONFIG.live2d.oml2dScriptUrl;
+          s.onload = res;
+          s.onerror = rej;
+          document.body.appendChild(s);
+        });
+        if (window.OML2D?.loadOml2d) {
+          window.OML2D.loadOml2d({
+            models: [{ path: BLOG_CONFIG.live2d.modelJsonUrl, scale: 0.14 }],
+            statusBar: { disable: true },
+            menus: { disable: true },
+            tips: { idleTips: { wordTheDay: false } },
+          });
+        }
+      } catch {}
+    }
+    toggleLive2dBtn.addEventListener("click", () => {
+      const next = !getLive2dEnabled();
+      try { localStorage.setItem(PREF_LIVE2D_KEY, next ? "on" : "off"); } catch {}
+      syncLive2dUi();
+      if (next) initLive2dIfRequested();
+      showToast(next ? "已开启看板娘" : "已关闭看板娘，确保全速运行");
+      refocusCanvas();
+    });
+    initLive2dIfRequested();
+
+    // ---------- IndexedDB Cache Helpers ----------
+    function openAssetDb() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) return resolve(null);
+        try {
+          const req = window.indexedDB.open(ASSET_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(ASSET_STORE_NAME)) {
+              db.createObjectStore(ASSET_STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function idbGet(db, key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(null);
+        try {
+          const tx = db.transaction(ASSET_STORE_NAME, "readonly");
+          const req = tx.objectStore(ASSET_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    function idbPut(db, key, val) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        try {
+          const tx = db.transaction(ASSET_STORE_NAME, "readwrite");
+          tx.objectStore(ASSET_STORE_NAME).put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    function idbClearAll(db) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        try {
+          const tx = db.transaction(ASSET_STORE_NAME, "readwrite");
+          tx.objectStore(ASSET_STORE_NAME).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function fetchBytesWithProgress(url, onProgress) {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`HTTP ${resp.status} 下载失败: ${url}`);
+      const contentLength = Number(resp.headers.get("content-length")) || 0;
+      if (!resp.body || typeof resp.body.getReader !== "function") {
+        const ab = await resp.arrayBuffer();
+        const u8 = new Uint8Array(ab);
+        onProgress?.(u8.byteLength, contentLength || u8.byteLength);
+        return u8;
+      }
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let loaded = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          chunks.push(value);
+          loaded += value.byteLength;
+          onProgress?.(loaded, contentLength);
+        }
+      }
+      const merged = new Uint8Array(loaded);
+      let off = 0;
+      for (const c of chunks) {
+        merged.set(c, off);
+        off += c.byteLength;
+      }
+      return merged;
+    }
+
+    async function fetchBinaryWithIdbCache(db, cacheKey, urls, label, basePct, spanPct, expectedTotalBytes) {
+      const cached = await idbGet(db, cacheKey);
+      if (cached && cached.byteLength > 0 && (!expectedTotalBytes || cached.byteLength === expectedTotalBytes)) {
+        setBootState("从本地缓存装载 " + label + "…", (cached.byteLength / 1048576).toFixed(1) + " MB 就绪", basePct + spanPct);
+        return new Uint8Array(cached);
+      }
+
+      const list = Array.isArray(urls) ? urls : [urls];
+      const partLoaded = new Array(list.length).fill(0);
+      const partTotals = new Array(list.length).fill(0);
+
+      const buffers = await Promise.all(
+        list.map((u, idx) =>
+          fetchBytesWithProgress(u, (loaded, total) => {
+            partLoaded[idx] = loaded;
+            if (total > 0) partTotals[idx] = total;
+            const loadedSum = partLoaded.reduce((a, b) => a + b, 0);
+            const knownTotal = expectedTotalBytes || (partTotals.every((t) => t > 0) ? partTotals.reduce((a, b) => a + b, 0) : 0);
+            const frac = knownTotal > 0 ? Math.min(1, loadedSum / knownTotal) : 0.5;
+            const mbDone = (loadedSum / 1048576).toFixed(1);
+            const mbTotal = knownTotal > 0 ? " / " + (knownTotal / 1048576).toFixed(1) + " MB" : " MB";
+            setBootState("首次下载 " + label + "…", mbDone + mbTotal + "（完成后永久缓存到本地）", basePct + spanPct * frac);
+          })
+        )
+      );
+
+      let totalLen = 0;
+      for (const b of buffers) totalLen += b.byteLength;
+      if (expectedTotalBytes && totalLen !== expectedTotalBytes) {
+        throw new Error(`${label} 长度不匹配 (${totalLen} / ${expectedTotalBytes})`);
+      }
+
+      const assembled = new Uint8Array(totalLen);
+      let off = 0;
+      for (const b of buffers) {
+        assembled.set(b, off);
+        off += b.byteLength;
+      }
+
+      const rawBuf =
+        assembled.byteOffset === 0 && assembled.byteLength === assembled.buffer.byteLength
+          ? assembled.buffer
+          : assembled.buffer.slice(0);
+      await idbPut(db, cacheKey, rawBuf);
+      return assembled;
+    }
+
+    // ---------- Chunked Remote File for thbgm.dat (4 MiB LRU + IDB) ----------
+    class ChunkedRemoteFile extends File {
+      #manifest;
+      #db;
+      #version;
+      #memCache = new Map();
+      #inFlight = new Map();
+      #maxMemChunks = 12;
+      #loadedChunks = new Set();
+
+      constructor(manifest, db) {
+        super([], manifest.bgm.fileName || "thbgm.dat", { type: "application/octet-stream" });
+        this.#manifest = manifest.bgm;
+        this.#version = manifest.version || "v1";
+        this.#db = db;
+      }
+
+      get size() {
+        return this.#manifest.totalSize;
+      }
+
+      async #loadChunk(chunkIdx) {
+        if (this.#memCache.has(chunkIdx)) {
+          const val = this.#memCache.get(chunkIdx);
+          this.#memCache.delete(chunkIdx);
+          this.#memCache.set(chunkIdx, val);
+          return val;
+        }
+        if (this.#inFlight.has(chunkIdx)) {
+          return this.#inFlight.get(chunkIdx);
+        }
+
+        const task = (async () => {
+          const idbKey = `thbgm_${this.#version}_p${chunkIdx}`;
+          const fromIdb = await idbGet(this.#db, idbKey);
+          const partMeta = this.#manifest.parts[chunkIdx];
+          if (fromIdb && fromIdb.byteLength === partMeta.size) {
+            const u8 = new Uint8Array(fromIdb);
+            this.#storeMem(chunkIdx, u8);
+            this.#loadedChunks.add(chunkIdx);
+            if (bgmStatusPill) {
+              bgmStatusPill.textContent = `🎵 BGM 就绪（已缓存 ${this.#loadedChunks.size}/${this.#manifest.parts.length} 块）`;
+              bgmStatusPill.classList.remove("is-buffering");
+            }
+            return u8;
+          }
+
+          if (bgmStatusPill) {
+            bgmStatusPill.textContent = `🎵 BGM 分片 ${chunkIdx + 1}/${this.#manifest.parts.length} 加载中…`;
+            bgmStatusPill.classList.add("is-buffering");
+          }
+
+          const url = `./${partMeta.name}?v=${encodeURIComponent(this.#version)}`;
+          let lastErr = null;
+          for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+              const resp = await fetch(url);
+              if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              const ab = await resp.arrayBuffer();
+              if (ab.byteLength !== partMeta.size) {
+                throw new Error(`Chunk size mismatch ${ab.byteLength} !== ${partMeta.size}`);
+              }
+              const u8 = new Uint8Array(ab);
+              this.#storeMem(chunkIdx, u8);
+              this.#loadedChunks.add(chunkIdx);
+              idbPut(this.#db, idbKey, ab);
+              if (bgmStatusPill) {
+                bgmStatusPill.textContent = `🎵 BGM 流式就绪（已缓存 ${this.#loadedChunks.size}/${this.#manifest.parts.length} 块）`;
+                bgmStatusPill.classList.remove("is-buffering");
+              }
+              return u8;
+            } catch (err) {
+              lastErr = err;
+              if (attempt < 3) {
+                await new Promise((r) => window.setTimeout(r, attempt * 800));
+              }
+            }
+          }
+          if (bgmStatusPill) {
+            bgmStatusPill.textContent = "🎵 BGM 分片重试失败，稍后自动恢复";
+            bgmStatusPill.classList.add("is-buffering");
+          }
+          throw lastErr;
+        })();
+
+        this.#inFlight.set(chunkIdx, task);
+        try {
+          return await task;
+        } finally {
+          this.#inFlight.delete(chunkIdx);
+        }
+      }
+
+      #storeMem(chunkIdx, u8) {
+        this.#memCache.set(chunkIdx, u8);
+        while (this.#memCache.size > this.#maxMemChunks) {
+          const oldestKey = this.#memCache.keys().next().value;
+          this.#memCache.delete(oldestKey);
+        }
+      }
+
+      slice(start = 0, end = this.#manifest.totalSize, contentType = "application/octet-stream") {
+        const s = Math.max(0, Math.floor(start));
+        const e = Math.min(this.#manifest.totalSize, Math.floor(end));
+        const len = Math.max(0, e - s);
+        const chunkSize = this.#manifest.chunkSize;
+        const self = this;
+
+        return {
+          size: len,
+          type: contentType,
+          async arrayBuffer() {
+            if (len === 0) return new ArrayBuffer(0);
+            __th08Diag.bgmReads += 1;
+            flushDiagAttr();
+            const firstChunk = Math.floor(s / chunkSize);
+            const lastChunk = Math.floor((e - 1) / chunkSize);
+            const idxs = [];
+            for (let c = firstChunk; c <= lastChunk; c++) idxs.push(c);
+            const loadedChunks = await Promise.all(idxs.map((c) => self.#loadChunk(c)));
+            const out = new Uint8Array(len);
+            let writeOff = 0;
+            for (let i = 0; i < idxs.length; i++) {
+              const cIdx = idxs[i];
+              const chunkStart = cIdx * chunkSize;
+              const copyStart = Math.max(s, chunkStart) - chunkStart;
+              const copyEnd = Math.min(e, chunkStart + loadedChunks[i].byteLength) - chunkStart;
+              const piece = loadedChunks[i].subarray(copyStart, copyEnd);
+              out.set(piece, writeOff);
+              writeOff += piece.byteLength;
+            }
+            return out.buffer;
+          },
+        };
+      }
+    }
+
+    async function writeCnPackToOpfs(zipBytes) {
+      if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") {
+        throw new Error("当前浏览器不支持 OPFS（Origin Private File System），无法加载中文语言包");
+      }
+      const root = await navigator.storage.getDirectory();
+      const packsDir = await root.getDirectoryHandle("packs", { create: true });
+      const fileHandle = await packsDir.getFileHandle("cn.zip", { create: true });
+      const writable = await fileHandle.createWritable();
+      await writable.write(zipBytes);
+      await writable.close();
+      try {
+        if (navigator.storage.persisted && !(await navigator.storage.persisted())) {
+          navigator.storage.persist().catch(() => {});
+        }
+      } catch {}
+    }
+
+    let activeCanvas = null;
+
+    // ---------- Canvas Responsive Sizing & Fullscreen ----------
+    function getNativeFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    }
+
+    function isAnyFullscreen() {
+      return Boolean(getNativeFullscreenElement() || canvasContainer.classList.contains("is-immersive-fullscreen"));
+    }
+
+    function syncFullscreenUi() {
+      const active = isAnyFullscreen();
+      fullscreenBtn.textContent = active ? "✕ 退出全屏" : "⛶ 全屏";
+      fullscreenBtn.setAttribute("aria-pressed", active ? "true" : "false");
+      window.setTimeout(resizeStageCanvas, 40);
+    }
+
+    function resizeStageCanvas() {
+      if (!canvasContainer) return;
+      if (isAnyFullscreen()) {
+        const vv = window.visualViewport;
+        const fw = Math.max(240, vv ? vv.width : window.innerWidth);
+        const fh = Math.max(200, vv ? vv.height : window.innerHeight);
+        const scale = Math.min(fw / 640, fh / 480);
+        const w = Math.floor(640 * scale);
+        const h = Math.floor(480 * scale);
+        if (!getNativeFullscreenElement()) {
+          canvasContainer.style.width = "";
+          canvasContainer.style.height = "";
+        }
+        if (activeCanvas) {
+          activeCanvas.style.setProperty("width", w + "px", "important");
+          activeCanvas.style.setProperty("height", h + "px", "important");
+        }
+        return;
+      }
+
+      const topBar = document.querySelector(".game-top-bar");
+      const topBarH = topBar ? topBar.getBoundingClientRect().height : 58;
+      const isSmall = window.innerWidth <= 640;
+      const availW = Math.max(280, Math.min(880, window.innerWidth - (isSmall ? 32 : 76)));
+      const availH = window.innerHeight >= 580 ? Math.max(360, window.innerHeight - topBarH - 110) : Math.max(240, Math.floor(availW * 0.75));
+      const scale = Math.min(availW / 640, availH / 480);
+      const w = Math.floor(640 * scale);
+      const h = Math.floor(480 * scale);
+      canvasContainer.style.width = w + "px";
+      canvasContainer.style.height = h + "px";
+      if (activeCanvas) {
+        activeCanvas.style.setProperty("width", "100%", "important");
+        activeCanvas.style.setProperty("height", "100%", "important");
+      }
+    }
+
+    async function toggleFullscreen() {
+      if (isAnyFullscreen()) {
+        const el = getNativeFullscreenElement();
+        if (el) {
+          try { await (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {}
+        }
+        canvasContainer.classList.remove("is-immersive-fullscreen");
+        document.body.classList.remove("is-immersive-fullscreen");
+        syncFullscreenUi();
+        refocusCanvas();
+        return;
+      }
+
+      const reqFs = canvasContainer.requestFullscreen || canvasContainer.webkitRequestFullscreen;
+      if (typeof reqFs === "function") {
+        try {
+          await reqFs.call(canvasContainer);
+          syncFullscreenUi();
+          refocusCanvas();
+          return;
+        } catch {}
+      }
+      canvasContainer.classList.add("is-immersive-fullscreen");
+      document.body.classList.add("is-immersive-fullscreen");
+      syncFullscreenUi();
+      refocusCanvas();
+    }
+
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+    fsExitBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", syncFullscreenUi);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenUi);
+    window.addEventListener("resize", resizeStageCanvas);
+    resizeStageCanvas();
+
+    // ---------- Scene Tracker + Pure Mouse Control Bridge ----------
+    let pureMouseEnabled = true;
+    try {
+      const saved = localStorage.getItem(PREF_MOUSE_KEY);
+      if (saved === "off") pureMouseEnabled = false;
+    } catch {}
+
+    let moveStyle = "hover"; // "hover" | "drag"
+    try {
+      const savedStyle = localStorage.getItem(PREF_MOVE_STYLE_KEY);
+      if (savedStyle === "drag") moveStyle = "drag";
+    } catch {}
+
+    let autoShotOn = false;
+    let focusLockOn = false;
+    let currentScene = 1; // SceneId::Menu = 1, SceneId::Game = 2, NextStage = 3, Reload = 11
+    let inPauseMenu = false;
+    let pauseNavigatedDown = false;
+    let inContinueMenu = false;
+    let virtualPointerDown = false;
+    let leftMouseHeld = false;
+    let rightMouseHeld = false;
+    let rightUsedForWheel = false;
+    let middleMouseHeld = false;
+    let pointerInStage = false;
+    const heldSyntheticKeys = new Set();
+
+    function isModalOpen() {
+      return helpModal.classList.contains("is-open");
+    }
+
+    function isGameplayActive() {
+      return (currentScene === 2 || currentScene === 3 || currentScene === 11) && !inPauseMenu && !inContinueMenu;
+    }
+
+    function refocusCanvas() {
+      if (activeCanvas && !isModalOpen()) {
+        try {
+          if (document.activeElement instanceof HTMLButtonElement) {
+            document.activeElement.blur();
+          }
+          activeCanvas.focus({ preventScroll: true });
+        } catch {}
+      }
+    }
+
+    function syncControlUi() {
+      togglePureMouseBtn.textContent = pureMouseEnabled ? "🖱️ 纯鼠标操作：开" : "🖱️ 纯鼠标操作：关";
+      togglePureMouseBtn.classList.toggle("is-active", pureMouseEnabled);
+      togglePureMouseBtn.setAttribute("aria-checked", pureMouseEnabled ? "true" : "false");
+
+      toggleMoveStyleBtn.textContent = moveStyle === "hover" ? "🎯 跟手：悬停" : "🎯 跟手：按左键";
+      toggleMoveStyleBtn.disabled = !pureMouseEnabled;
+      toggleMoveStyleBtn.classList.toggle("is-active", pureMouseEnabled && moveStyle === "hover");
+
+      toggleAutoShotBtn.textContent = autoShotOn ? "🔥 连射：开" : "🔥 连射：关";
+      toggleAutoShotBtn.setAttribute("aria-pressed", autoShotOn ? "true" : "false");
+      toggleAutoShotBtn.classList.toggle("is-active", autoShotOn);
+      toggleAutoShotBtn.classList.toggle("is-accent-amber", autoShotOn);
+
+      toggleFocusLockBtn.textContent = focusLockOn ? "❄️ 低速：开" : "❄️ 低速：关";
+      toggleFocusLockBtn.setAttribute("aria-pressed", focusLockOn ? "true" : "false");
+      toggleFocusLockBtn.classList.toggle("is-active", focusLockOn);
+      toggleFocusLockBtn.classList.toggle("is-accent-indigo", focusLockOn);
+
+      fsMouseBtn.textContent = pureMouseEnabled ? "🖱️ 纯鼠标：开" : "🖱️ 纯鼠标：关";
+      fsMouseBtn.classList.toggle("is-active", pureMouseEnabled);
+      fsMouseBtn.setAttribute("aria-pressed", pureMouseEnabled ? "true" : "false");
+
+      fsAutoShotBtn.textContent = autoShotOn ? "🔥 连射：开" : "🔥 连射：关";
+      fsAutoShotBtn.classList.toggle("is-active", autoShotOn);
+      fsAutoShotBtn.setAttribute("aria-pressed", autoShotOn ? "true" : "false");
+
+      canvasContainer.classList.toggle("mouse-off", !pureMouseEnabled);
+
+      const stageLive = isGameplayActive();
+      if (sceneStateTag) {
+        if (stageLive) {
+          sceneStateTag.textContent = "⚔️ 关卡战斗中";
+          sceneStateTag.classList.add("is-stage");
+        } else if (inPauseMenu || inContinueMenu) {
+          sceneStateTag.textContent = "⏸ 暂停 / 续关菜单";
+          sceneStateTag.classList.remove("is-stage");
+        } else {
+          sceneStateTag.textContent = "📋 菜单界面";
+          sceneStateTag.classList.remove("is-stage");
+        }
+      }
+      if (mouseHintText) {
+        if (!pureMouseEnabled) {
+          mouseHintText.innerHTML = "<strong>纯鼠标已关闭</strong> · 请使用键盘（方向键移动，Z 射击/确认，X Bomb/取消，Shift 低速，Esc 暂停）";
+        } else if (stageLive) {
+          mouseHintText.innerHTML =
+            moveStyle === "hover"
+              ? "<strong>悬停跟手激活：</strong>移动鼠标即刻避弹 · <strong>左键</strong> 射击 · <strong>右键</strong> Bomb · <strong>按住中键</strong> 低速判定"
+              : "<strong>左键拖拽移动：</strong>按住左键滑动同时射击 · <strong>右键</strong> Bomb · <strong>按住中键</strong> 低速判定";
+        } else {
+          mouseHintText.innerHTML =
+            "<strong>菜单防误触：</strong>滚轮上下选单 · <strong>左键</strong> 确认 · <strong>右键</strong> 返回 · <strong>按住右键+滚轮 或 ◀/▶</strong> 左右切换";
+        }
+      }
+      flushDiagAttr();
+    }
+
+    const KEY_META_MAP = {
+      KeyZ: { key: "z", keyCode: 90, location: 0 },
+      KeyX: { key: "x", keyCode: 88, location: 0 },
+      ShiftLeft: { key: "Shift", keyCode: 16, location: 1 },
+      ControlLeft: { key: "Control", keyCode: 17, location: 1 },
+      Escape: { key: "Escape", keyCode: 27, location: 0 },
+      ArrowUp: { key: "ArrowUp", keyCode: 38, location: 0 },
+      ArrowDown: { key: "ArrowDown", keyCode: 40, location: 0 },
+      ArrowLeft: { key: "ArrowLeft", keyCode: 37, location: 0 },
+      ArrowRight: { key: "ArrowRight", keyCode: 39, location: 0 },
+      Enter: { key: "Enter", keyCode: 13, location: 0 },
+      BrowserBack: { key: "BrowserBack", keyCode: 166, location: 0 },
+    };
+
+    const MIN_KEY_HOLD_MS = 175;
+    const keyDownAt = new Map();
+    const keyReleaseTimers = new Map();
+    const pulseChains = new Map();
+
+    function waitAnimationFrames(count, minMs = 0) {
+      return new Promise((resolve) => {
+        const t0 = performance.now();
+        let frames = 0;
+        const step = () => {
+          frames += 1;
+          if (frames >= count && performance.now() - t0 >= minMs) {
+            resolve();
+            return;
+          }
+          window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+      });
+    }
+
+    function emitRawKeyEvent(code, down) {
+      const target = activeCanvas || document.body;
+      if (!target) return;
+      const meta = KEY_META_MAP[code] || { key: code, keyCode: 0, location: 0 };
+      const ev = new KeyboardEvent(down ? "keydown" : "keyup", {
+        code,
+        key: meta.key,
+        location: meta.location,
+        keyCode: meta.keyCode,
+        which: meta.keyCode,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+      });
+      target.dispatchEvent(ev);
+      __th08Diag.keyDispatches += 1;
+      flushDiagAttr();
+    }
+
+    function dispatchSyntheticKey(code, down, minHoldMs = 0) {
+      const pendingTimer = keyReleaseTimers.get(code);
+      if (pendingTimer !== undefined) {
+        window.clearTimeout(pendingTimer);
+        keyReleaseTimers.delete(code);
+      }
+
+      if (down) {
+        if (heldSyntheticKeys.has(code)) return;
+        heldSyntheticKeys.add(code);
+        keyDownAt.set(code, performance.now());
+        emitRawKeyEvent(code, true);
+      } else {
+        if (!heldSyntheticKeys.has(code)) return;
+        const heldFor = performance.now() - (keyDownAt.get(code) || 0);
+        const remaining = Math.max(0, minHoldMs - heldFor);
+        if (remaining > 4) {
+          const timerId = window.setTimeout(() => {
+            keyReleaseTimers.delete(code);
+            if (!heldSyntheticKeys.has(code)) return;
+            heldSyntheticKeys.delete(code);
+            emitRawKeyEvent(code, false);
+          }, remaining);
+          keyReleaseTimers.set(code, timerId);
+          return;
+        }
+        heldSyntheticKeys.delete(code);
+        emitRawKeyEvent(code, false);
+      }
+    }
+
+    function pulseKey(code, holdMs = MIN_KEY_HOLD_MS) {
+      const prev = pulseChains.get(code) || Promise.resolve();
+      const next = prev
+        .catch(() => {})
+        .then(async () => {
+          const needsFocusDelay = Boolean(activeCanvas && document.activeElement !== activeCanvas);
+          refocusCanvas();
+          if (needsFocusDelay) {
+            await waitAnimationFrames(1, 16);
+          }
+          if (heldSyntheticKeys.has(code)) {
+            heldSyntheticKeys.delete(code);
+            emitRawKeyEvent(code, false);
+            await waitAnimationFrames(1, 18);
+          }
+          dispatchSyntheticKey(code, true);
+          await waitAnimationFrames(2, holdMs);
+          dispatchSyntheticKey(code, false);
+          await waitAnimationFrames(1, 16);
+        });
+      pulseChains.set(code, next);
+      return next;
+    }
+
+    function releaseAllSyntheticKeys() {
+      for (const timerId of keyReleaseTimers.values()) {
+        window.clearTimeout(timerId);
+      }
+      keyReleaseTimers.clear();
+      for (const code of [...heldSyntheticKeys]) {
+        heldSyntheticKeys.delete(code);
+        emitRawKeyEvent(code, false);
+      }
+    }
+
+    function syncHeldGameplayKeys(minReleaseMs = 0) {
+      const gameplayNow = isGameplayActive();
+      const shouldShoot = gameplayNow && ((pureMouseEnabled && leftMouseHeld) || autoShotOn);
+      dispatchSyntheticKey("KeyZ", shouldShoot, minReleaseMs);
+
+      const shouldFocus = focusLockOn || (pureMouseEnabled && middleMouseHeld);
+      dispatchSyntheticKey("ShiftLeft", shouldFocus, minReleaseMs);
+
+      const shouldBomb = gameplayNow && pureMouseEnabled && rightMouseHeld;
+      dispatchSyntheticKey("KeyX", shouldBomb, minReleaseMs);
+    }
+
+    function dispatchSyntheticMouseButton(type, clientX, clientY) {
+      if (!activeCanvas) return;
+      const rect = activeCanvas.getBoundingClientRect();
+      const ox = Math.max(0, Math.min(rect.width || 640, clientX - rect.left));
+      const oy = Math.max(0, Math.min(rect.height || 480, clientY - rect.top));
+      const ev = new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerId: 1,
+        pointerType: "mouse",
+        isPrimary: true,
+        button: 0,
+        buttons: type === "pointerup" ? 0 : 1,
+        clientX,
+        clientY,
+        screenX: clientX,
+        screenY: clientY,
+      });
+      Object.defineProperties(ev, {
+        offsetX: { get: () => ox },
+        offsetY: { get: () => oy },
+        getCoalescedEvents: { value: () => [ev] },
+      });
+      activeCanvas.dispatchEvent(ev);
+    }
+
+    function cancelVirtualPointer() {
+      if (virtualPointerDown && activeCanvas) {
+        const r = activeCanvas.getBoundingClientRect();
+        // Move >= 48px first when releasing so TouchSource::Menu never fires an accidental tap.
+        const farX = r.left + Math.min(r.width - 4, 80);
+        const farY = r.top + Math.min(r.height - 4, 80);
+        dispatchSyntheticMouseButton("pointermove", farX, farY);
+        dispatchSyntheticMouseButton("pointerup", farX, farY);
+      }
+      virtualPointerDown = false;
+    }
+
+    function shouldTrackMovementNow() {
+      if (!pureMouseEnabled || !activeCanvas || isModalOpen() || !isGameplayActive()) return false;
+      return moveStyle === "hover" || leftMouseHeld;
+    }
+
+    // Intercept engine info logs to keep stage vs menu state synchronized.
+    (function hookSceneConsoleLogs() {
+      function inspectLogArgs(args) {
+        const text = args.map((a) => (typeof a === "string" ? a : "")).join(" ");
+        if (!text) return;
+
+        const sceneMatch = /scene\s+(-?\d+)\s*->\s*(-?\d+)\b/.exec(text);
+        if (sceneMatch) {
+          currentScene = Number(sceneMatch[2]);
+          if (currentScene !== 2 && currentScene !== 3 && currentScene !== 11) {
+            inPauseMenu = false;
+            inContinueMenu = false;
+            cancelVirtualPointer();
+          }
+          syncHeldGameplayKeys();
+          syncControlUi();
+          return;
+        }
+
+        if (/\bstage\s+\d+\s+start at frame\b/.test(text)) {
+          currentScene = 2;
+          inPauseMenu = false;
+          inContinueMenu = false;
+          cancelVirtualPointer();
+          syncHeldGameplayKeys();
+          syncControlUi();
+          return;
+        }
+
+        if (/continue menu opened/i.test(text)) {
+          inContinueMenu = true;
+          cancelVirtualPointer();
+          syncHeldGameplayKeys();
+          syncControlUi();
+          return;
+        }
+
+        if (/replay:\s*playback ended/i.test(text)) {
+          inPauseMenu = false;
+          cancelVirtualPointer();
+          syncHeldGameplayKeys();
+          syncControlUi();
+        }
+      }
+
+      for (const method of ["log", "info", "warn"]) {
+        const orig = console[method].bind(console);
+        console[method] = (...args) => {
+          try { inspectLogArgs(args); } catch {}
+          return orig(...args);
+        };
+      }
+    })();
+
+    let bridgeBoundContainer = false;
+    function bindCanvasMouseBridge(canvas) {
+      activeCanvas = canvas;
+      canvas.tabIndex = 0;
+
+      // Guard native setPointerCapture against synthetic pointerIds throwing NotFoundError.
+      if (typeof canvas.setPointerCapture === "function") {
+        const origSetCap = canvas.setPointerCapture.bind(canvas);
+        canvas.setPointerCapture = (id) => {
+          try {
+            return origSetCap(id);
+          } catch {
+            return undefined;
+          }
+        };
+      }
+      if (typeof canvas.releasePointerCapture === "function") {
+        const origRelCap = canvas.releasePointerCapture.bind(canvas);
+        canvas.releasePointerCapture = (id) => {
+          try {
+            return origRelCap(id);
+          } catch {
+            return undefined;
+          }
+        };
+      }
+
+      if (!bridgeBoundContainer) {
+        bridgeBoundContainer = true;
+
+        canvasContainer.addEventListener(
+          "contextmenu",
+          (ev) => {
+            if (pureMouseEnabled) {
+              ev.preventDefault();
+              ev.stopPropagation();
+            }
+          },
+          { capture: true }
+        );
+
+        canvasContainer.addEventListener(
+          "pointerdown",
+          (ev) => {
+            if (!ev.isTrusted || ev.pointerType !== "mouse" || !pureMouseEnabled) return;
+            if (!(ev.target instanceof HTMLCanvasElement)) return;
+            if (ev.button === 1) ev.preventDefault();
+            const wasFocused = document.activeElement === activeCanvas;
+            const gameplayNow = isGameplayActive();
+            refocusCanvas();
+
+            if (ev.button === 0) {
+              __th08Diag.leftDown += 1;
+              leftMouseHeld = true;
+              if (inPauseMenu && !pauseNavigatedDown) {
+                window.setTimeout(() => {
+                  if (inPauseMenu && currentScene === 2) {
+                    inPauseMenu = false;
+                    syncControlUi();
+                  }
+                }, 140);
+              }
+              if (inContinueMenu) {
+                window.setTimeout(() => {
+                  if (inContinueMenu && currentScene === 2) {
+                    inContinueMenu = false;
+                    syncControlUi();
+                  }
+                }, 1600);
+              }
+              if (gameplayNow && moveStyle === "drag") {
+                virtualPointerDown = true;
+              }
+              if (gameplayNow && moveStyle === "hover") {
+                ev.stopPropagation();
+              } else {
+                flushDiagAttr();
+                return;
+              }
+            } else {
+              ev.stopPropagation();
+              if (ev.button === 1) {
+                middleMouseHeld = true;
+              } else if (ev.button === 2) {
+                __th08Diag.rightDown += 1;
+                rightMouseHeld = true;
+                rightUsedForWheel = false;
+                if (!gameplayNow) {
+                  flushDiagAttr();
+                  return;
+                }
+              } else if (ev.button === 3) {
+                pulseKey("ArrowLeft");
+              } else if (ev.button === 4) {
+                pulseKey("ArrowRight");
+              }
+            }
+
+            flushDiagAttr();
+            if (wasFocused) {
+              syncHeldGameplayKeys();
+            } else {
+              const btn = ev.button;
+              window.setTimeout(() => {
+                syncHeldGameplayKeys();
+                if (btn === 0 && !leftMouseHeld && !autoShotOn && isGameplayActive()) {
+                  pulseKey("KeyZ");
+                } else if (btn === 2 && !rightMouseHeld && isGameplayActive()) {
+                  pulseKey("KeyX");
+                }
+              }, 16);
+            }
+          },
+          { capture: true }
+        );
+
+        canvasContainer.addEventListener(
+          "pointermove",
+          (ev) => {
+            if (!ev.isTrusted || ev.pointerType !== "mouse") return;
+            if (!(ev.target instanceof HTMLCanvasElement)) return;
+            if (!shouldTrackMovementNow()) {
+              if (virtualPointerDown) {
+                cancelVirtualPointer();
+                flushDiagAttr();
+              }
+              return;
+            }
+            if (!virtualPointerDown && moveStyle === "hover") {
+              virtualPointerDown = true;
+              // Sync cursor coords before pressing virtual mouse so initial delta is 0.
+              dispatchSyntheticMouseButton("pointermove", ev.clientX, ev.clientY);
+              dispatchSyntheticMouseButton("pointerdown", ev.clientX, ev.clientY);
+            }
+            __th08Diag.virtualMouseMoves += 1;
+            flushDiagAttr();
+          },
+          { capture: true }
+        );
+
+        window.addEventListener(
+          "pointermove",
+          (ev) => {
+            if (!canvasContainer) return;
+            const r = canvasContainer.getBoundingClientRect();
+            pointerInStage =
+              ev.clientX >= r.left &&
+              ev.clientX <= r.right &&
+              ev.clientY >= r.top &&
+              ev.clientY <= r.bottom;
+          },
+          { capture: true, passive: true }
+        );
+
+        canvasContainer.addEventListener("pointerleave", (ev) => {
+          if (!ev.isTrusted || ev.pointerType !== "mouse") return;
+          pointerInStage = false;
+          cancelVirtualPointer();
+          flushDiagAttr();
+        });
+
+        window.addEventListener(
+          "pointerup",
+          (ev) => {
+            if (!ev.isTrusted || ev.pointerType !== "mouse") return;
+            if (ev.button === 0 && leftMouseHeld) {
+              if (pureMouseEnabled && isGameplayActive() && moveStyle === "hover") {
+                ev.stopPropagation();
+              }
+              leftMouseHeld = false;
+              if (moveStyle === "drag") virtualPointerDown = false;
+              syncHeldGameplayKeys(MIN_KEY_HOLD_MS);
+              flushDiagAttr();
+            } else if (ev.button === 1 && middleMouseHeld) {
+              ev.stopPropagation();
+              middleMouseHeld = false;
+              syncHeldGameplayKeys();
+            } else if (ev.button === 2 && rightMouseHeld) {
+              ev.stopPropagation();
+              const usedWheel = rightUsedForWheel;
+              rightUsedForWheel = false;
+              rightMouseHeld = false;
+              if (isGameplayActive()) {
+                syncHeldGameplayKeys(MIN_KEY_HOLD_MS);
+              } else if (!usedWheel && pureMouseEnabled) {
+                if (inPauseMenu) {
+                  inPauseMenu = false;
+                  pauseNavigatedDown = false;
+                  syncControlUi();
+                }
+                pulseKey("BrowserBack");
+              }
+            }
+          },
+          { capture: true }
+        );
+
+        window.addEventListener("pointercancel", () => {
+          leftMouseHeld = false;
+          rightMouseHeld = false;
+          rightUsedForWheel = false;
+          middleMouseHeld = false;
+          cancelVirtualPointer();
+          releaseAllSyntheticKeys();
+          flushDiagAttr();
+        });
+
+        let wheelDeltaAccumY = 0;
+        let wheelDeltaAccumX = 0;
+        window.addEventListener(
+          "wheel",
+          (ev) => {
+            if (!pureMouseEnabled || isModalOpen()) return;
+            const r = canvasContainer.getBoundingClientRect();
+            const hasCoords =
+              Number.isFinite(ev.clientX) &&
+              Number.isFinite(ev.clientY) &&
+              (ev.clientX !== 0 || ev.clientY !== 0);
+            const inRect =
+              hasCoords &&
+              ev.clientX >= r.left &&
+              ev.clientX <= r.right &&
+              ev.clientY >= r.top &&
+              ev.clientY <= r.bottom;
+            const overTarget = Boolean(
+              activeCanvas &&
+                (ev.target === activeCanvas ||
+                  ev.target === canvasContainer ||
+                  canvasContainer.contains(ev.target))
+            );
+            const docTarget =
+              ev.target === document ||
+              ev.target === document.documentElement ||
+              ev.target === document.body;
+            if (!overTarget && !inRect && !(pointerInStage && docTarget)) return;
+
+            ev.preventDefault();
+            ev.stopPropagation();
+            __th08Diag.wheelCount += 1;
+            flushDiagAttr();
+
+            const horizontal = ev.shiftKey || rightMouseHeld || Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
+            if (rightMouseHeld) rightUsedForWheel = true;
+            if (horizontal) {
+              const dx = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
+              wheelDeltaAccumX += dx;
+              if (Math.abs(wheelDeltaAccumX) >= 24) {
+                pulseKey(wheelDeltaAccumX > 0 ? "ArrowRight" : "ArrowLeft");
+                wheelDeltaAccumX = 0;
+              }
+            } else {
+              wheelDeltaAccumY += ev.deltaY;
+              if (Math.abs(wheelDeltaAccumY) >= 24) {
+                if (inPauseMenu) pauseNavigatedDown = true;
+                pulseKey(wheelDeltaAccumY > 0 ? "ArrowDown" : "ArrowUp");
+                wheelDeltaAccumY = 0;
+              }
+            }
+          },
+          { capture: true, passive: false }
+        );
+
+        // Sync manual Esc key presses with our pause tracker so menu navigation stays crisp.
+        window.addEventListener("keydown", (ev) => {
+          if (!ev.isTrusted) return;
+          if (ev.code === "Escape" && (currentScene === 2 || currentScene === 3) && !isModalOpen()) {
+            inPauseMenu = !inPauseMenu;
+            pauseNavigatedDown = false;
+            if (inPauseMenu) cancelVirtualPointer();
+            syncControlUi();
+          }
+        });
+
+        // Prevent top-bar and floating-bar control buttons from stealing keyboard focus away from canvas.
+        for (const btn of document.querySelectorAll(".game-top-bar button, .fs-floating-bar button")) {
+          btn.addEventListener("pointerdown", (ev) => ev.preventDefault());
+          btn.addEventListener("mousedown", (ev) => ev.preventDefault());
+          if (btn.id !== "openHelpBtn") {
+            btn.addEventListener("click", () => {
+              try { btn.blur(); } catch {}
+              refocusCanvas();
+            });
+          }
+        }
+
+        window.addEventListener("blur", () => {
+          leftMouseHeld = false;
+          rightMouseHeld = false;
+          rightUsedForWheel = false;
+          middleMouseHeld = false;
+          cancelVirtualPointer();
+          releaseAllSyntheticKeys();
+        });
+      }
+
+      resizeStageCanvas();
+      refocusCanvas();
+      syncControlUi();
+    }
+
+    function attachCanvasObserver() {
+      const claimCanvas = (node) => {
+        if (!(node instanceof HTMLCanvasElement)) return false;
+        if (node.parentElement !== canvasContainer) {
+          canvasContainer.insertBefore(node, fsFloatingBar);
+        }
+        if (fsFloatingBar && fsFloatingBar.parentElement !== canvasContainer) {
+          canvasContainer.appendChild(fsFloatingBar);
+        }
+        if (node !== activeCanvas) {
+          bindCanvasMouseBridge(node);
+        }
+        return true;
+      };
+
+      for (const existing of document.querySelectorAll("canvas")) {
+        claimCanvas(existing);
+      }
+
+      const observer = new MutationObserver((mutations) => {
+        for (const m of mutations) {
+          for (const added of m.addedNodes) {
+            if (claimCanvas(added)) continue;
+            if (added instanceof Element) {
+              for (const child of added.querySelectorAll("canvas")) {
+                claimCanvas(child);
+              }
+            }
+          }
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    }
+    attachCanvasObserver();
+
+    // ---------- Top Bar & Help Modal Controls ----------
+    function togglePureMouse() {
+      pureMouseEnabled = !pureMouseEnabled;
+      try { localStorage.setItem(PREF_MOUSE_KEY, pureMouseEnabled ? "on" : "off"); } catch {}
+      if (!pureMouseEnabled) {
+        leftMouseHeld = false;
+        rightMouseHeld = false;
+        middleMouseHeld = false;
+        cancelVirtualPointer();
+      }
+      syncHeldGameplayKeys();
+      syncControlUi();
+      showToast(pureMouseEnabled ? "已开启纯鼠标操作（可随时切换）" : "已关闭纯鼠标操作，改为纯键盘/触屏控制");
+      refocusCanvas();
+    }
+
+    togglePureMouseBtn.addEventListener("click", togglePureMouse);
+    fsMouseBtn.addEventListener("click", togglePureMouse);
+
+    toggleMoveStyleBtn.addEventListener("click", () => {
+      moveStyle = moveStyle === "hover" ? "drag" : "hover";
+      try { localStorage.setItem(PREF_MOVE_STYLE_KEY, moveStyle); } catch {}
+      cancelVirtualPointer();
+      syncControlUi();
+      showToast(moveStyle === "hover" ? "跟手模式：舞台内悬停直接跟随" : "跟手模式：按住左键拖拽跟随");
+      refocusCanvas();
+    });
+
+    function toggleAutoShot() {
+      autoShotOn = !autoShotOn;
+      refocusCanvas();
+      syncHeldGameplayKeys();
+      syncControlUi();
+      showToast(autoShotOn ? "自动连射已开启（战斗中持续发射）" : "自动连射已关闭");
+    }
+    toggleAutoShotBtn.addEventListener("click", toggleAutoShot);
+    fsAutoShotBtn.addEventListener("click", toggleAutoShot);
+
+    toggleFocusLockBtn.addEventListener("click", () => {
+      focusLockOn = !focusLockOn;
+      refocusCanvas();
+      syncHeldGameplayKeys();
+      syncControlUi();
+      showToast(focusLockOn ? "已锁定低速精密判定" : "已解除低速锁定");
+    });
+
+    quickUpBtn.addEventListener("click", () => {
+      if (inPauseMenu) pauseNavigatedDown = true;
+      pulseKey("ArrowUp");
+    });
+    quickDownBtn.addEventListener("click", () => {
+      if (inPauseMenu) pauseNavigatedDown = true;
+      pulseKey("ArrowDown");
+    });
+    quickLeftBtn.addEventListener("click", () => pulseKey("ArrowLeft"));
+    quickRightBtn.addEventListener("click", () => pulseKey("ArrowRight"));
+    quickSkipBtn.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      refocusCanvas();
+      dispatchSyntheticKey("ControlLeft", true);
+    });
+    window.addEventListener("mouseup", () => {
+      if (heldSyntheticKeys.has("ControlLeft")) dispatchSyntheticKey("ControlLeft", false);
+    });
+    quickSkipBtn.addEventListener("click", () => pulseKey("ControlLeft", 120));
+
+    function triggerPauseKey() {
+      if (currentScene === 2 || currentScene === 3) {
+        inPauseMenu = !inPauseMenu;
+        pauseNavigatedDown = false;
+        if (inPauseMenu) cancelVirtualPointer();
+      }
+      pulseKey("BrowserBack");
+      syncControlUi();
+    }
+    quickPauseBtn.addEventListener("click", triggerPauseKey);
+    fsPauseBtn.addEventListener("click", triggerPauseKey);
+
+    async function refreshStorageSummary() {
+      if (!helpStorageSummary) return;
+      try {
+        if (navigator.storage?.estimate) {
+          const est = await navigator.storage.estimate();
+          const usedMb = ((est.usage || 0) / 1048576).toFixed(1);
+          helpStorageSummary.textContent = `当前站内本地存储已用约 ${usedMb} MB（含永夜抄数据包与存档）`;
+          return;
+        }
+      } catch {}
+      helpStorageSummary.textContent = "游戏进度与资源均保存在当前浏览器本地存储";
+    }
+
+    function openHelpModal() {
+      cancelVirtualPointer();
+      releaseAllSyntheticKeys();
+      refreshStorageSummary();
+      helpModal.classList.add("is-open");
+    }
+    function closeHelpModal() {
+      helpModal.classList.remove("is-open");
+      refocusCanvas();
+    }
+
+    openHelpBtn.addEventListener("click", openHelpModal);
+    closeHelpModalBtn.addEventListener("click", closeHelpModal);
+    doneHelpModalBtn.addEventListener("click", closeHelpModal);
+    helpModal.addEventListener("click", (ev) => {
+      if (ev.target === helpModal) closeHelpModal();
+    });
+
+    clearCacheBtn.addEventListener("click", async () => {
+      const db = await openAssetDb();
+      await idbClearAll(db);
+      showToast("已清除分片资源缓存（保留游戏存档），刷新页面后将重新拉取");
+      refreshStorageSummary();
+    });
+
+    syncControlUi();
+
+    // ---------- Engine Boot + 5s Auto-Retry ----------
+    let autoRetryTimerId = null;
+    let autoRetryAttempt = 0;
+    let bootInFlight = false;
+
+    function clearAutoRetryTimer() {
+      if (autoRetryTimerId !== null) {
+        window.clearInterval(autoRetryTimerId);
+        autoRetryTimerId = null;
+      }
+    }
+
+    function scheduleAutoRetry() {
+      clearAutoRetryTimer();
+      autoRetryAttempt += 1;
+      let remaining = AUTO_RETRY_DELAY_SEC;
+
+      const render = () => {
+        setBootState(
+          "资源装载失败",
+          `网络异常，将在 ${remaining} 秒后自动重试（第 ${autoRetryAttempt} 次，也可点击下方按钮立即重试）`,
+          0
+        );
+        retryBootBtn.textContent = `↻ 立即重试 (${remaining}s)`;
+      };
+      render();
+      autoRetryTimerId = window.setInterval(() => {
+        remaining -= 1;
+        if (remaining <= 0) {
+          clearAutoRetryTimer();
+          bootGame();
+          return;
+        }
+        render();
+      }, 1000);
+    }
+
+    retryBootBtn.addEventListener("click", () => {
+      clearAutoRetryTimer();
+      bootGame();
+    });
+
+    async function bootGame() {
+      if (bootInFlight) return;
+      bootInFlight = true;
+      clearAutoRetryTimer();
+      bootErrorBox.classList.remove("is-visible");
+      retryBootBtn.style.display = "none";
+      bootOverlay.classList.remove("is-hidden");
+      setBootState("正在读取资源清单…", "检查本地 IndexedDB 缓存", 4);
+
+      try {
+        const assetDb = await openAssetDb();
+        const manifestResp = await fetch("./assets/th08_manifest.json?t=" + Date.now(), { cache: "no-store" });
+        if (!manifestResp.ok) throw new Error(`清单读取失败 (HTTP ${manifestResp.status})`);
+        const manifest = await manifestResp.json();
+        const ver = encodeURIComponent(manifest.version || "th08-v1");
+
+        const wasmBytes = await fetchBinaryWithIdbCache(
+          assetDb,
+          `th08_wasm_${manifest.version}`,
+          `./th08_bg.wasm?v=${ver}`,
+          "永夜抄 WASM 核心",
+          6,
+          24,
+          manifest.wasmSize
+        );
+
+        const cnPackBytes = await fetchBinaryWithIdbCache(
+          assetDb,
+          `th08_cnpack_${manifest.version}`,
+          `./${manifest.cnPack.name}?v=${ver}`,
+          "简体中文汉化包",
+          30,
+          6,
+          manifest.cnPack.size
+        );
+
+        setBootState("正在挂载简体中文语言包…", "写入浏览器 OPFS 存储", 38);
+        await writeCnPackToOpfs(cnPackBytes);
+
+        const datUrls = manifest.dat.parts.map((p) => `./${p.name}?v=${ver}`);
+        const datBytes = await fetchBinaryWithIdbCache(
+          assetDb,
+          `th08_dat_${manifest.version}`,
+          datUrls,
+          "永夜抄核心资源包 (th08.dat)",
+          40,
+          50,
+          manifest.dat.totalSize
+        );
+
+        setBootState("正在初始化 WebAssembly 运行时…", "配置声轨按需流式读取与画布环境", 93);
+        const mod = await import(`./th08.js?v=${ver}`);
+        await mod.default({ module_or_path: wasmBytes });
+
+        const datFile = new File([datBytes], manifest.dat.fileName || "th08.dat", {
+          type: "application/octet-stream",
+        });
+        const bgmFile = new ChunkedRemoteFile(manifest, assetDb);
+
+        setBootState("启动完成！", "正在进入幻想乡的永夜…", 100);
+        clearAutoRetryTimer();
+        autoRetryAttempt = 0;
+
+        bootOverlay.classList.add("is-hidden");
+        mod.start([datFile, bgmFile]);
+        resizeStageCanvas();
+        window.setTimeout(() => {
+          resizeStageCanvas();
+          refocusCanvas();
+        }, 250);
+      } catch (err) {
+        const msg = err && (err.message || String(err));
+        bootErrorBox.textContent = "加载错误：" + (msg || "未知错误");
+        bootErrorBox.classList.add("is-visible");
+        retryBootBtn.style.display = "inline-flex";
+        scheduleAutoRetry();
+      } finally {
+        bootInFlight = false;
+      }
+    }
+
+    bootGame();
+  </script>
+</body>
+</html>

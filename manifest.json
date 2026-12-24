@@ -4,6 +4,20 @@
     "literature": [],
     "games": [
       {
+        "name": "Touhou_08",
+        "path": "games/Touhou_08",
+        "targetUrl": "./games/Touhou_08/index.html",
+        "articleTitle": "东方永夜抄 · th08",
+        "desc": "th08-rs WebAssembly 简体中文汉化完整版：支持网页顶端「纯鼠标操作」一键开关（悬停/拖拽跟手、中键低速、右键Bomb、滚轮选单），按需分段流式加载原版 BGM 并缓存",
+        "date": "2026-12-24",
+        "tags": [
+          "东方永夜抄",
+          "STG弹幕",
+          "纯鼠标操作",
+          "WASM"
+        ]
+      },
+      {
         "name": "Undertale_HTML",
         "path": "games/Undertale_HTML",
         "targetUrl": "./games/Undertale_HTML/index.html",
