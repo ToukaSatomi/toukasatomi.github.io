@@ -45,8 +45,14 @@
       gap: 10px;
       backdrop-filter: none;
       -webkit-backdrop-filter: none;
-      background: rgba(248, 251, 255, 0.90);
-      box-shadow: 0 20px 50px -14px rgba(15, 23, 42, 0.22);
+      background: #f4f7fb;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.16);
+    }
+
+    .game-th08-frame .back-home-btn {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
     }
 
     .game-top-bar {
@@ -193,8 +199,8 @@
       width: 100%;
       border-radius: 18px;
       padding: 10px;
-      background: rgba(255, 255, 255, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: #ffffff;
+      border: 1px solid rgba(203, 213, 225, 0.72);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
       display: flex;
       flex-direction: column;
@@ -217,7 +223,7 @@
       border-radius: 14px;
       overflow: hidden;
       background: #090814;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.22);
       contain: layout paint;
       touch-action: none;
       user-select: none;
@@ -232,6 +238,7 @@
       height: 100% !important;
       background: #000;
       outline: 0;
+      will-change: transform;
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
@@ -353,7 +360,7 @@
       gap: 6px 12px;
       padding: 6px 12px;
       border-radius: 12px;
-      background: rgba(241, 245, 249, 0.88);
+      background: #f1f5f9;
       border: 1px solid rgba(148, 163, 184, 0.28);
       font-size: 0.76rem;
       color: #334155;
@@ -734,8 +741,8 @@
           <h3>🖱️ 纯鼠标操作（顶栏总开关：开时生效）</h3>
           <ul class="th08-help-list">
             <li><strong>菜单 / 选关 / 音乐室：</strong>滚轮上下移动光标（防悬停误触）；按住右键滑动滚轮、鼠标侧键或点顶栏 <strong>◀ / ▶</strong> 可左右切换；左键确认，右键取消。</li>
-            <li><strong>关卡通关战斗（悬停模式）：</strong>鼠标在画面内移动即可 1:1 丝滑操纵自机，无需按住左键。</li>
-            <li><strong>关卡通关战斗（按左键拖拽）：</strong>若习惯手按触发移动，可切换顶栏「跟手：按左键」。</li>
+            <li><strong>关卡通关战斗（悬停模式）：</strong>战机直接飞向鼠标所在位置（1:1 绝对坐标对齐），无需按住左键。</li>
+            <li><strong>关卡通关战斗（按左键拖拽）：</strong>切换顶栏「跟手：按左键」后，仅在按住左键时跟随鼠标位置移动。</li>
             <li><strong>射击 / Bomb / 低速：</strong>左键按住射击（或开启「🔥 连射」），右键释放 Bomb（灵击），中键按住（或开启「❄️ 低速」）精密低速移动并切换人类/妖怪搭档。</li>
           </ul>
         </div>
@@ -805,19 +812,41 @@
       virtualMouseMoves: 0,
       bgmReads: 0,
     });
+    let wasmApi = null;
+    let playerX = 0;
+    let playerY = 0;
+    let lastTargetX = 0;
+    let lastTargetY = 0;
+    let cursorSentActive = false;
+    let movableState = false;
+    let dialogueState = false;
+    let lastDiagJson = "";
+
     function flushDiagAttr() {
-      if (canvasContainer) {
-        canvasContainer.dataset.diag = JSON.stringify({
-          s: currentScene,
-          pm: pureMouseEnabled,
-          vp: virtualPointerDown,
-          kd: __th08Diag.keyDispatches,
-          wc: __th08Diag.wheelCount,
-          ld: __th08Diag.leftDown,
-          rd: __th08Diag.rightDown,
-          vm: __th08Diag.virtualMouseMoves,
-          bg: __th08Diag.bgmReads,
-        });
+      if (!canvasContainer) return;
+      const json = JSON.stringify({
+        s: currentScene,
+        p: inPauseMenu ? 1 : 0,
+        go: inContinueMenu ? 1 : 0,
+        mv: movableState ? 1 : 0,
+        dlg: dialogueState ? 1 : 0,
+        pm: pureMouseEnabled,
+        ms: moveStyle,
+        vp: cursorSentActive,
+        px: Math.round(playerX * 10) / 10,
+        py: Math.round(playerY * 10) / 10,
+        tx: Math.round(lastTargetX * 10) / 10,
+        ty: Math.round(lastTargetY * 10) / 10,
+        kd: __th08Diag.keyDispatches,
+        wc: __th08Diag.wheelCount,
+        ld: __th08Diag.leftDown,
+        rd: __th08Diag.rightDown,
+        vm: __th08Diag.virtualMouseMoves,
+        bg: __th08Diag.bgmReads,
+      });
+      if (json !== lastDiagJson) {
+        lastDiagJson = json;
+        canvasContainer.dataset.diag = json;
       }
     }
 
@@ -831,7 +860,9 @@
         touch_move: "drag",
         touch_autofire: "off",
         touch_mouse: "on",
-        touch_sens: "110",
+        touch_sens: "100",
+        scale_filter: "smooth",
+        audio_buffer: "2048",
         pause_unfocused: "off",
         mute_unfocused: "off",
         touch_layout: ENGINE_LAYOUT,
@@ -854,7 +885,20 @@
     const PREF_MOVE_STYLE_KEY = "th08_mouse_move_style_v1";
     const PREF_LIVE2D_KEY = "th08_live2d_v1";
     const AUTO_RETRY_DELAY_SEC = 5;
-    const VIRTUAL_POINTER_ID = 908;
+
+    const BIT_SHOT = 1 << 0;
+    const BIT_BOMB = 1 << 1;
+    const BIT_FOCUS = 1 << 2;
+    const BIT_UP = 1 << 4;
+    const BIT_DOWN = 1 << 5;
+    const BIT_LEFT = 1 << 6;
+    const BIT_RIGHT = 1 << 7;
+    const BIT_SKIP = 1 << 8;
+
+    const PLAYFIELD_X_MIN = 8;
+    const PLAYFIELD_X_MAX = 376;
+    const PLAYFIELD_Y_MIN = 16;
+    const PLAYFIELD_Y_MAX = 432;
 
     const canvasContainer = document.getElementById("canvas-container");
     const fsFloatingBar = document.getElementById("fsFloatingBar");
@@ -1144,10 +1188,10 @@
       #maxMemChunks = 12;
       #loadedChunks = new Set();
 
-      constructor(manifest, db) {
+      constructor(manifest, db, bgmVersion) {
         super([], manifest.bgm.fileName || "thbgm.dat", { type: "application/octet-stream" });
         this.#manifest = manifest.bgm;
-        this.#version = manifest.version || "v1";
+        this.#version = bgmVersion || manifest.bgmVersion || manifest.version || "v1";
         this.#db = db;
       }
 
@@ -1248,11 +1292,11 @@
           async arrayBuffer() {
             if (len === 0) return new ArrayBuffer(0);
             __th08Diag.bgmReads += 1;
-            flushDiagAttr();
             const firstChunk = Math.floor(s / chunkSize);
             const lastChunk = Math.floor((e - 1) / chunkSize);
             const idxs = [];
             for (let c = firstChunk; c <= lastChunk; c++) idxs.push(c);
+            const memHit = idxs.every((c) => self.#memCache.has(c));
             const loadedChunks = await Promise.all(idxs.map((c) => self.#loadChunk(c)));
             const out = new Uint8Array(len);
             let writeOff = 0;
@@ -1264,6 +1308,9 @@
               const piece = loadedChunks[i].subarray(copyStart, copyEnd);
               out.set(piece, writeOff);
               writeOff += piece.byteLength;
+            }
+            if (memHit && __th08Diag.bgmReads > 1) {
+              await new Promise((r) => window.setTimeout(r, 0));
             }
             return out.buffer;
           },
@@ -1289,6 +1336,13 @@
     }
 
     let activeCanvas = null;
+    let stageRect = null;
+
+    function refreshStageRect() {
+      const target = activeCanvas || canvasContainer;
+      if (!target) return;
+      stageRect = target.getBoundingClientRect();
+    }
 
     // ---------- Canvas Responsive Sizing & Fullscreen ----------
     function getNativeFullscreenElement() {
@@ -1312,9 +1366,8 @@
         const vv = window.visualViewport;
         const fw = Math.max(240, vv ? vv.width : window.innerWidth);
         const fh = Math.max(200, vv ? vv.height : window.innerHeight);
-        const scale = Math.min(fw / 640, fh / 480);
-        const w = Math.floor(640 * scale);
-        const h = Math.floor(480 * scale);
+        const h = Math.max(180, Math.floor(Math.min(fw * 0.75, fh) / 3) * 3);
+        const w = (h * 4) / 3;
         if (!getNativeFullscreenElement()) {
           canvasContainer.style.width = "";
           canvasContainer.style.height = "";
@@ -1323,6 +1376,7 @@
           activeCanvas.style.setProperty("width", w + "px", "important");
           activeCanvas.style.setProperty("height", h + "px", "important");
         }
+        refreshStageRect();
         return;
       }
 
@@ -1331,15 +1385,15 @@
       const isSmall = window.innerWidth <= 640;
       const availW = Math.max(280, Math.min(880, window.innerWidth - (isSmall ? 32 : 76)));
       const availH = window.innerHeight >= 580 ? Math.max(360, window.innerHeight - topBarH - 110) : Math.max(240, Math.floor(availW * 0.75));
-      const scale = Math.min(availW / 640, availH / 480);
-      const w = Math.floor(640 * scale);
-      const h = Math.floor(480 * scale);
+      const h = Math.max(240, Math.floor(Math.min(availW * 0.75, availH) / 3) * 3);
+      const w = (h * 4) / 3;
       canvasContainer.style.width = w + "px";
       canvasContainer.style.height = h + "px";
       if (activeCanvas) {
         activeCanvas.style.setProperty("width", "100%", "important");
         activeCanvas.style.setProperty("height", "100%", "important");
       }
+      refreshStageRect();
     }
 
     async function toggleFullscreen() {
@@ -1377,7 +1431,7 @@
     window.addEventListener("resize", resizeStageCanvas);
     resizeStageCanvas();
 
-    // ---------- Scene Tracker + Pure Mouse Control Bridge ----------
+    // ---------- Scene Tracker + Direct WASM Pure-Mouse Bridge ----------
     let pureMouseEnabled = true;
     try {
       const saved = localStorage.getItem(PREF_MOUSE_KEY);
@@ -1392,17 +1446,57 @@
 
     let autoShotOn = false;
     let focusLockOn = false;
+    let skipBtnHeld = false;
     let currentScene = 1; // SceneId::Menu = 1, SceneId::Game = 2, NextStage = 3, Reload = 11
     let inPauseMenu = false;
-    let pauseNavigatedDown = false;
     let inContinueMenu = false;
-    let virtualPointerDown = false;
     let leftMouseHeld = false;
     let rightMouseHeld = false;
     let rightUsedForWheel = false;
     let middleMouseHeld = false;
     let pointerInStage = false;
-    const heldSyntheticKeys = new Set();
+    let lastPointerClientX = 0;
+    let lastPointerClientY = 0;
+    let firstGestureSent = false;
+
+    function clientToPlayfield(clientX, clientY) {
+      if (!stageRect || stageRect.width <= 0 || stageRect.height <= 0) {
+        refreshStageRect();
+      }
+      const r = stageRect;
+      if (!r || r.width <= 0 || r.height <= 0) return null;
+      const u = (clientX - r.left) / r.width;
+      const v = (clientY - r.top) / r.height;
+      const px = Math.max(PLAYFIELD_X_MIN, Math.min(PLAYFIELD_X_MAX, u * 640 - 32));
+      const py = Math.max(PLAYFIELD_Y_MIN, Math.min(PLAYFIELD_Y_MAX, v * 480 - 16));
+      return [px, py];
+    }
+
+    function sendCursorPos(clientX, clientY, active) {
+      if (!wasmApi) return;
+      if (!active) {
+        if (cursorSentActive) {
+          cursorSentActive = false;
+          wasmApi.web_set_cursor(0, 0, false);
+        }
+        return;
+      }
+      const pt = clientToPlayfield(clientX, clientY);
+      if (!pt) return;
+      cursorSentActive = true;
+      lastTargetX = pt[0];
+      lastTargetY = pt[1];
+      wasmApi.web_set_cursor(pt[0], pt[1], true);
+      __th08Diag.virtualMouseMoves += 1;
+    }
+
+    function syncMouseConfigToWasm() {
+      if (!wasmApi) return;
+      wasmApi.web_set_mouse(pureMouseEnabled, moveStyle === "hover");
+      if (!pureMouseEnabled) {
+        sendCursorPos(0, 0, false);
+      }
+    }
 
     function isModalOpen() {
       return helpModal.classList.contains("is-open");
@@ -1471,185 +1565,54 @@
         } else if (stageLive) {
           mouseHintText.innerHTML =
             moveStyle === "hover"
-              ? "<strong>悬停跟手激活：</strong>移动鼠标即刻避弹 · <strong>左键</strong> 射击 · <strong>右键</strong> Bomb · <strong>按住中键</strong> 低速判定"
-              : "<strong>左键拖拽移动：</strong>按住左键滑动同时射击 · <strong>右键</strong> Bomb · <strong>按住中键</strong> 低速判定";
+              ? "<strong>1:1 悬停跟手：</strong>战机直飞鼠标位置 · <strong>左键</strong> 射击 · <strong>右键</strong> Bomb · <strong>按住中键</strong> 低速判定"
+              : "<strong>1:1 按键拖拽：</strong>按住左键战机飞向鼠标位置并射击 · <strong>右键</strong> Bomb · <strong>按住中键</strong> 低速判定";
         } else {
           mouseHintText.innerHTML =
             "<strong>菜单防误触：</strong>滚轮上下选单 · <strong>左键</strong> 确认 · <strong>右键</strong> 返回 · <strong>按住右键+滚轮 或 ◀/▶</strong> 左右切换";
         }
       }
-      flushDiagAttr();
     }
 
-    const KEY_META_MAP = {
-      KeyZ: { key: "z", keyCode: 90, location: 0 },
-      KeyX: { key: "x", keyCode: 88, location: 0 },
-      ShiftLeft: { key: "Shift", keyCode: 16, location: 1 },
-      ControlLeft: { key: "Control", keyCode: 17, location: 1 },
-      Escape: { key: "Escape", keyCode: 27, location: 0 },
-      ArrowUp: { key: "ArrowUp", keyCode: 38, location: 0 },
-      ArrowDown: { key: "ArrowDown", keyCode: 40, location: 0 },
-      ArrowLeft: { key: "ArrowLeft", keyCode: 37, location: 0 },
-      ArrowRight: { key: "ArrowRight", keyCode: 39, location: 0 },
-      Enter: { key: "Enter", keyCode: 13, location: 0 },
-      BrowserBack: { key: "BrowserBack", keyCode: 166, location: 0 },
-    };
-
-    const MIN_KEY_HOLD_MS = 175;
-    const keyDownAt = new Map();
-    const keyReleaseTimers = new Map();
-    const pulseChains = new Map();
-
-    function waitAnimationFrames(count, minMs = 0) {
-      return new Promise((resolve) => {
-        const t0 = performance.now();
-        let frames = 0;
-        const step = () => {
-          frames += 1;
-          if (frames >= count && performance.now() - t0 >= minMs) {
-            resolve();
-            return;
-          }
-          window.requestAnimationFrame(step);
-        };
-        window.requestAnimationFrame(step);
-      });
-    }
-
-    function emitRawKeyEvent(code, down) {
-      const target = activeCanvas || document.body;
-      if (!target) return;
-      const meta = KEY_META_MAP[code] || { key: code, keyCode: 0, location: 0 };
-      const ev = new KeyboardEvent(down ? "keydown" : "keyup", {
-        code,
-        key: meta.key,
-        location: meta.location,
-        keyCode: meta.keyCode,
-        which: meta.keyCode,
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-      });
-      target.dispatchEvent(ev);
+    function sendPulseBit(bit) {
+      if (!wasmApi || !bit) return;
+      wasmApi.web_pulse(bit);
       __th08Diag.keyDispatches += 1;
-      flushDiagAttr();
     }
 
-    function dispatchSyntheticKey(code, down, minHoldMs = 0) {
-      const pendingTimer = keyReleaseTimers.get(code);
-      if (pendingTimer !== undefined) {
-        window.clearTimeout(pendingTimer);
-        keyReleaseTimers.delete(code);
-      }
-
-      if (down) {
-        if (heldSyntheticKeys.has(code)) return;
-        heldSyntheticKeys.add(code);
-        keyDownAt.set(code, performance.now());
-        emitRawKeyEvent(code, true);
-      } else {
-        if (!heldSyntheticKeys.has(code)) return;
-        const heldFor = performance.now() - (keyDownAt.get(code) || 0);
-        const remaining = Math.max(0, minHoldMs - heldFor);
-        if (remaining > 4) {
-          const timerId = window.setTimeout(() => {
-            keyReleaseTimers.delete(code);
-            if (!heldSyntheticKeys.has(code)) return;
-            heldSyntheticKeys.delete(code);
-            emitRawKeyEvent(code, false);
-          }, remaining);
-          keyReleaseTimers.set(code, timerId);
-          return;
-        }
-        heldSyntheticKeys.delete(code);
-        emitRawKeyEvent(code, false);
-      }
+    function sendBackRequest() {
+      if (!wasmApi) return;
+      wasmApi.web_back();
+      __th08Diag.keyDispatches += 1;
     }
 
-    function pulseKey(code, holdMs = MIN_KEY_HOLD_MS) {
-      const prev = pulseChains.get(code) || Promise.resolve();
-      const next = prev
-        .catch(() => {})
-        .then(async () => {
-          const needsFocusDelay = Boolean(activeCanvas && document.activeElement !== activeCanvas);
-          refocusCanvas();
-          if (needsFocusDelay) {
-            await waitAnimationFrames(1, 16);
-          }
-          if (heldSyntheticKeys.has(code)) {
-            heldSyntheticKeys.delete(code);
-            emitRawKeyEvent(code, false);
-            await waitAnimationFrames(1, 18);
-          }
-          dispatchSyntheticKey(code, true);
-          await waitAnimationFrames(2, holdMs);
-          dispatchSyntheticKey(code, false);
-          await waitAnimationFrames(1, 16);
-        });
-      pulseChains.set(code, next);
-      return next;
-    }
-
-    function releaseAllSyntheticKeys() {
-      for (const timerId of keyReleaseTimers.values()) {
-        window.clearTimeout(timerId);
-      }
-      keyReleaseTimers.clear();
-      for (const code of [...heldSyntheticKeys]) {
-        heldSyntheticKeys.delete(code);
-        emitRawKeyEvent(code, false);
-      }
-    }
-
-    function syncHeldGameplayKeys(minReleaseMs = 0) {
+    function syncHeldGameplayButtons() {
+      if (!wasmApi) return;
       const gameplayNow = isGameplayActive();
-      const shouldShoot = gameplayNow && ((pureMouseEnabled && leftMouseHeld) || autoShotOn);
-      dispatchSyntheticKey("KeyZ", shouldShoot, minReleaseMs);
-
-      const shouldFocus = focusLockOn || (pureMouseEnabled && middleMouseHeld);
-      dispatchSyntheticKey("ShiftLeft", shouldFocus, minReleaseMs);
-
-      const shouldBomb = gameplayNow && pureMouseEnabled && rightMouseHeld;
-      dispatchSyntheticKey("KeyX", shouldBomb, minReleaseMs);
-    }
-
-    function dispatchSyntheticMouseButton(type, clientX, clientY) {
-      if (!activeCanvas) return;
-      const rect = activeCanvas.getBoundingClientRect();
-      const ox = Math.max(0, Math.min(rect.width || 640, clientX - rect.left));
-      const oy = Math.max(0, Math.min(rect.height || 480, clientY - rect.top));
-      const ev = new PointerEvent(type, {
-        bubbles: true,
-        cancelable: true,
-        composed: true,
-        pointerId: 1,
-        pointerType: "mouse",
-        isPrimary: true,
-        button: 0,
-        buttons: type === "pointerup" ? 0 : 1,
-        clientX,
-        clientY,
-        screenX: clientX,
-        screenY: clientY,
-      });
-      Object.defineProperties(ev, {
-        offsetX: { get: () => ox },
-        offsetY: { get: () => oy },
-        getCoalescedEvents: { value: () => [ev] },
-      });
-      activeCanvas.dispatchEvent(ev);
-    }
-
-    function cancelVirtualPointer() {
-      if (virtualPointerDown && activeCanvas) {
-        const r = activeCanvas.getBoundingClientRect();
-        // Move >= 48px first when releasing so TouchSource::Menu never fires an accidental tap.
-        const farX = r.left + Math.min(r.width - 4, 80);
-        const farY = r.top + Math.min(r.height - 4, 80);
-        dispatchSyntheticMouseButton("pointermove", farX, farY);
-        dispatchSyntheticMouseButton("pointerup", farX, farY);
+      let bits = 0;
+      if (gameplayNow && ((pureMouseEnabled && leftMouseHeld) || autoShotOn)) {
+        bits |= BIT_SHOT;
       }
-      virtualPointerDown = false;
+      if (gameplayNow && pureMouseEnabled && rightMouseHeld) {
+        bits |= BIT_BOMB;
+      }
+      if (focusLockOn || (pureMouseEnabled && middleMouseHeld)) {
+        bits |= BIT_FOCUS;
+      }
+      if (skipBtnHeld) {
+        bits |= BIT_SKIP;
+      }
+      wasmApi.web_set_buttons(bits);
+    }
+
+    function clearTransientMouseState() {
+      leftMouseHeld = false;
+      rightMouseHeld = false;
+      rightUsedForWheel = false;
+      middleMouseHeld = false;
+      skipBtnHeld = false;
+      sendCursorPos(0, 0, false);
+      syncHeldGameplayButtons();
     }
 
     function shouldTrackMovementNow() {
@@ -1657,89 +1620,49 @@
       return moveStyle === "hover" || leftMouseHeld;
     }
 
-    // Intercept engine info logs to keep stage vs menu state synchronized.
-    (function hookSceneConsoleLogs() {
-      function inspectLogArgs(args) {
-        const text = args.map((a) => (typeof a === "string" ? a : "")).join(" ");
-        if (!text) return;
+    let lastUiKey = "";
+    function pollEngineState() {
+      if (!wasmApi) return;
+      try {
+        const st = wasmApi.web_state();
+        const rawScene = st & 0xff;
+        currentScene = rawScene > 127 ? rawScene - 256 : rawScene;
+        inPauseMenu = Boolean((st >> 8) & 1);
+        inContinueMenu = Boolean((st >> 9) & 1);
+        movableState = Boolean((st >> 10) & 1);
+        dialogueState = Boolean((st >> 11) & 1);
+        const hasPlayer = Boolean((st >> 12) & 1);
+        playerX = hasPlayer ? wasmApi.web_player_x() : 0;
+        playerY = hasPlayer ? wasmApi.web_player_y() : 0;
 
-        const sceneMatch = /scene\s+(-?\d+)\s*->\s*(-?\d+)\b/.exec(text);
-        if (sceneMatch) {
-          currentScene = Number(sceneMatch[2]);
-          if (currentScene !== 2 && currentScene !== 3 && currentScene !== 11) {
-            inPauseMenu = false;
-            inContinueMenu = false;
-            cancelVirtualPointer();
+        const uiKey = `${currentScene}|${inPauseMenu}|${inContinueMenu}|${pureMouseEnabled}|${moveStyle}|${autoShotOn}|${focusLockOn}`;
+        if (uiKey !== lastUiKey) {
+          lastUiKey = uiKey;
+          if (!isGameplayActive()) {
+            sendCursorPos(0, 0, false);
+          } else if (moveStyle === "hover" && pointerInStage && pureMouseEnabled && !isModalOpen()) {
+            sendCursorPos(lastPointerClientX, lastPointerClientY, true);
           }
-          syncHeldGameplayKeys();
-          syncControlUi();
-          return;
-        }
-
-        if (/\bstage\s+\d+\s+start at frame\b/.test(text)) {
-          currentScene = 2;
-          inPauseMenu = false;
-          inContinueMenu = false;
-          cancelVirtualPointer();
-          syncHeldGameplayKeys();
-          syncControlUi();
-          return;
-        }
-
-        if (/continue menu opened/i.test(text)) {
-          inContinueMenu = true;
-          cancelVirtualPointer();
-          syncHeldGameplayKeys();
-          syncControlUi();
-          return;
-        }
-
-        if (/replay:\s*playback ended/i.test(text)) {
-          inPauseMenu = false;
-          cancelVirtualPointer();
-          syncHeldGameplayKeys();
+          syncHeldGameplayButtons();
           syncControlUi();
         }
-      }
-
-      for (const method of ["log", "info", "warn"]) {
-        const orig = console[method].bind(console);
-        console[method] = (...args) => {
-          try { inspectLogArgs(args); } catch {}
-          return orig(...args);
-        };
-      }
-    })();
+        flushDiagAttr();
+      } catch {}
+    }
 
     let bridgeBoundContainer = false;
     function bindCanvasMouseBridge(canvas) {
       activeCanvas = canvas;
       canvas.tabIndex = 0;
 
-      // Guard native setPointerCapture against synthetic pointerIds throwing NotFoundError.
-      if (typeof canvas.setPointerCapture === "function") {
-        const origSetCap = canvas.setPointerCapture.bind(canvas);
-        canvas.setPointerCapture = (id) => {
-          try {
-            return origSetCap(id);
-          } catch {
-            return undefined;
-          }
-        };
-      }
-      if (typeof canvas.releasePointerCapture === "function") {
-        const origRelCap = canvas.releasePointerCapture.bind(canvas);
-        canvas.releasePointerCapture = (id) => {
-          try {
-            return origRelCap(id);
-          } catch {
-            return undefined;
-          }
-        };
-      }
-
       if (!bridgeBoundContainer) {
         bridgeBoundContainer = true;
+
+        if (typeof ResizeObserver === "function") {
+          const ro = new ResizeObserver(() => refreshStageRect());
+          ro.observe(canvasContainer);
+        }
+        window.addEventListener("scroll", refreshStageRect, { passive: true });
 
         canvasContainer.addEventListener(
           "contextmenu",
@@ -1753,76 +1676,65 @@
         );
 
         canvasContainer.addEventListener(
+          "pointerenter",
+          (ev) => {
+            if (!ev.isTrusted || ev.pointerType !== "mouse") return;
+            pointerInStage = true;
+            lastPointerClientX = ev.clientX;
+            lastPointerClientY = ev.clientY;
+            refreshStageRect();
+          },
+          { passive: true }
+        );
+
+        canvasContainer.addEventListener(
           "pointerdown",
           (ev) => {
-            if (!ev.isTrusted || ev.pointerType !== "mouse" || !pureMouseEnabled) return;
+            if (!ev.isTrusted || ev.pointerType !== "mouse") return;
             if (!(ev.target instanceof HTMLCanvasElement)) return;
+            wasmApi?.web_unlock_audio?.();
+            const allowPropagationForAudio = !firstGestureSent;
+            firstGestureSent = true;
+            if (!pureMouseEnabled) return;
             if (ev.button === 1) ev.preventDefault();
-            const wasFocused = document.activeElement === activeCanvas;
-            const gameplayNow = isGameplayActive();
             refocusCanvas();
+            lastPointerClientX = ev.clientX;
+            lastPointerClientY = ev.clientY;
+            pointerInStage = true;
+            const gameplayNow = isGameplayActive();
+
+            if (!allowPropagationForAudio) {
+              ev.stopPropagation();
+            }
 
             if (ev.button === 0) {
               __th08Diag.leftDown += 1;
               leftMouseHeld = true;
-              if (inPauseMenu && !pauseNavigatedDown) {
-                window.setTimeout(() => {
-                  if (inPauseMenu && currentScene === 2) {
-                    inPauseMenu = false;
-                    syncControlUi();
-                  }
-                }, 140);
-              }
-              if (inContinueMenu) {
-                window.setTimeout(() => {
-                  if (inContinueMenu && currentScene === 2) {
-                    inContinueMenu = false;
-                    syncControlUi();
-                  }
-                }, 1600);
-              }
-              if (gameplayNow && moveStyle === "drag") {
-                virtualPointerDown = true;
-              }
-              if (gameplayNow && moveStyle === "hover") {
-                ev.stopPropagation();
+              if (gameplayNow) {
+                if (moveStyle === "drag" || moveStyle === "hover") {
+                  sendCursorPos(ev.clientX, ev.clientY, true);
+                }
+                if (!autoShotOn) {
+                  sendPulseBit(BIT_SHOT);
+                }
               } else {
-                flushDiagAttr();
-                return;
+                sendPulseBit(BIT_SHOT);
               }
-            } else {
-              ev.stopPropagation();
-              if (ev.button === 1) {
-                middleMouseHeld = true;
-              } else if (ev.button === 2) {
-                __th08Diag.rightDown += 1;
-                rightMouseHeld = true;
-                rightUsedForWheel = false;
-                if (!gameplayNow) {
-                  flushDiagAttr();
-                  return;
-                }
-              } else if (ev.button === 3) {
-                pulseKey("ArrowLeft");
-              } else if (ev.button === 4) {
-                pulseKey("ArrowRight");
+            } else if (ev.button === 1) {
+              middleMouseHeld = true;
+            } else if (ev.button === 2) {
+              __th08Diag.rightDown += 1;
+              rightMouseHeld = true;
+              rightUsedForWheel = false;
+              if (gameplayNow) {
+                sendPulseBit(BIT_BOMB);
               }
+            } else if (ev.button === 3) {
+              sendPulseBit(BIT_LEFT);
+            } else if (ev.button === 4) {
+              sendPulseBit(BIT_RIGHT);
             }
-
-            flushDiagAttr();
-            if (wasFocused) {
-              syncHeldGameplayKeys();
-            } else {
-              const btn = ev.button;
-              window.setTimeout(() => {
-                syncHeldGameplayKeys();
-                if (btn === 0 && !leftMouseHeld && !autoShotOn && isGameplayActive()) {
-                  pulseKey("KeyZ");
-                } else if (btn === 2 && !rightMouseHeld && isGameplayActive()) {
-                  pulseKey("KeyX");
-                }
-              }, 16);
-            }
+            syncHeldGameplayButtons();
           },
           { capture: true }
         );
@@ -1832,44 +1744,23 @@
           (ev) => {
             if (!ev.isTrusted || ev.pointerType !== "mouse") return;
             if (!(ev.target instanceof HTMLCanvasElement)) return;
+            lastPointerClientX = ev.clientX;
+            lastPointerClientY = ev.clientY;
+            pointerInStage = true;
             if (!shouldTrackMovementNow()) {
-              if (virtualPointerDown) {
-                cancelVirtualPointer();
-                flushDiagAttr();
-              }
+              if (cursorSentActive) sendCursorPos(0, 0, false);
               return;
             }
-            if (!virtualPointerDown && moveStyle === "hover") {
-              virtualPointerDown = true;
-              // Sync cursor coords before pressing virtual mouse so initial delta is 0.
-              dispatchSyntheticMouseButton("pointermove", ev.clientX, ev.clientY);
-              dispatchSyntheticMouseButton("pointerdown", ev.clientX, ev.clientY);
-            }
-            __th08Diag.virtualMouseMoves += 1;
-            flushDiagAttr();
+            sendCursorPos(ev.clientX, ev.clientY, true);
+            ev.stopPropagation();
           },
           { capture: true }
-        );
-
-        window.addEventListener(
-          "pointermove",
-          (ev) => {
-            if (!canvasContainer) return;
-            const r = canvasContainer.getBoundingClientRect();
-            pointerInStage =
-              ev.clientX >= r.left &&
-              ev.clientX <= r.right &&
-              ev.clientY >= r.top &&
-              ev.clientY <= r.bottom;
-          },
-          { capture: true, passive: true }
         );
 
         canvasContainer.addEventListener("pointerleave", (ev) => {
           if (!ev.isTrusted || ev.pointerType !== "mouse") return;
           pointerInStage = false;
-          cancelVirtualPointer();
-          flushDiagAttr();
+          sendCursorPos(0, 0, false);
         });
 
         window.addEventListener(
@@ -1877,46 +1768,27 @@
           (ev) => {
             if (!ev.isTrusted || ev.pointerType !== "mouse") return;
             if (ev.button === 0 && leftMouseHeld) {
-              if (pureMouseEnabled && isGameplayActive() && moveStyle === "hover") {
-                ev.stopPropagation();
-              }
               leftMouseHeld = false;
-              if (moveStyle === "drag") virtualPointerDown = false;
-              syncHeldGameplayKeys(MIN_KEY_HOLD_MS);
-              flushDiagAttr();
+              if (moveStyle === "drag") sendCursorPos(0, 0, false);
+              syncHeldGameplayButtons();
             } else if (ev.button === 1 && middleMouseHeld) {
-              ev.stopPropagation();
               middleMouseHeld = false;
-              syncHeldGameplayKeys();
+              syncHeldGameplayButtons();
             } else if (ev.button === 2 && rightMouseHeld) {
-              ev.stopPropagation();
               const usedWheel = rightUsedForWheel;
               rightUsedForWheel = false;
               rightMouseHeld = false;
               if (isGameplayActive()) {
-                syncHeldGameplayKeys(MIN_KEY_HOLD_MS);
+                syncHeldGameplayButtons();
               } else if (!usedWheel && pureMouseEnabled) {
-                if (inPauseMenu) {
-                  inPauseMenu = false;
-                  pauseNavigatedDown = false;
-                  syncControlUi();
-                }
-                pulseKey("BrowserBack");
+                sendBackRequest();
               }
             }
           },
           { capture: true }
         );
 
-        window.addEventListener("pointercancel", () => {
-          leftMouseHeld = false;
-          rightMouseHeld = false;
-          rightUsedForWheel = false;
-          middleMouseHeld = false;
-          cancelVirtualPointer();
-          releaseAllSyntheticKeys();
-          flushDiagAttr();
-        });
+        window.addEventListener("pointercancel", clearTransientMouseState);
 
         let wheelDeltaAccumY = 0;
         let wheelDeltaAccumX = 0;
@@ -1924,12 +1796,14 @@
           "wheel",
           (ev) => {
             if (!pureMouseEnabled || isModalOpen()) return;
-            const r = canvasContainer.getBoundingClientRect();
+            if (!stageRect) refreshStageRect();
+            const r = stageRect;
             const hasCoords =
               Number.isFinite(ev.clientX) &&
               Number.isFinite(ev.clientY) &&
               (ev.clientX !== 0 || ev.clientY !== 0);
             const inRect =
+              r &&
               hasCoords &&
               ev.clientX >= r.left &&
               ev.clientX <= r.right &&
@@ -1950,7 +1824,6 @@
             ev.preventDefault();
             ev.stopPropagation();
             __th08Diag.wheelCount += 1;
-            flushDiagAttr();
 
             const horizontal = ev.shiftKey || rightMouseHeld || Math.abs(ev.deltaX) > Math.abs(ev.deltaY);
             if (rightMouseHeld) rightUsedForWheel = true;
@@ -1958,31 +1831,19 @@
               const dx = Math.abs(ev.deltaX) > Math.abs(ev.deltaY) ? ev.deltaX : ev.deltaY;
               wheelDeltaAccumX += dx;
               if (Math.abs(wheelDeltaAccumX) >= 24) {
-                pulseKey(wheelDeltaAccumX > 0 ? "ArrowRight" : "ArrowLeft");
+                sendPulseBit(wheelDeltaAccumX > 0 ? BIT_RIGHT : BIT_LEFT);
                 wheelDeltaAccumX = 0;
               }
             } else {
               wheelDeltaAccumY += ev.deltaY;
               if (Math.abs(wheelDeltaAccumY) >= 24) {
-                if (inPauseMenu) pauseNavigatedDown = true;
-                pulseKey(wheelDeltaAccumY > 0 ? "ArrowDown" : "ArrowUp");
+                sendPulseBit(wheelDeltaAccumY > 0 ? BIT_DOWN : BIT_UP);
                 wheelDeltaAccumY = 0;
               }
             }
           },
           { capture: true, passive: false }
         );
-
-        // Sync manual Esc key presses with our pause tracker so menu navigation stays crisp.
-        window.addEventListener("keydown", (ev) => {
-          if (!ev.isTrusted) return;
-          if (ev.code === "Escape" && (currentScene === 2 || currentScene === 3) && !isModalOpen()) {
-            inPauseMenu = !inPauseMenu;
-            pauseNavigatedDown = false;
-            if (inPauseMenu) cancelVirtualPointer();
-            syncControlUi();
-          }
-        });
 
         // Prevent top-bar and floating-bar control buttons from stealing keyboard focus away from canvas.
         for (const btn of document.querySelectorAll(".game-top-bar button, .fs-floating-bar button")) {
@@ -1996,14 +1857,8 @@
           }
         }
 
-        window.addEventListener("blur", () => {
-          leftMouseHeld = false;
-          rightMouseHeld = false;
-          rightUsedForWheel = false;
-          middleMouseHeld = false;
-          cancelVirtualPointer();
-          releaseAllSyntheticKeys();
-        });
+        window.addEventListener("blur", clearTransientMouseState);
+        window.setInterval(pollEngineState, 250);
       }
 
       resizeStageCanvas();
@@ -2054,10 +1909,12 @@
         leftMouseHeld = false;
         rightMouseHeld = false;
         middleMouseHeld = false;
-        cancelVirtualPointer();
+        sendCursorPos(0, 0, false);
       }
-      syncHeldGameplayKeys();
+      syncMouseConfigToWasm();
+      syncHeldGameplayButtons();
       syncControlUi();
+      flushDiagAttr();
       showToast(pureMouseEnabled ? "已开启纯鼠标操作（可随时切换）" : "已关闭纯鼠标操作，改为纯键盘/触屏控制");
       refocusCanvas();
     }
@@ -2068,16 +1925,18 @@
     toggleMoveStyleBtn.addEventListener("click", () => {
       moveStyle = moveStyle === "hover" ? "drag" : "hover";
       try { localStorage.setItem(PREF_MOVE_STYLE_KEY, moveStyle); } catch {}
-      cancelVirtualPointer();
+      sendCursorPos(0, 0, false);
+      syncMouseConfigToWasm();
       syncControlUi();
-      showToast(moveStyle === "hover" ? "跟手模式：舞台内悬停直接跟随" : "跟手模式：按住左键拖拽跟随");
+      flushDiagAttr();
+      showToast(moveStyle === "hover" ? "跟手模式：舞台内悬停直接飞向鼠标位置" : "跟手模式：按住左键时跟随鼠标位置");
       refocusCanvas();
     });
 
     function toggleAutoShot() {
       autoShotOn = !autoShotOn;
       refocusCanvas();
-      syncHeldGameplayKeys();
+      syncHeldGameplayButtons();
       syncControlUi();
       showToast(autoShotOn ? "自动连射已开启（战斗中持续发射）" : "自动连射已关闭");
     }
@@ -2087,38 +1946,31 @@
     toggleFocusLockBtn.addEventListener("click", () => {
       focusLockOn = !focusLockOn;
       refocusCanvas();
-      syncHeldGameplayKeys();
+      syncHeldGameplayButtons();
       syncControlUi();
       showToast(focusLockOn ? "已锁定低速精密判定" : "已解除低速锁定");
     });
 
-    quickUpBtn.addEventListener("click", () => {
-      if (inPauseMenu) pauseNavigatedDown = true;
-      pulseKey("ArrowUp");
-    });
-    quickDownBtn.addEventListener("click", () => {
-      if (inPauseMenu) pauseNavigatedDown = true;
-      pulseKey("ArrowDown");
-    });
-    quickLeftBtn.addEventListener("click", () => pulseKey("ArrowLeft"));
-    quickRightBtn.addEventListener("click", () => pulseKey("ArrowRight"));
+    quickUpBtn.addEventListener("click", () => sendPulseBit(BIT_UP));
+    quickDownBtn.addEventListener("click", () => sendPulseBit(BIT_DOWN));
+    quickLeftBtn.addEventListener("click", () => sendPulseBit(BIT_LEFT));
+    quickRightBtn.addEventListener("click", () => sendPulseBit(BIT_RIGHT));
     quickSkipBtn.addEventListener("mousedown", (ev) => {
       ev.preventDefault();
       refocusCanvas();
-      dispatchSyntheticKey("ControlLeft", true);
+      skipBtnHeld = true;
+      syncHeldGameplayButtons();
     });
     window.addEventListener("mouseup", () => {
-      if (heldSyntheticKeys.has("ControlLeft")) dispatchSyntheticKey("ControlLeft", false);
+      if (skipBtnHeld) {
+        skipBtnHeld = false;
+        syncHeldGameplayButtons();
+      }
     });
-    quickSkipBtn.addEventListener("click", () => pulseKey("ControlLeft", 120));
+    quickSkipBtn.addEventListener("click", () => sendPulseBit(BIT_SKIP));
 
     function triggerPauseKey() {
-      if (currentScene === 2 || currentScene === 3) {
-        inPauseMenu = !inPauseMenu;
-        pauseNavigatedDown = false;
-        if (inPauseMenu) cancelVirtualPointer();
-      }
-      pulseKey("BrowserBack");
+      sendBackRequest();
       syncControlUi();
     }
     quickPauseBtn.addEventListener("click", triggerPauseKey);
@@ -2138,8 +1990,7 @@
     }
 
     function openHelpModal() {
-      cancelVirtualPointer();
-      releaseAllSyntheticKeys();
+      clearTransientMouseState();
       refreshStorageSummary();
       helpModal.classList.add("is-open");
     }
@@ -2220,12 +2071,15 @@
         const manifestResp = await fetch("./assets/th08_manifest.json?t=" + Date.now(), { cache: "no-store" });
         if (!manifestResp.ok) throw new Error(`清单读取失败 (HTTP ${manifestResp.status})`);
         const manifest = await manifestResp.json();
-        const ver = encodeURIComponent(manifest.version || "th08-v1");
+        const wasmVer = manifest.wasmVersion || manifest.version || "th08-v1";
+        const cnVer = manifest.cnPackVersion || manifest.version || "th08-v1";
+        const datVer = manifest.datVersion || manifest.version || "th08-v1";
+        const bgmVer = manifest.bgmVersion || manifest.version || "th08-v1";
 
         const wasmBytes = await fetchBinaryWithIdbCache(
           assetDb,
-          `th08_wasm_${manifest.version}`,
-          `./th08_bg.wasm?v=${ver}`,
+          `th08_wasm_${wasmVer}`,
+          `./th08_bg.wasm?v=${encodeURIComponent(wasmVer)}`,
           "永夜抄 WASM 核心",
           6,
           24,
@@ -2234,8 +2088,8 @@
 
         const cnPackBytes = await fetchBinaryWithIdbCache(
           assetDb,
-          `th08_cnpack_${manifest.version}`,
-          `./${manifest.cnPack.name}?v=${ver}`,
+          `th08_cnpack_${cnVer}`,
+          `./${manifest.cnPack.name}?v=${encodeURIComponent(cnVer)}`,
           "简体中文汉化包",
           30,
           6,
@@ -2245,10 +2099,10 @@
         setBootState("正在挂载简体中文语言包…", "写入浏览器 OPFS 存储", 38);
         await writeCnPackToOpfs(cnPackBytes);
 
-        const datUrls = manifest.dat.parts.map((p) => `./${p.name}?v=${ver}`);
+        const datUrls = manifest.dat.parts.map((p) => `./${p.name}?v=${encodeURIComponent(datVer)}`);
         const datBytes = await fetchBinaryWithIdbCache(
           assetDb,
-          `th08_dat_${manifest.version}`,
+          `th08_dat_${datVer}`,
           datUrls,
           "永夜抄核心资源包 (th08.dat)",
           40,
@@ -2257,13 +2111,16 @@
         );
 
         setBootState("正在初始化 WebAssembly 运行时…", "配置声轨按需流式读取与画布环境", 93);
-        const mod = await import(`./th08.js?v=${ver}`);
+        const mod = await import(`./th08.js?v=${encodeURIComponent(wasmVer)}`);
         await mod.default({ module_or_path: wasmBytes });
+        wasmApi = mod;
+        syncMouseConfigToWasm();
+        syncHeldGameplayButtons();
 
         const datFile = new File([datBytes], manifest.dat.fileName || "th08.dat", {
           type: "application/octet-stream",
         });
-        const bgmFile = new ChunkedRemoteFile(manifest, assetDb);
+        const bgmFile = new ChunkedRemoteFile(manifest, assetDb, bgmVer);
 
         setBootState("启动完成！", "正在进入幻想乡的永夜…", 100);
         clearAutoRetryTimer();
@@ -2271,6 +2128,7 @@
 
         bootOverlay.classList.add("is-hidden");
         mod.start([datFile, bgmFile]);
+        flushDiagAttr();
         resizeStageCanvas();
         window.setTimeout(() => {
           resizeStageCanvas();

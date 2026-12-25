@@ -1,7 +1,7 @@
 {
   "version": "th08-v1",
-  "wasmSize": 11702413,
-  "jsSize": 185098,
+  "wasmSize": 11795321,
+  "jsSize": 186217,
   "cnPack": {
     "name": "assets/cn-pack.zip",
     "size": 74837
@@ -462,5 +462,9 @@
         "size": 1170496
       }
     ]
-  }
+  },
+  "wasmVersion": "th08-v2",
+  "cnPackVersion": "th08-v1",
+  "datVersion": "th08-v1",
+  "bgmVersion": "th08-v1"
 }
