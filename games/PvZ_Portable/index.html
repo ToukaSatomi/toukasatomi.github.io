@@ -1393,7 +1393,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261226a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261226b" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1520,14 +1520,15 @@
         { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环 · 在场全体免控", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸在场时额外令全场所有僵尸乘 1.5 倍速，并令全体僵尸实时免疫及解除冰冻、减速、黄油定身、大喷击退、大蒜换道与魅惑等控制效果。" },
         { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "3600 本体 · 临界 90 · 破报免伤", desc: "本体血量提升至 3600（断头临界值仍为 90），破报前本体免疫所有伤害（不会被灰烬秒杀），破报后以 Beta 版高速狂暴冲刺并碾压植物。" },
         { category: "zombie", kind: "zombie", name: "铁栅门僵尸", meta: "铁桶 + 不可破铁门", desc: "自带 1100 血铁桶（可触发铁桶墓碑生成机制）与高达 2000 万血的几乎不可摧毁铁栅门，惧怕穿透/磁力菇与后方攻击。" },
-        { category: "zombie", kind: "zombie", name: "撑杆 / 潜水 / 冰车 / 跳跳", meta: "全员速度翻倍", desc: "撑杆跳（越过整段连续植物且跳前后全段 2 倍速）、潜水僵尸（陆地与水下均 2 倍速）、冰车僵尸（全程车速与轮速 2 倍）与跳跳僵尸（全段 2 倍速）均获得翻倍机动。" },
+        { category: "zombie", kind: "zombie", name: "撑杆 / 潜水 / 跳跳", meta: "全员速度翻倍", desc: "撑杆跳（越过整段连续植物且跳前后全段 2 倍速）、潜水僵尸（陆地与水下均 2 倍速）与跳跳僵尸（全段 2 倍速）均获得翻倍机动。" },
+        { category: "zombie", kind: "zombie", name: "冰车僵尸", meta: "1.5 倍速 · 铁桶 · 后排免伤光环", desc: "车速与轮速回调为原版 1.5 倍；驾驶员佩戴 1100 血铁桶（同样响应磁力菇吸附与打破时陆地原格生成墓碑特性，地刺/地刺王爆胎不生墓碑）。令同行位于其后方（普通僵尸按左侧大于冰车左侧判定；冰车仅在左侧严格大于前车右侧时判定）的所有僵尸免疫一切伤害与机制秒杀（含灰烬、大嘴花、海草、黑洞、吹飞与地刺等，小推车除外）；减速、黄油、大蒜换道与魅惑等非伤害控制仍照常生效。" },
         { category: "zombie", kind: "zombie", name: "海豚骑士僵尸", meta: "速度翻倍 · 无限跳过植物", desc: "岸上步行与水下骑乘速度全面翻倍，且在泳池中可无限次跃过水中植物而不丢失海豚，仅会被高坚果半空拦截坠落。" },
         { category: "zombie", kind: "zombie", name: "扶梯僵尸", meta: "无限次搭梯", desc: "在坚果/高坚果/南瓜格放置梯子后保留手中梯子防具并继续携带前行，只要梯子未被破坏或磁力菇吸走即可一路无限次搭梯翻越。" },
         { category: "zombie", kind: "zombie", name: "玩偶匣僵尸（小丑）", meta: "4 倍速 · 原距引爆", desc: "移动速度翻至原版 4 倍，同时按速度比例等比缩短爆发倒计时，确保奔跑至与原版大致相同的前线位置开盒自爆。" },
         { category: "zombie", kind: "zombie", name: "矿工僵尸", meta: "270 本体 · 540 防具 · 出土无晕眩", desc: "维持 270 点本体血量，矿工头盔防具提升至 540 血；钻至底线出土后彻底移除晕眩硬直，落地瞬间即刻向右路植物反扑。" },
         { category: "zombie", kind: "zombie", name: "蹦极僵尸", meta: "落地秒偷", desc: "俯冲落地后跳过 3s 待机等待直接以极速瞬间抓取并拎走目标植物（仍可被叶子保护伞实时弹飞防御）。" },
         { category: "zombie", kind: "zombie", name: "投篮车僵尸", meta: "索敌最前排 · 命中随机召唤", desc: "改为优先攻击同行最前面（最右侧）的植物；每次命中未受保护伞拦截的植物格后，立刻在该格召唤：50% 瞬爆玩偶匣 / 25% 撑杆跳 / 20% 铁桶 / 5% 扶梯僵尸。" },
-        { category: "zombie", kind: "zombie", name: "巨人 & 红眼巨人僵尸", meta: "10000 / 30000 血 · 2 倍攻速 · 冻缓击退免疫", desc: "普通巨人 10000 血、红眼巨人 30000 血（半血掷小鬼）；锤击砸地攻速翻倍（2×）；只免疫冰冻、减速、黄油定身与大喷击退，不免疫大蒜换道与魅惑（旗帜僵尸在场时则仍享全免控光环）。" },
+        { category: "zombie", kind: "zombie", name: "巨人 & 红眼巨人僵尸", meta: "10000 / 30000 血 · 2 倍攻速 · 白眼首攻前 4×", desc: "普通巨人（白眼）10000 血、红眼巨人 30000 血（半血掷小鬼）；锤击砸地攻速翻倍（2×）；白眼巨人在首次锤击前移速为 4 倍且自身免疫冰冻/减速/黄油/大喷击退，首次攻击后恢复 1 倍移速并解除自身免控（不解除旗帜僵尸等外部免控光环）；红眼巨人始终保留自身免控；两者均不免疫大蒜换道与魅惑（旗帜在场时仍享全免控）。" },
         { category: "zombie", kind: "zombie", name: "橄榄球僵尸", meta: "9700 头盔 · 2 倍速 · 践踏", desc: "头盔提升至 9700 血（破盔前本体不受伤）、移速翻倍、免疫大嘴花直接吞噬，并会直接践踏碾压遇到的第一个植物（被高坚果反伤 200 点）。" },
         { category: "zombie", kind: "zombie", name: "舞王僵尸", meta: "1800 血 · 六混随机召唤", desc: "血量提升至 1800；每次召唤槽位按 25% 伴舞 / 25% 路障 / 20% 铁桶 / 20% 撑杆跳 / 5% 舞王 / 5% 橄榄球僵尸 破土登场。" },
         { category: "zombie", kind: "zombie", name: "雪橇车僵尸小队", meta: "45% 路障 / 44% 铁桶 / 1% 橄榄", desc: "小队每名成员随机携带 45% 路障、44% 铁桶或 1% 橄榄球头盔（队长在雪橇碎裂后生效）；携带路障/铁桶打破时会在陆地原格生成墓碑；携带橄榄球头盔下车步行时免疫灰烬与大嘴花直接吞噬（在雪橇车上时不免疫）。" },
@@ -1537,7 +1538,7 @@
         const f = MOD_FEATURES[i];
         f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
       }
-      const CURRENT_WASM_KEY = "wasm_v42";
+      const CURRENT_WASM_KEY = "wasm_v43";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
       let activeFeatureCategory = "all";
@@ -2502,7 +2503,7 @@
           if (window._pvzEngineScriptFailed) {
             throw new Error("无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试");
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261226a", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261226b", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
