@@ -765,6 +765,82 @@
             resume();
           }
         });
+
+        function isEditableElement(target) {
+          if (!target || typeof target.closest !== "function") return false;
+          if (target.closest("#undertale-canvas-container")) return false;
+          var tag = target.tagName;
+          return tag === "INPUT" || tag === "TEXTAREA" || Boolean(target.isContentEditable);
+        }
+
+        function setupGestureGuard() {
+          var blockRightGesture = function (e) {
+            if (e.button === 3 || e.button === 4) {
+              e.preventDefault();
+              e.stopPropagation();
+              return;
+            }
+            if (e.button === 1 && !isEditableElement(e.target)) {
+              e.preventDefault();
+            }
+            if (e.button === 2 && e.target && typeof e.target.closest === "function" && e.target.closest("#undertale-canvas-container")) {
+              // Prevent browser right-drag mouse gestures without stopping canvas right-click propagation.
+              e.preventDefault();
+            }
+          };
+
+          window.addEventListener("contextmenu", function (e) {
+            if (!isEditableElement(e.target)) {
+              e.preventDefault();
+            }
+          }, { capture: true, passive: false });
+
+          window.addEventListener("mousedown", blockRightGesture, { capture: true, passive: false });
+          window.addEventListener("mouseup", blockRightGesture, { capture: true, passive: false });
+          window.addEventListener("pointerdown", blockRightGesture, { capture: true, passive: false });
+          window.addEventListener("pointerup", blockRightGesture, { capture: true, passive: false });
+
+          window.addEventListener("auxclick", function (e) {
+            if (e.button === 1 || e.button === 2 || e.button === 3 || e.button === 4) {
+              e.preventDefault();
+            }
+          }, { capture: true, passive: false });
+
+          var blockRightDragMove = function (e) {
+            if ((e.buttons & 2) !== 0 && e.target && typeof e.target.closest === "function" && e.target.closest("#undertale-canvas-container")) {
+              e.preventDefault();
+            }
+          };
+          window.addEventListener("mousemove", blockRightDragMove, { capture: true, passive: false });
+          window.addEventListener("pointermove", blockRightDragMove, { capture: true, passive: false });
+
+          window.addEventListener("dragstart", function (e) {
+            if (!isEditableElement(e.target)) {
+              e.preventDefault();
+            }
+          }, { capture: true, passive: false });
+
+          if (container) {
+            container.addEventListener("selectstart", function (e) {
+              e.preventDefault();
+            }, { capture: true, passive: false });
+          }
+
+          var blockSafariGesture = function (e) {
+            e.preventDefault();
+          };
+          document.addEventListener("gesturestart", blockSafariGesture, { capture: true, passive: false });
+          document.addEventListener("gesturechange", blockSafariGesture, { capture: true, passive: false });
+          document.addEventListener("gestureend", blockSafariGesture, { capture: true, passive: false });
+
+          window.addEventListener("wheel", function (e) {
+            if (e.ctrlKey || (e.target && typeof e.target.closest === "function" && e.target.closest("#undertale-canvas-container"))) {
+              e.preventDefault();
+            }
+          }, { capture: true, passive: false });
+        }
+
+        setupGestureGuard();
       })();
     </script>
     <script>
