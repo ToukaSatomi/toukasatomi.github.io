@@ -964,7 +964,7 @@
           <button type="button" id="toggleSpeedBtn" class="back-home-btn" aria-pressed="false" title="切换全局二倍速 / 原速">
             ⚡ 二倍速：关
           </button>
-          <button type="button" id="openTrainerBtn" class="back-home-btn is-accent-rose" aria-haspopup="dialog" title="打开测试修改器（默认全关，支持血量显示、无限阳光、无冷却等）">
+          <button type="button" id="openTrainerBtn" class="back-home-btn is-accent-rose" aria-haspopup="dialog" title="打开测试修改器（默认仅开启自动收集，使用影响平衡性功能将在左下角显示 DEBUG 标记）">
             🛠 修改器
           </button>
           <button type="button" id="openFeaturesBtn" class="back-home-btn is-accent-indigo" title="查看当前 OAT 改版特性与数值调整">
@@ -1118,7 +1118,7 @@
 
       <div class="trainer-section">
         <div class="trainer-section-title">
-          <span>实时开关（11 项 · 默认全关）</span>
+          <span>实时开关（11 项 · 默认仅自动收集开启）</span>
         </div>
         <div class="trainer-toggle-grid" id="trainerToggleGrid">
           <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="0">
@@ -1149,10 +1149,10 @@
             </span>
             <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
           </button>
-          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="4">
+          <button type="button" class="trainer-toggle-btn is-on" role="switch" aria-checked="true" data-flag-bit="4">
             <span class="trainer-toggle-text">
               <strong>🧲 自动收集</strong>
-              <span>自动拾取阳光、银币、金币与钻石</span>
+              <span>自动拾取阳光、银币、金币与钻石（默认开启，不触发 DEBUG 标记）</span>
             </span>
             <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
           </button>
@@ -1264,9 +1264,9 @@
       </div>
 
       <div class="level-modal-footer">
-        <span class="level-selection-summary" id="trainerActiveSummary">当前已开启 0 / 11 项（默认全关）</span>
+        <span class="level-selection-summary" id="trainerActiveSummary">当前已开启 1 / 11 项（默认仅自动收集开启）</span>
         <div class="top-action-group">
-          <button type="button" id="trainerResetAllBtn" class="back-home-btn">↺ 一键全关</button>
+          <button type="button" id="trainerResetAllBtn" class="back-home-btn">↺ 恢复默认（保自动收集）</button>
           <button type="button" id="doneTrainerModalBtn" class="back-home-btn is-primary">关闭</button>
         </div>
       </div>
@@ -1393,7 +1393,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261226b" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261227a async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1472,7 +1472,7 @@
       const MOD_FEATURES = [
         { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与快速冷却", meta: "香蒲 30s · Wither_melon 60s · 其余 10s", desc: "移除全部紫卡的前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；香蒲为 30s 冷却，二周目紫卡 Wither_melon 为 60s 冷却，其余 7 张紫卡统一为 10s 冷却，图鉴同步显示对应冷却。" },
         { category: "zombie", kind: "system", name: "全局材质 · 江南游戏 PVZ2PAK 完结版", meta: "PvZ2 风格高清贴图 & 粒子音效", desc: "整包替换为江南游戏 PVZ2PAK 完结版（2020.7）材质、字体、动画粒子与音效资源，并补全 GOTY 兼容资源清单。" },
-        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档、伤害跳字、二倍速与修改器", meta: "小25 / 普50 / 大75 · 泰拉瑞亚风伤害数字", desc: "调整阳光面值与掉落体系；植物命中僵尸时弹出醒目的 5 档分级描边泰拉瑞亚风格伤害数字（杨桃等高频伤害逐发弹出 1/3 并允许自然叠压，5 档环形缓冲池上限 408，可在修改器中随时隐藏）；网页顶部支持二倍速、特性表与默认全关的 11 项测试修改器（魅惑僵尸召唤改为从左侧出击）。" },
+        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档、伤害跳字、二倍速与修改器", meta: "小25 / 普50 / 大75 · 加大号伤害数字 · DEBUG 标记", desc: "调整阳光面值与掉落体系；植物命中僵尸时弹出更大更清晰的 5 档分级描边泰拉瑞亚风格伤害数字（最高 28px，杨桃高频伤害单阴影优化，环形缓冲池上限 408，可在修改器中隐藏）；网页顶部支持二倍速、特性表与 11 项测试修改器（默认开启自动收集，不触发标记）；本关内若启用或触发任何影响平衡性的修改功能，左下角会持续显示多层次环绕拖尾、彩虹呼吸光效的 DEBUG 字样。" },
         { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
         { category: "zombie", kind: "system", name: "多页植物图鉴 / 僵尸图鉴 / 选卡 & 模仿者全植物翻页", meta: "支持 2 面及以上动态扩展 · 模仿者支持紫卡与新卡", desc: "为植物图鉴、僵尸图鉴、选卡界面与模仿者弹窗新增多页翻页控制（不遮挡标题，清晰显示 PREV PAGE / NEXT PAGE 与页码，支持方向键翻页）；通关冒险模式后解锁第二面新植物（Explode-o-nut 爆炸坚果、Giant Wall-nut 大坚果、Reverse Repeater 倒双发、Sprout 发芽、Wither_melon 凋零瓜）；模仿者可模仿包括紫卡升级植物与二周目新卡在内的全部植物。" },
         { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 稀疏关卡增援", meta: "低波次/稀疏小游戏加量 · 保龄球独立血量", desc: "回调至 Beta 版密集出怪预算（突破单波 50 上限，第一小波 4.5s 来袭）；第一大关、第二大关每一关的第一大波及以前（含 2-5）与 5-5 保持上一版出怪节奏，第二大关第一大波之后及第三～五大关低波次抬底，为植物僵尸 1/2、空袭、冰车雪橇、重力/星光/种子雨/老虎机/墓碑危机、黑夜暴风雨小游戏、坚不可摧、锤僵尸小游戏（含终波 2 倍墓碑出怪）、跳跳/快跑/宝石迷阵及普通生存补足偏少出怪；坚果保龄球模式内读报（270+150）、橄榄（270+1400）、铁门（270+1100，移除铁桶）、舞王（500）采用保龄球专用低血量，仅对保龄球生效。" },
@@ -1520,7 +1520,8 @@
         { category: "zombie", kind: "zombie", name: "普通僵尸群速光环 & 旗帜僵尸", meta: "全图移速光环 · 在场全体免控", desc: "场上每存在普通系僵尸，全体普僵移速倍数为 (2 + 场上普僵数) / 3；旗帜僵尸在场时额外令全场所有僵尸乘 1.5 倍速，并令全体僵尸实时免疫及解除冰冻、减速、黄油定身、大喷击退、大蒜换道与魅惑等控制效果。" },
         { category: "zombie", kind: "zombie", name: "读报僵尸", meta: "3600 本体 · 临界 90 · 破报免伤", desc: "本体血量提升至 3600（断头临界值仍为 90），破报前本体免疫所有伤害（不会被灰烬秒杀），破报后以 Beta 版高速狂暴冲刺并碾压植物。" },
         { category: "zombie", kind: "zombie", name: "铁栅门僵尸", meta: "铁桶 + 不可破铁门", desc: "自带 1100 血铁桶（可触发铁桶墓碑生成机制）与高达 2000 万血的几乎不可摧毁铁栅门，惧怕穿透/磁力菇与后方攻击。" },
-        { category: "zombie", kind: "zombie", name: "撑杆 / 潜水 / 跳跳", meta: "全员速度翻倍", desc: "撑杆跳（越过整段连续植物且跳前后全段 2 倍速）、潜水僵尸（陆地与水下均 2 倍速）与跳跳僵尸（全段 2 倍速）均获得翻倍机动。" },
+        { category: "zombie", kind: "zombie", name: "撑杆 / 跳跳", meta: "全员速度翻倍", desc: "撑杆跳（越过整段连续植物且跳前后全段 2 倍速）与跳跳僵尸（全段 2 倍速）均获得翻倍机动。" },
+        { category: "zombie", kind: "zombie", name: "潜水僵尸 & 泳池路障/铁桶（水路强化）", meta: "450 血 · 潜拽孤株 · 二次潜冲 · 破甲援兵", desc: "潜水僵尸本体提升至 450 血并维持 2 倍速：潜行遇到无南瓜保护的空睡莲或水兵菇时直接水下拖沉秒拔而不露头；露头啃咬首次跌至 70% 与 35% 血量时各自解除冰冻/黄油并触发水下潜冲突进（1.8× 游速持续 0.35s，可穿过普通水植，但会被高坚果/大坚果拦截且惧怕缠绕水草）。泳池内路障/铁桶僵尸在非致命破甲时（水面无法生成墓碑），会在原格溅水召唤援兵（破路障招鸭子救生圈普僵、破铁桶招潜水僵尸）；海豚骑士保持不变。" },
         { category: "zombie", kind: "zombie", name: "冰车僵尸", meta: "1.5 倍速 · 铁桶 · 后排免伤光环", desc: "车速与轮速回调为原版 1.5 倍；驾驶员佩戴 1100 血铁桶（同样响应磁力菇吸附与打破时陆地原格生成墓碑特性，地刺/地刺王爆胎不生墓碑）。令同行位于其后方（普通僵尸按左侧大于冰车左侧判定；冰车仅在左侧严格大于前车右侧时判定）的所有僵尸免疫一切伤害与机制秒杀（含灰烬、大嘴花、海草、黑洞、吹飞与地刺等，小推车除外）；减速、黄油、大蒜换道与魅惑等非伤害控制仍照常生效。" },
         { category: "zombie", kind: "zombie", name: "海豚骑士僵尸", meta: "速度翻倍 · 无限跳过植物", desc: "岸上步行与水下骑乘速度全面翻倍，且在泳池中可无限次跃过水中植物而不丢失海豚，仅会被高坚果半空拦截坠落。" },
         { category: "zombie", kind: "zombie", name: "扶梯僵尸", meta: "无限次搭梯", desc: "在坚果/高坚果/南瓜格放置梯子后保留手中梯子防具并继续携带前行，只要梯子未被破坏或磁力菇吸走即可一路无限次搭梯翻越。" },
@@ -1538,7 +1539,7 @@
         const f = MOD_FEATURES[i];
         f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
       }
-      const CURRENT_WASM_KEY = "wasm_v43";
+      const CURRENT_WASM_KEY = "wasm_v44";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
       let activeFeatureCategory = "all";
@@ -2503,7 +2504,7 @@
           if (window._pvzEngineScriptFailed) {
             throw new Error("无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试");
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261226b", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261227a", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
           const mainPakBytes = await fetchBinaryWithIdbCache(
@@ -2963,7 +2964,9 @@
 
       applySpeedMultiplier(loadSpeedPreference(), false);
 
-      window._pvzTrainerFlags = 0;
+      const DEFAULT_TRAINER_FLAGS = (1 << 4);
+      const BALANCE_TRAINER_MASK = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8);
+      window._pvzTrainerFlags = DEFAULT_TRAINER_FLAGS;
       window._pvzTrainerCmdQueue = [];
       const trainerToggleBtns = trainerToggleGrid ? trainerToggleGrid.querySelectorAll(".trainer-toggle-btn") : [];
       const trainerTotalCount = trainerToggleBtns.length;
@@ -2971,6 +2974,16 @@
       function countActiveTrainerFlags() {
         let count = 0;
         const mask = window._pvzTrainerFlags | 0;
+        for (let i = 0; i < trainerTotalCount; i++) {
+          const bit = Number(trainerToggleBtns[i].dataset.flagBit);
+          if ((mask & (1 << bit)) !== 0) count++;
+        }
+        return count;
+      }
+
+      function countExtraTrainerFlags() {
+        let count = 0;
+        const mask = (window._pvzTrainerFlags | 0) & ~DEFAULT_TRAINER_FLAGS;
         for (let i = 0; i < trainerTotalCount; i++) {
           const bit = Number(trainerToggleBtns[i].dataset.flagBit);
           if ((mask & (1 << bit)) !== 0) count++;
@@ -2988,17 +3001,19 @@
           btn.setAttribute("aria-checked", isOn ? "true" : "false");
         }
         const activeCount = countActiveTrainerFlags();
-        const isActive = activeCount > 0;
+        const extraCount = countExtraTrainerFlags();
+        const isBalanceActive = (mask & BALANCE_TRAINER_MASK) !== 0;
+        const isExtraActive = extraCount > 0;
         if (openTrainerBtn) {
-          openTrainerBtn.textContent = isActive ? ("🛠 修改器 (" + activeCount + ")") : "🛠 修改器";
-          openTrainerBtn.classList.toggle("is-trainer-active", isActive);
+          openTrainerBtn.textContent = isExtraActive ? ("🛠 修改器 (+" + extraCount + ")") : "🛠 修改器";
+          openTrainerBtn.classList.toggle("is-trainer-active", isBalanceActive);
         }
         if (fsTrainerBtn) {
-          fsTrainerBtn.textContent = isActive ? ("🛠 修改器 (" + activeCount + ")") : "🛠 修改器";
-          fsTrainerBtn.classList.toggle("is-trainer-active", isActive);
+          fsTrainerBtn.textContent = isExtraActive ? ("🛠 修改器 (+" + extraCount + ")") : "🛠 修改器";
+          fsTrainerBtn.classList.toggle("is-trainer-active", isBalanceActive);
         }
         if (trainerActiveSummary) {
-          trainerActiveSummary.textContent = "当前已开启 " + activeCount + " / " + trainerTotalCount + " 项" + (isActive ? "" : "（默认全关）");
+          trainerActiveSummary.textContent = "当前已开启 " + activeCount + " / " + trainerTotalCount + " 项" + (isExtraActive ? (isBalanceActive ? "（已启用平衡性修改，关卡左下角将显示 DEBUG）" : "") : "（默认仅自动收集开启）");
         }
       }
 
@@ -3068,9 +3083,9 @@
       }
       if (trainerResetAllBtn) {
         trainerResetAllBtn.addEventListener("click", function () {
-          window._pvzTrainerFlags = 0;
+          window._pvzTrainerFlags = DEFAULT_TRAINER_FLAGS;
           syncTrainerUi();
-          showToast("已关闭全部修改器开关");
+          showToast("已恢复默认（保留自动收集开启）");
         });
       }
       if (trainerSpawnZombieBtn) {
