@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#eef4fa" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>植物大战僵尸 OAT | TM_Sharweek</title>
   <meta name="post-title" content="植物大战僵尸 OAT" />
   <meta name="description" content="PvZ-Portable WebAssembly 网页版：自动装载 PVZOAT 素材，全植物/全模式及全商店（除钉耙外）解锁，支持冒险模式一/二周目选关" />
@@ -1018,6 +1019,9 @@
           </button>
         </div>
       </section>
+      <p style="margin: 0; padding: 4px 8px 0; font-size: 0.72rem; line-height: 1.5; color: #64748b; text-align: center; opacity: 0.85;">
+        仅供个人技术研究与学习交流，禁止用于任何商业用途；相关作品版权归原作者所有，如有侵权请联系 tm.sharweek@gmail.com 删除。
+      </p>
     </div>
   </main>
 
@@ -2507,24 +2511,46 @@
           const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261227c", "WASM 核心", 5, 18);
           window._resolveWasmBytes(wasmBytes);
 
+          const DEFAULT_PVZ_ASSET_BASE = "https://assets.sharweek.top/p";
+          const pvzParams = new URLSearchParams(window.location.search);
+          const pvzAssetBase = (pvzParams.get("asset_base") || DEFAULT_PVZ_ASSET_BASE).replace(/\/+$/, "");
+          const useLocalPvzAssets = pvzAssetBase === "local";
+
           const mainPakBytes = await fetchBinaryWithIdbCache(
             assetDb,
             CURRENT_PAK_KEY,
-            [
-              "./assets/main.pak.part01.bin?v=20261208b",
-              "./assets/main.pak.part02.bin?v=20261208b",
-              "./assets/main.pak.part03.bin?v=20261208b",
-              "./assets/main.pak.part04.bin?v=20261208b",
-              "./assets/main.pak.part05.bin?v=20261208b",
-              "./assets/main.pak.part06.bin?v=20261208b",
-              "./assets/main.pak.part07.bin?v=20261208b"
-            ],
+            useLocalPvzAssets
+              ? [
+                  "./assets/main.pak.part01.bin?v=20261208b",
+                  "./assets/main.pak.part02.bin?v=20261208b",
+                  "./assets/main.pak.part03.bin?v=20261208b",
+                  "./assets/main.pak.part04.bin?v=20261208b",
+                  "./assets/main.pak.part05.bin?v=20261208b",
+                  "./assets/main.pak.part06.bin?v=20261208b",
+                  "./assets/main.pak.part07.bin?v=20261208b"
+                ]
+              : [
+                  pvzAssetBase + "/c01.bin?v=20261208b",
+                  pvzAssetBase + "/c02.bin?v=20261208b",
+                  pvzAssetBase + "/c03.bin?v=20261208b",
+                  pvzAssetBase + "/c04.bin?v=20261208b",
+                  pvzAssetBase + "/c05.bin?v=20261208b",
+                  pvzAssetBase + "/c06.bin?v=20261208b",
+                  pvzAssetBase + "/c07.bin?v=20261208b"
+                ],
             "PVZ2PAK 主资源包",
             23,
             45,
             97100880
           );
-          const zipBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_ZIP_KEY, "./assets/pvz_assets.zip?v=20261220a", "PVZ2PAK 骨骼配置包", 68, 12);
+          const zipBytes = await fetchBinaryWithIdbCache(
+            assetDb,
+            CURRENT_ZIP_KEY,
+            useLocalPvzAssets ? "./assets/pvz_assets.zip?v=20261220a" : pvzAssetBase + "/c08.bin?v=20261220a",
+            "PVZ2PAK 骨骼配置包",
+            68,
+            12
+          );
 
           setBootState("正在启动 WebAssembly 运行时…", "等待核心引擎就绪", 82);
           await window.moduleReadyPromise;

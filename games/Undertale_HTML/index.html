@@ -6,6 +6,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
     <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#eef4fa" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>传说之下 Undertale | TM_Sharweek</title>
     <meta name="post-title" content="传说之下 Undertale" />
     <meta name="description" content="浏览器版 Undertale（基于 Undertale-HTML）：像素风剧情 RPG，支持键盘与触屏操作" />
@@ -453,6 +454,9 @@
             </div>
           </div>
         </section>
+        <p style="margin: 0; padding: 4px 8px 0; font-size: 0.72rem; line-height: 1.5; color: #64748b; text-align: center; opacity: 0.85;">
+          仅供个人技术研究与学习交流，禁止用于任何商业用途；相关作品版权归原作者所有，如有侵权请联系 tm.sharweek@gmail.com 删除。
+        </p>
       </div>
     </main>
 
@@ -864,10 +868,33 @@
           });
       }
 
+      const DEFAULT_UT_ASSET_BASE = "https://assets.sharweek.top";
+      const utParams = new URLSearchParams(window.location.search);
+      const utAssetBase = (utParams.get("asset_base") || DEFAULT_UT_ASSET_BASE).replace(/\/+$/, "");
+      const useLocalUtAssets = utAssetBase === "local";
+      const UT_AUDIO_MAP = {"mus_alphysfix.ogg":"u/a001.ogg","mus_amalgam.ogg":"u/a002.ogg","mus_ambientwater.ogg":"u/a003.ogg","mus_anothermedium.ogg":"u/a004.ogg","mus_bad.ogg":"u/a005.ogg","mus_barrier.ogg":"u/a006.ogg","mus_battle1.ogg":"u/a007.ogg","mus_battle2.ogg":"u/a008.ogg","mus_bergentruckung.ogg":"u/a009.ogg","mus_bgflamea.ogg":"u/a010.ogg","mus_birdnoise.ogg":"u/a011.ogg","mus_birdsong.ogg":"u/a012.ogg","mus_boss1.ogg":"u/a013.ogg","mus_cast_1.ogg":"u/a014.ogg","mus_cast_2.ogg":"u/a015.ogg","mus_cast_3.ogg":"u/a016.ogg","mus_cast_4.ogg":"u/a017.ogg","mus_cast_5.ogg":"u/a018.ogg","mus_cast_6.ogg":"u/a019.ogg","mus_cast_7.ogg":"u/a020.ogg","mus_chokedup.ogg":"u/a021.ogg","mus_churchbell.ogg":"u/a022.ogg","mus_computer.ogg":"u/a023.ogg","mus_confession.ogg":"u/a024.ogg","mus_coolbeat.ogg":"u/a025.ogg","mus_core.ogg":"u/a026.ogg","mus_core_ambience.ogg":"u/a027.ogg","mus_coretransition.ogg":"u/a028.ogg","mus_creepy_ambience.ogg":"u/a029.ogg","mus_crickets.ogg":"u/a030.ogg","mus_cymbal.ogg":"u/a031.ogg","mus_dance_of_dog.ogg":"u/a032.ogg","mus_date.ogg":"u/a033.ogg","mus_date_fight.ogg":"u/a034.ogg","mus_date_tense.ogg":"u/a035.ogg","mus_deeploop2.ogg":"u/a036.ogg","mus_disturbing.ogg":"u/a037.ogg","mus_dogappear.ogg":"u/a038.ogg","mus_dogmeander.ogg":"u/a039.ogg","mus_dogroom.ogg":"u/a040.ogg","mus_dogshrine_1.ogg":"u/a041.ogg","mus_dogshrine_2.ogg":"u/a042.ogg","mus_dogshrine_xbox.ogg":"u/a043.ogg","mus_dogsong.ogg":"u/a044.ogg","mus_dontgiveup.ogg":"u/a045.ogg","mus_doorclose.ogg":"u/a046.ogg","mus_dooropen.ogg":"u/a047.ogg","mus_drone.ogg":"u/a048.ogg","mus_dummybattle.ogg":"u/a049.ogg","mus_dununnn.ogg":"u/a050.ogg","mus_elevator.ogg":"u/a051.ogg","mus_elevator_last.ogg":"u/a052.ogg","mus_endarea_parta.ogg":"u/a053.ogg","mus_endarea_partb.ogg":"u/a054.ogg","mus_endingexcerpt1.ogg":"u/a055.ogg","mus_endingexcerpt2.ogg":"u/a056.ogg","mus_express_myself.ogg":"u/a057.ogg","mus_f_6s_1.ogg":"u/a058.ogg","mus_f_6s_2.ogg":"u/a059.ogg","mus_f_6s_3.ogg":"u/a060.ogg","mus_f_6s_4.ogg":"u/a061.ogg","mus_f_6s_5.ogg":"u/a062.ogg","mus_f_6s_6.ogg":"u/a063.ogg","mus_f_alarm.ogg":"u/a064.ogg","mus_f_destroyed.ogg":"u/a065.ogg","mus_f_destroyed2.ogg":"u/a066.ogg","mus_f_destroyed3.ogg":"u/a067.ogg","mus_f_finale_1.ogg":"u/a068.ogg","mus_f_finale_1_l.ogg":"u/a069.ogg","mus_f_finale_2.ogg":"u/a070.ogg","mus_f_finale_3.ogg":"u/a071.ogg","mus_f_intro.ogg":"u/a072.ogg","mus_f_newlaugh.ogg":"u/a073.ogg","mus_f_newlaugh_low.ogg":"u/a074.ogg","mus_f_part1.ogg":"u/a075.ogg","mus_f_part2.ogg":"u/a076.ogg","mus_f_part3.ogg":"u/a077.ogg","mus_f_saved.ogg":"u/a078.ogg","mus_f_wind1.ogg":"u/a079.ogg","mus_f_wind2.ogg":"u/a080.ogg","mus_fallendown2.ogg":"u/a081.ogg","mus_fearsting.ogg":"u/a082.ogg","mus_flowey.ogg":"u/a083.ogg","mus_gameover.ogg":"u/a084.ogg","mus_ghostbattle.ogg":"u/a085.ogg","mus_harpnoise.ogg":"u/a086.ogg","mus_hereweare.ogg":"u/a087.ogg","mus_hotel.ogg":"u/a088.ogg","mus_hotel_battle.ogg":"u/a089.ogg","mus_house1.ogg":"u/a090.ogg","mus_house2.ogg":"u/a091.ogg","mus_intronoise.ogg":"u/a092.ogg","mus_kingdescription.ogg":"u/a093.ogg","mus_lab.ogg":"u/a094.ogg","mus_leave.ogg":"u/a095.ogg","mus_menu0.ogg":"u/a096.ogg","mus_menu1.ogg":"u/a097.ogg","mus_menu2.ogg":"u/a098.ogg","mus_menu3.ogg":"u/a099.ogg","mus_menu4.ogg":"u/a100.ogg","mus_menu5.ogg":"u/a101.ogg","mus_menu6.ogg":"u/a102.ogg","mus_mett_applause.ogg":"u/a103.ogg","mus_mett_cheer.ogg":"u/a104.ogg","mus_mettafly.ogg":"u/a105.ogg","mus_mettaton_ex.ogg":"u/a106.ogg","mus_mettaton_neo.ogg":"u/a107.ogg","mus_mettaton_pretransform.ogg":"u/a108.ogg","mus_mettatonbattle.ogg":"u/a109.ogg","mus_mettmusical1.ogg":"u/a110.ogg","mus_mettmusical2.ogg":"u/a111.ogg","mus_mettmusical3.ogg":"u/a112.ogg","mus_mettmusical4.ogg":"u/a113.ogg","mus_mettsad.ogg":"u/a114.ogg","mus_mode.ogg":"u/a115.ogg","mus_mtgameshow.ogg":"u/a116.ogg","mus_muscle.ogg":"u/a117.ogg","mus_musicbox.ogg":"u/a118.ogg","mus_myemeow.ogg":"u/a119.ogg","mus_mysteriousroom2.ogg":"u/a120.ogg","mus_mystery.ogg":"u/a121.ogg","mus_napstachords.ogg":"u/a122.ogg","mus_napstahouse.ogg":"u/a123.ogg","mus_news.ogg":"u/a124.ogg","mus_news_battle.ogg":"u/a125.ogg","mus_ohyes.ogg":"u/a126.ogg","mus_oogloop.ogg":"u/a127.ogg","mus_operatile.ogg":"u/a128.ogg","mus_options_fall.ogg":"u/a129.ogg","mus_options_summer.ogg":"u/a130.ogg","mus_options_winter.ogg":"u/a131.ogg","mus_papyrus.ogg":"u/a132.ogg","mus_papyrusboss.ogg":"u/a133.ogg","mus_piano.ogg":"u/a134.ogg","mus_prebattle1.ogg":"u/a135.ogg","mus_predummy.ogg":"u/a136.ogg","mus_race.ogg":"u/a137.ogg","mus_rain.ogg":"u/a138.ogg","mus_rain_deep.ogg":"u/a139.ogg","mus_repeat_1.ogg":"u/a140.ogg","mus_repeat_2.ogg":"u/a141.ogg","mus_reunited.ogg":"u/a142.ogg","mus_rimshot.ogg":"u/a143.ogg","mus_ruins.ogg":"u/a144.ogg","mus_ruinspiano.ogg":"u/a145.ogg","mus_sansdate.ogg":"u/a146.ogg","mus_sfx_a_grab.ogg":"u/a147.ogg","mus_sfx_chainsaw.ogg":"u/a148.ogg","mus_sfx_hypergoner_charge.ogg":"u/a149.ogg","mus_sfx_hypergoner_laugh.ogg":"u/a150.ogg","mus_sfx_rainbowbeam_hold.ogg":"u/a151.ogg","mus_shop.ogg":"u/a152.ogg","mus_sigh_of_dog.ogg":"u/a153.ogg","mus_silence.ogg":"u/a154.ogg","mus_smallshock.ogg":"u/a155.ogg","mus_smile.ogg":"u/a156.ogg","mus_snoresymphony.ogg":"u/a157.ogg","mus_snowwalk.ogg":"u/a158.ogg","mus_snowy.ogg":"u/a159.ogg","mus_spider.ogg":"u/a160.ogg","mus_spoopy.ogg":"u/a161.ogg","mus_spoopy_holiday.ogg":"u/a162.ogg","mus_spoopy_wave.ogg":"u/a163.ogg","mus_st_happytown.ogg":"u/a164.ogg","mus_st_him.ogg":"u/a165.ogg","mus_st_meatfactory.ogg":"u/a166.ogg","mus_st_troubledingle.ogg":"u/a167.ogg","mus_star.ogg":"u/a168.ogg","mus_sticksnap.ogg":"u/a169.ogg","mus_story.ogg":"u/a170.ogg","mus_story_stuck.ogg":"u/a171.ogg","mus_temshop.ogg":"u/a172.ogg","mus_temvillage.ogg":"u/a173.ogg","mus_tension.ogg":"u/a174.ogg","mus_tone2.ogg":"u/a175.ogg","mus_tone3.ogg":"u/a176.ogg","mus_toomuch.ogg":"u/a177.ogg","mus_toriel.ogg":"u/a178.ogg","mus_town.ogg":"u/a179.ogg","mus_tv.ogg":"u/a180.ogg","mus_undyneboss.ogg":"u/a181.ogg","mus_undynefast.ogg":"u/a182.ogg","mus_undynepiano.ogg":"u/a183.ogg","mus_undynescary.ogg":"u/a184.ogg","mus_undynetheme.ogg":"u/a185.ogg","mus_undynetruetheme.ogg":"u/a186.ogg","mus_vsasgore.ogg":"u/a187.ogg","mus_waterfall.ogg":"u/a188.ogg","mus_waterquiet.ogg":"u/a189.ogg","mus_wawa.ogg":"u/a190.ogg","mus_whoopee.ogg":"u/a191.ogg","mus_wind.ogg":"u/a192.ogg","mus_woofenstein.ogg":"u/a193.ogg","mus_woofenstein_loop.ogg":"u/a194.ogg","mus_wrongnumbersong.ogg":"u/a195.ogg","mus_wrongworld.ogg":"u/a196.ogg","mus_x_undyne.ogg":"u/a197.ogg","mus_x_undyne_pre.ogg":"u/a198.ogg","mus_xpart.ogg":"u/a199.ogg","mus_xpart_2.ogg":"u/a200.ogg","mus_xpart_a.ogg":"u/a201.ogg","mus_xpart_b.ogg":"u/a202.ogg","mus_xpart_back.ogg":"u/a203.ogg","mus_yourbestfriend_3.ogg":"u/a204.ogg","mus_z_ending.ogg":"u/a205.ogg","mus_zz_megalovania.ogg":"u/a206.ogg","mus_zzz_c.ogg":"u/a207.ogg","mus_zzz_c2.ogg":"u/a208.ogg","snd_ballchime.ogg":"u/a209.ogg","snd_curtgunshot.ogg":"u/a210.ogg","snd_mushroomdance.ogg":"u/a211.ogg"};
+      function rewriteUtAssetUrl(rawUrl) {
+          if (typeof rawUrl !== "string") return rawUrl;
+          if (rawUrl.includes("game.unx")) return window.gameUnxUrl;
+          if (useLocalUtAssets) return rawUrl;
+          try {
+              const clean = rawUrl.split("?")[0].split("#")[0];
+              const base = clean.substring(clean.lastIndexOf("/") + 1);
+              if (Object.prototype.hasOwnProperty.call(UT_AUDIO_MAP, base)) {
+                  return utAssetBase + "/" + UT_AUDIO_MAP[base];
+              }
+          } catch (e) {}
+          return rawUrl;
+      }
+
       function getParts(file, start, end) {
           let parts = [];
           for (let i = start; i <= end; i++) {
-              parts.push(file + ".part" + i);
+              if (useLocalUtAssets) {
+                  parts.push(file + ".part" + i);
+              } else {
+                  parts.push(utAssetBase + "/u/d" + String(i).padStart(2, "0") + ".bin");
+              }
           }
           return parts;
       }
@@ -877,24 +904,24 @@
 
           const originalFetch = window.fetch;
           window.fetch = async function (...args) {
-              let [url, options] = args;
-              if (typeof url === 'string' && url.includes("game.unx")) {
-                  console.log("fetch:", url);
-                  url = window.gameUnxUrl;
-              } else if (url instanceof Request && url.url.includes("game.unx")) {
-                  console.log("fetch request:", url.url);
-                  url = new Request(window.gameUnxUrl, url);
+              let [input, options] = args;
+              if (typeof input === "string") {
+                  input = rewriteUtAssetUrl(input);
+              } else if (input instanceof URL) {
+                  const rewritten = rewriteUtAssetUrl(input.toString());
+                  if (rewritten !== input.toString()) input = rewritten;
+              } else if (input instanceof Request) {
+                  const rewritten = rewriteUtAssetUrl(input.url);
+                  if (rewritten !== input.url) input = new Request(rewritten, input);
               }
-              return originalFetch.call(this, url, options);
+              return originalFetch.call(this, input, options);
           };
 
           const originalOpen = XMLHttpRequest.prototype.open;
-          XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-              if (url.includes("game.unx")) {
-                  console.log("XHR:", url);
-                  url = window.gameUnxUrl;
-              }
-              return originalOpen.call(this, method, url, ...rest);
+          XMLHttpRequest.prototype.open = function (method, reqUrl, ...rest) {
+              const urlStr = typeof reqUrl === "string" ? reqUrl : (reqUrl && typeof reqUrl.toString === "function" ? reqUrl.toString() : reqUrl);
+              const finalUrl = typeof urlStr === "string" ? rewriteUtAssetUrl(urlStr) : reqUrl;
+              return originalOpen.call(this, method, finalUrl, ...rest);
           };
           let index = document.createElement("script");
           index.src = "index.js";

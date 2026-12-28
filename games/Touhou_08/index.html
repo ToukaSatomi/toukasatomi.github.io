@@ -7,6 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#eef4fa" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
   <title>东方永夜抄 ~ Imperishable Night | TM_Sharweek</title>
   <meta name="post-title" content="东方永夜抄 · th08" />
   <meta name="description" content="Touhou 08（th08-rs）WebAssembly 完整网页版：全剧情/Extra/129+符卡练习/音乐室，简体中文汉化，内置可开关的纯鼠标操控与流式 BGM 按需加载" />
@@ -721,6 +722,9 @@
           </button>
         </div>
       </section>
+      <p style="margin: 0; padding: 4px 8px 0; font-size: 0.72rem; line-height: 1.5; color: #64748b; text-align: center; opacity: 0.85;">
+        仅供个人技术研究与学习交流，禁止用于任何商业用途；相关作品版权归原作者所有，如有侵权请联系 tm.sharweek@gmail.com 删除。
+      </p>
     </div>
   </main>
 
@@ -803,6 +807,22 @@
     const ENGINE_LAYOUT =
       "L:move,0.5,0.5,1,1,0,1;stick,0.1,0.7,24,24,0,0;shot,0.9,0.7,15,15,0,0;bomb,0.9,0.4,11,11,0,0;focus,0.8,0.9,12,12,0,0;auto,0.8,0.5,8,8,0,0;skip,0.8,0.1,8,8,0,0;pause,0.9,0.1,8,8,0,0;menu,0.1,0.1,8,8,0,0|" +
       "P:move,0.5,0.5,1,1,0,1;stick,0.2,0.8,24,24,0,0;shot,0.8,0.8,15,15,0,0;bomb,0.8,0.7,11,11,0,0;focus,0.6,0.9,12,12,0,0;auto,0.6,0.8,8,8,0,0;skip,0.7,0.1,8,8,0,0;pause,0.9,0.1,8,8,0,0;menu,0.1,0.1,8,8,0,0";
+
+    const DEFAULT_TH08_ASSET_BASE = "https://assets.sharweek.top";
+    const th08Params = new URLSearchParams(window.location.search);
+    const th08AssetBase = (th08Params.get("asset_base") || DEFAULT_TH08_ASSET_BASE).replace(/\/+$/, "");
+    function resolveTh08AssetUrl(partName, ver) {
+      const q = `?v=${encodeURIComponent(ver)}`;
+      if (th08AssetBase === "local") {
+        if (partName === "t/l01.bin") return `./assets/cn-pack.zip${q}`;
+        const dm = /^t\/d(\d+)\.bin$/.exec(partName);
+        if (dm) return `./assets/th08.dat.part${dm[1]}.bin${q}`;
+        const bm = /^t\/b(\d+)\.bin$/.exec(partName);
+        if (bm) return `./assets/thbgm.dat.part${bm[1]}.bin${q}`;
+        return `./${partName}${q}`;
+      }
+      return `${th08AssetBase}/${partName.replace(/^\/+/, "")}${q}`;
+    }
 
     const __th08Diag = (window.__th08Diag = {
       keyDispatches: 0,
@@ -1230,7 +1250,7 @@
             bgmStatusPill.classList.add("is-buffering");
           }
 
-          const url = `./${partMeta.name}?v=${encodeURIComponent(this.#version)}`;
+          const url = resolveTh08AssetUrl(partMeta.name, this.#version);
           let lastErr = null;
           for (let attempt = 1; attempt <= 3; attempt++) {
             try {
@@ -2089,7 +2109,7 @@
         const cnPackBytes = await fetchBinaryWithIdbCache(
           assetDb,
           `th08_cnpack_${cnVer}`,
-          `./${manifest.cnPack.name}?v=${encodeURIComponent(cnVer)}`,
+          resolveTh08AssetUrl(manifest.cnPack.name, cnVer),
           "简体中文汉化包",
           30,
           6,
@@ -2099,7 +2119,7 @@
         setBootState("正在挂载简体中文语言包…", "写入浏览器 OPFS 存储", 38);
         await writeCnPackToOpfs(cnPackBytes);
 
-        const datUrls = manifest.dat.parts.map((p) => `./${p.name}?v=${encodeURIComponent(datVer)}`);
+        const datUrls = manifest.dat.parts.map((p) => resolveTh08AssetUrl(p.name, datVer));
         const datBytes = await fetchBinaryWithIdbCache(
           assetDb,
           `th08_dat_${datVer}`,

@@ -3,7 +3,7 @@
   "wasmSize": 11795321,
   "jsSize": 186217,
   "cnPack": {
-    "name": "assets/cn-pack.zip",
+    "name": "t/l01.bin",
     "size": 74837
   },
   "dat": {
@@ -11,15 +11,15 @@
     "totalSize": 46301078,
     "parts": [
       {
-        "name": "assets/th08.dat.part01.bin",
+        "name": "t/d01.bin",
         "size": 16777216
       },
       {
-        "name": "assets/th08.dat.part02.bin",
+        "name": "t/d02.bin",
         "size": 16777216
       },
       {
-        "name": "assets/th08.dat.part03.bin",
+        "name": "t/d03.bin",
         "size": 12746646
       }
     ]
@@ -30,435 +30,435 @@
     "chunkSize": 4194304,
     "parts": [
       {
-        "name": "assets/thbgm.dat.part001.bin",
+        "name": "t/b001.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part002.bin",
+        "name": "t/b002.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part003.bin",
+        "name": "t/b003.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part004.bin",
+        "name": "t/b004.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part005.bin",
+        "name": "t/b005.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part006.bin",
+        "name": "t/b006.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part007.bin",
+        "name": "t/b007.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part008.bin",
+        "name": "t/b008.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part009.bin",
+        "name": "t/b009.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part010.bin",
+        "name": "t/b010.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part011.bin",
+        "name": "t/b011.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part012.bin",
+        "name": "t/b012.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part013.bin",
+        "name": "t/b013.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part014.bin",
+        "name": "t/b014.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part015.bin",
+        "name": "t/b015.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part016.bin",
+        "name": "t/b016.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part017.bin",
+        "name": "t/b017.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part018.bin",
+        "name": "t/b018.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part019.bin",
+        "name": "t/b019.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part020.bin",
+        "name": "t/b020.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part021.bin",
+        "name": "t/b021.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part022.bin",
+        "name": "t/b022.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part023.bin",
+        "name": "t/b023.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part024.bin",
+        "name": "t/b024.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part025.bin",
+        "name": "t/b025.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part026.bin",
+        "name": "t/b026.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part027.bin",
+        "name": "t/b027.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part028.bin",
+        "name": "t/b028.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part029.bin",
+        "name": "t/b029.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part030.bin",
+        "name": "t/b030.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part031.bin",
+        "name": "t/b031.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part032.bin",
+        "name": "t/b032.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part033.bin",
+        "name": "t/b033.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part034.bin",
+        "name": "t/b034.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part035.bin",
+        "name": "t/b035.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part036.bin",
+        "name": "t/b036.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part037.bin",
+        "name": "t/b037.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part038.bin",
+        "name": "t/b038.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part039.bin",
+        "name": "t/b039.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part040.bin",
+        "name": "t/b040.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part041.bin",
+        "name": "t/b041.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part042.bin",
+        "name": "t/b042.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part043.bin",
+        "name": "t/b043.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part044.bin",
+        "name": "t/b044.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part045.bin",
+        "name": "t/b045.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part046.bin",
+        "name": "t/b046.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part047.bin",
+        "name": "t/b047.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part048.bin",
+        "name": "t/b048.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part049.bin",
+        "name": "t/b049.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part050.bin",
+        "name": "t/b050.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part051.bin",
+        "name": "t/b051.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part052.bin",
+        "name": "t/b052.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part053.bin",
+        "name": "t/b053.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part054.bin",
+        "name": "t/b054.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part055.bin",
+        "name": "t/b055.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part056.bin",
+        "name": "t/b056.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part057.bin",
+        "name": "t/b057.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part058.bin",
+        "name": "t/b058.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part059.bin",
+        "name": "t/b059.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part060.bin",
+        "name": "t/b060.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part061.bin",
+        "name": "t/b061.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part062.bin",
+        "name": "t/b062.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part063.bin",
+        "name": "t/b063.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part064.bin",
+        "name": "t/b064.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part065.bin",
+        "name": "t/b065.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part066.bin",
+        "name": "t/b066.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part067.bin",
+        "name": "t/b067.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part068.bin",
+        "name": "t/b068.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part069.bin",
+        "name": "t/b069.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part070.bin",
+        "name": "t/b070.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part071.bin",
+        "name": "t/b071.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part072.bin",
+        "name": "t/b072.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part073.bin",
+        "name": "t/b073.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part074.bin",
+        "name": "t/b074.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part075.bin",
+        "name": "t/b075.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part076.bin",
+        "name": "t/b076.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part077.bin",
+        "name": "t/b077.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part078.bin",
+        "name": "t/b078.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part079.bin",
+        "name": "t/b079.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part080.bin",
+        "name": "t/b080.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part081.bin",
+        "name": "t/b081.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part082.bin",
+        "name": "t/b082.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part083.bin",
+        "name": "t/b083.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part084.bin",
+        "name": "t/b084.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part085.bin",
+        "name": "t/b085.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part086.bin",
+        "name": "t/b086.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part087.bin",
+        "name": "t/b087.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part088.bin",
+        "name": "t/b088.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part089.bin",
+        "name": "t/b089.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part090.bin",
+        "name": "t/b090.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part091.bin",
+        "name": "t/b091.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part092.bin",
+        "name": "t/b092.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part093.bin",
+        "name": "t/b093.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part094.bin",
+        "name": "t/b094.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part095.bin",
+        "name": "t/b095.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part096.bin",
+        "name": "t/b096.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part097.bin",
+        "name": "t/b097.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part098.bin",
+        "name": "t/b098.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part099.bin",
+        "name": "t/b099.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part100.bin",
+        "name": "t/b100.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part101.bin",
+        "name": "t/b101.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part102.bin",
+        "name": "t/b102.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part103.bin",
+        "name": "t/b103.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part104.bin",
+        "name": "t/b104.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part105.bin",
+        "name": "t/b105.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part106.bin",
+        "name": "t/b106.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part107.bin",
+        "name": "t/b107.bin",
         "size": 4194304
       },
       {
-        "name": "assets/thbgm.dat.part108.bin",
+        "name": "t/b108.bin",
         "size": 1170496
       }
     ]

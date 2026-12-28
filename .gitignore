@@ -1,0 +1,9 @@
+# Offloaded to Cloudflare R2 (kept locally on disk, not tracked in Git)
+games/PvZ_Portable/assets/main.pak.part*.bin
+games/PvZ_Portable/assets/pvz_assets.zip
+games/Touhou_08/assets/cn-pack.zip
+games/Touhou_08/assets/th08.dat.part*.bin
+games/Touhou_08/assets/thbgm.dat.part*.bin
+games/Undertale_HTML/game.unx.part*
+games/Undertale_HTML/mus_*.ogg
+games/Undertale_HTML/snd_*.ogg
