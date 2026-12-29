@@ -1123,6 +1123,8 @@
     async function fetchBytesWithProgress(url, onProgress) {
       const resp = await fetch(url);
       if (!resp.ok) throw new Error(`HTTP ${resp.status} 下载失败: ${url}`);
+      const ct = (resp.headers.get("content-type") || "").toLowerCase();
+      if (ct.includes("text/html")) throw new Error(`资源返回了异常 HTML 页面: ${url}`);
       const contentLength = Number(resp.headers.get("content-length")) || 0;
       if (!resp.body || typeof resp.body.getReader !== "function") {
         const ab = await resp.arrayBuffer();
@@ -1256,6 +1258,8 @@
             try {
               const resp = await fetch(url);
               if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+              const ct = (resp.headers.get("content-type") || "").toLowerCase();
+              if (ct.includes("text/html")) throw new Error(`资源返回了异常 HTML 页面: ${url}`);
               const ab = await resp.arrayBuffer();
               if (ab.byteLength !== partMeta.size) {
                 throw new Error(`Chunk size mismatch ${ab.byteLength} !== ${partMeta.size}`);

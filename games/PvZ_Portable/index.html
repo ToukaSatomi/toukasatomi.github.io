@@ -1014,9 +1014,14 @@
           </div>
           <p class="pvz-boot-detail" id="bootDetail">首次加载需下载约 102 MB 游戏核心与素材并永久缓存至 IndexedDB，之后再次进入无需重新下载。</p>
           <div class="pvz-boot-error" id="bootErrorBox"></div>
-          <button type="button" id="retryBootBtn" class="back-home-btn is-primary" style="display: none;">
-            ↻ 重新装载
-          </button>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;">
+            <button type="button" id="retryBootBtn" class="back-home-btn is-primary" style="display: none;">
+              ↻ 重新装载
+            </button>
+            <button type="button" id="clearCacheRetryBtn" class="back-home-btn" style="display: none;">
+              🗑 清理资源缓存并重载
+            </button>
+          </div>
         </div>
       </section>
       <p style="margin: 0; padding: 4px 8px 0; font-size: 0.72rem; line-height: 1.5; color: #64748b; text-align: center; opacity: 0.85;">
@@ -1354,6 +1359,9 @@
           successCallback(result.instance);
         }).catch(function (err) {
           window._pvzRuntimeAborted = true;
+          if (typeof window._pvzEvictAssetKey === "function" && window._pvzCurrentWasmKey) {
+            try { window._pvzEvictAssetKey(window._pvzCurrentWasmKey); } catch (e) {}
+          }
           window._rejectModuleReady(err);
         });
         return {};
@@ -1428,6 +1436,7 @@
       const bootProgressFill = document.getElementById("bootProgressFill");
       const bootErrorBox = document.getElementById("bootErrorBox");
       const retryBootBtn = document.getElementById("retryBootBtn");
+      const clearCacheRetryBtn = document.getElementById("clearCacheRetryBtn");
       const canvasEl = document.getElementById("canvas");
       const canvasContainer = document.getElementById("canvas-container");
       const activeStageBadge = document.getElementById("activeStageBadge");
@@ -1546,6 +1555,7 @@
       const CURRENT_WASM_KEY = "wasm_v46";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
+      window._pvzCurrentWasmKey = CURRENT_WASM_KEY;
       let activeFeatureCategory = "all";
 
       let toastTimer = null;
@@ -2121,7 +2131,10 @@
             });
           });
           lastSyncedSavesSig = getSavesSignature();
-        })();
+        })().catch(function (err) {
+          saveFsReadyPromise = null;
+          throw err;
+        });
         return saveFsReadyPromise;
       }
 
@@ -2262,11 +2275,59 @@
         });
       }
 
-      async function fetchStreamBytes(url, onProgress) {
+      function idbDeleteBlob(db, key) {
+        return new Promise(function (resolve) {
+          if (!db) { resolve(false); return; }
+          try {
+            const tx = db.transaction(ASSET_STORE_NAME, "readwrite");
+            tx.objectStore(ASSET_STORE_NAME).delete(key);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+            tx.onabort = function () { resolve(false); };
+          } catch (err) {
+            resolve(false);
+          }
+        });
+      }
+
+      function idbClearAllBlobs(db) {
+        return new Promise(function (resolve) {
+          if (!db) { resolve(false); return; }
+          try {
+            const tx = db.transaction(ASSET_STORE_NAME, "readwrite");
+            tx.objectStore(ASSET_STORE_NAME).clear();
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+            tx.onabort = function () { resolve(false); };
+          } catch (err) {
+            resolve(false);
+          }
+        });
+      }
+
+      function hasMagicPrefix(u8, magic) {
+        if (!u8 || !magic || u8.byteLength < magic.length) return false;
+        for (let i = 0; i < magic.length; i++) {
+          if (u8[i] !== magic[i]) return false;
+        }
+        return true;
+      }
+
+      window._pvzEvictAssetKey = function (key) {
+        openAssetDb().then(function (db) {
+          return idbDeleteBlob(db, key);
+        }).catch(function () {});
+      };
+
+      async function fetchStreamBytes(url, onProgress, forceFresh) {
         const absUrl = new URL(url, window.location.href).href;
-        const resp = await fetch(absUrl);
+        const resp = await fetch(absUrl, { cache: forceFresh ? "no-store" : "default" });
         if (!resp.ok) {
           throw new Error("无法加载 " + url + " (HTTP " + resp.status + ")");
+        }
+        const ct = (resp.headers.get("content-type") || "").toLowerCase();
+        if (ct.indexOf("text/html") !== -1) {
+          throw new Error("资源返回了异常 HTML 页面（可能是旧缓存或路径失效）：" + url);
         }
 
         const total = Number(resp.headers.get("content-length")) || 0;
@@ -2295,15 +2356,26 @@
         return new Uint8Array(ab);
       }
 
-      async function fetchBinaryWithIdbCache(db, cacheKey, urlOrUrls, label, basePct, spanPct, expectedTotalBytes) {
+      async function fetchBinaryWithIdbCache(db, cacheKey, urlOrUrls, label, basePct, spanPct, expectedTotalBytes, magicBytes) {
         const cached = await idbGetBlob(db, cacheKey);
-        if (cached && cached.byteLength > 0 && (!expectedTotalBytes || cached.byteLength === expectedTotalBytes)) {
-          setBootState(
-            "命中本地缓存：" + label,
-            "已从 IndexedDB 秒速读取 (" + (cached.byteLength / 1048576).toFixed(1) + " MB)，免重新下载",
-            basePct + spanPct
-          );
-          return new Uint8Array(cached);
+        let forceFresh = false;
+        if (cached && cached.byteLength > 0) {
+          const cachedU8 = cached instanceof Uint8Array
+            ? cached
+            : new Uint8Array(cached);
+          const sizeOk = !expectedTotalBytes || cachedU8.byteLength === expectedTotalBytes;
+          const magicOk = !magicBytes || hasMagicPrefix(cachedU8, magicBytes);
+          if (sizeOk && magicOk) {
+            setBootState(
+              "命中本地缓存：" + label,
+              "已从 IndexedDB 秒速读取 (" + (cachedU8.byteLength / 1048576).toFixed(1) + " MB)，免重新下载",
+              basePct + spanPct
+            );
+            return cachedU8;
+          }
+          console.warn("[PvZ] Evicting invalid cached asset:", cacheKey, cachedU8.byteLength, "sizeOk=", sizeOk, "magicOk=", magicOk);
+          await idbDeleteBlob(db, cacheKey);
+          forceFresh = true;
         }
 
         const urls = Array.isArray(urlOrUrls) ? urlOrUrls : [urlOrUrls];
@@ -2330,7 +2402,7 @@
               mbDone + mbTotal + "（完成后将永久缓存至本地）",
               basePct + spanPct * frac
             );
-          });
+          }, forceFresh);
         }));
 
         let assembledLen = 0;
@@ -2346,6 +2418,9 @@
         for (let i = 0; i < partBuffers.length; i++) {
           resultBytes.set(partBuffers[i], offset);
           offset += partBuffers[i].byteLength;
+        }
+        if (magicBytes && !hasMagicPrefix(resultBytes, magicBytes)) {
+          throw new Error(label + " 文件头校验失败（可能下载损坏或返回了错误响应）");
         }
 
         setBootState("正在写入本地缓存：" + label + "…", "保存后下次启动免下载", basePct + spanPct);
@@ -2478,6 +2553,9 @@
         bootErrorBox.classList.remove("is-visible");
         retryBootBtn.style.display = "none";
         retryBootBtn.textContent = "↻ 重新装载";
+        if (clearCacheRetryBtn) {
+          clearCacheRetryBtn.style.display = "none";
+        }
         bootOverlay.classList.remove("is-hidden");
         setBootState("正在准备离线资源缓存…", "检查本地 IndexedDB 缓存状态", 4);
 
@@ -2488,27 +2566,46 @@
 
           const assetDb = await openAssetDb();
           if (assetDb) {
-            try {
-              const keepKeys = new Set([CURRENT_WASM_KEY, CURRENT_PAK_KEY, CURRENT_ZIP_KEY]);
-              const cleanTx = assetDb.transaction(ASSET_STORE_NAME, "readwrite");
-              const cleanStore = cleanTx.objectStore(ASSET_STORE_NAME);
-              if (typeof cleanStore.getAllKeys === "function") {
-                const keysReq = cleanStore.getAllKeys();
-                keysReq.onsuccess = function () {
-                  const keys = keysReq.result || [];
-                  for (let i = 0; i < keys.length; i++) {
-                    if (!keepKeys.has(keys[i])) {
-                      try { cleanStore.delete(keys[i]); } catch (err) {}
-                    }
+            await Promise.race([
+              new Promise(function (resolve) {
+                try {
+                  const keepKeys = new Set([CURRENT_WASM_KEY, CURRENT_PAK_KEY, CURRENT_ZIP_KEY]);
+                  const cleanTx = assetDb.transaction(ASSET_STORE_NAME, "readwrite");
+                  const cleanStore = cleanTx.objectStore(ASSET_STORE_NAME);
+                  cleanTx.oncomplete = function () { resolve(); };
+                  cleanTx.onerror = function () { resolve(); };
+                  cleanTx.onabort = function () { resolve(); };
+                  if (typeof cleanStore.getAllKeys === "function") {
+                    const keysReq = cleanStore.getAllKeys();
+                    keysReq.onsuccess = function () {
+                      const keys = keysReq.result || [];
+                      for (let i = 0; i < keys.length; i++) {
+                        if (!keepKeys.has(keys[i])) {
+                          try { cleanStore.delete(keys[i]); } catch (err) {}
+                        }
+                      }
+                    };
                   }
-                };
-              }
-            } catch (err) {}
+                } catch (err) {
+                  resolve();
+                }
+              }),
+              new Promise(function (resolve) { window.setTimeout(resolve, 2000); })
+            ]);
           }
           if (window._pvzEngineScriptFailed) {
             throw new Error("无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试");
           }
-          const wasmBytes = await fetchBinaryWithIdbCache(assetDb, CURRENT_WASM_KEY, "./pvz-portable.wasm?v=20261227c", "WASM 核心", 5, 18);
+          const wasmBytes = await fetchBinaryWithIdbCache(
+            assetDb,
+            CURRENT_WASM_KEY,
+            "./pvz-portable.wasm?v=20261227c",
+            "WASM 核心",
+            5,
+            18,
+            8221863,
+            [0x00, 0x61, 0x73, 0x6d]
+          );
           window._resolveWasmBytes(wasmBytes);
 
           const DEFAULT_PVZ_ASSET_BASE = "https://assets.sharweek.top/p";
@@ -2541,7 +2638,8 @@
             "PVZ2PAK 主资源包",
             23,
             45,
-            97100880
+            97100880,
+            [0x37, 0xbd, 0x37, 0x4d]
           );
           const zipBytes = await fetchBinaryWithIdbCache(
             assetDb,
@@ -2549,7 +2647,9 @@
             useLocalPvzAssets ? "./assets/pvz_assets.zip?v=20261220a" : pvzAssetBase + "/c08.bin?v=20261220a",
             "PVZ2PAK 骨骼配置包",
             68,
-            12
+            12,
+            2379648,
+            [0x50, 0x4b, 0x03, 0x04]
           );
 
           setBootState("正在启动 WebAssembly 运行时…", "等待核心引擎就绪", 82);
@@ -2558,7 +2658,13 @@
           setBootState("正在挂载虚拟文件系统…", "写入 PVZOAT 主资源与动画骨骼", 85);
           await ensureJsZipReady();
 
-          const zip = await JSZip.loadAsync(zipBytes);
+          let zip;
+          try {
+            zip = await JSZip.loadAsync(zipBytes);
+          } catch (zipErr) {
+            await idbDeleteBlob(assetDb, CURRENT_ZIP_KEY);
+            throw new Error("骨骼配置包解压失败，已自动清理损坏缓存，请重试：" + (zipErr && zipErr.message ? zipErr.message : String(zipErr)));
+          }
           const entries = Object.keys(zip.files).filter(function (k) {
             return !zip.files[k].dir;
           });
@@ -2663,6 +2769,9 @@
           bootErrorBox.textContent = err && err.message ? err.message : String(err);
           bootErrorBox.classList.add("is-visible");
           retryBootBtn.style.display = "";
+          if (clearCacheRetryBtn) {
+            clearCacheRetryBtn.style.display = "";
+          }
           scheduleAutoRetry();
         } finally {
           bootInFlight = false;
@@ -2856,6 +2965,9 @@
           bootErrorBox.textContent = (window._pvzStartupAlert || "(无弹窗提示，早期退出)") + "\n" + window._pvzLogs.join("\n");
           bootErrorBox.classList.add("is-visible");
           retryBootBtn.style.display = "";
+          if (clearCacheRetryBtn) {
+            clearCacheRetryBtn.style.display = "";
+          }
           return;
         }
         navigateHomeSmoothly();
@@ -3217,6 +3329,32 @@
       retryBootBtn.addEventListener("click", function () {
         triggerBootRetry();
       });
+
+      if (clearCacheRetryBtn) {
+        clearCacheRetryBtn.addEventListener("click", async function () {
+          clearAutoRetryTimer();
+          clearCacheRetryBtn.disabled = true;
+          clearCacheRetryBtn.textContent = "清理中…";
+          try {
+            if ("caches" in window) {
+              await caches.delete("pvz-oat-assets-v1").catch(function () {});
+            }
+            const db = await openAssetDb();
+            if (db) {
+              await idbClearAllBlobs(db);
+              try { db.close(); } catch (err) {}
+            }
+          } catch (err) {}
+          exitingPage = true;
+          try {
+            const nextUrl = new URL(window.location.href);
+            nextUrl.searchParams.set("_cb", String(Date.now()));
+            window.location.replace(nextUrl.toString());
+          } catch (err) {
+            window.location.reload();
+          }
+        });
+      }
 
       if (fsSpeedBtn) {
         fsSpeedBtn.addEventListener("click", function () {

@@ -1,0 +1,16 @@
+/games/PvZ_Portable/
+  Cache-Control: no-cache, no-store, must-revalidate
+/games/PvZ_Portable/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/games/PvZ_Portable/pvz-portable.js
+  Cache-Control: public, max-age=0, must-revalidate
+/games/PvZ_Portable/pvz-portable.wasm
+  Cache-Control: public, max-age=0, must-revalidate
+/games/Touhou_08/
+  Cache-Control: no-cache, no-store, must-revalidate
+/games/Touhou_08/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
+/games/Undertale_HTML/
+  Cache-Control: no-cache, no-store, must-revalidate
+/games/Undertale_HTML/index.html
+  Cache-Control: no-cache, no-store, must-revalidate
