@@ -2321,7 +2321,17 @@
 
       async function fetchStreamBytes(url, onProgress, forceFresh) {
         const absUrl = new URL(url, window.location.href).href;
-        const resp = await fetch(absUrl, { cache: forceFresh ? "no-store" : "default" });
+        let resp;
+        try {
+          resp = await fetch(absUrl, { cache: forceFresh ? "no-store" : "default" });
+        } catch (err) {
+          await new Promise(function (resolve) { window.setTimeout(resolve, 500); });
+          try {
+            resp = await fetch(absUrl, { cache: "no-store" });
+          } catch (err2) {
+            throw new Error("网络请求失败 (" + absUrl + "): " + (err2 && err2.message ? err2.message : String(err2)));
+          }
+        }
         if (!resp.ok) {
           throw new Error("无法加载 " + url + " (HTTP " + resp.status + ")");
         }
@@ -2608,7 +2618,8 @@
           );
           window._resolveWasmBytes(wasmBytes);
 
-          const DEFAULT_PVZ_ASSET_BASE = "https://assets.sharweek.top/p";
+          const isSameOriginR2Host = window.location.hostname === "sharweek.top" || window.location.hostname === "www.sharweek.top";
+          const DEFAULT_PVZ_ASSET_BASE = isSameOriginR2Host ? "/r/p" : "https://assets.sharweek.top/p";
           const pvzParams = new URLSearchParams(window.location.search);
           const pvzAssetBase = (pvzParams.get("asset_base") || DEFAULT_PVZ_ASSET_BASE).replace(/\/+$/, "");
           const useLocalPvzAssets = pvzAssetBase === "local";

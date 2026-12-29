@@ -2,3 +2,4 @@ User-agent: *
 Disallow: /games/PvZ_Portable/
 Disallow: /games/Undertale_HTML/
 Disallow: /games/Touhou_08/
+Disallow: /r/

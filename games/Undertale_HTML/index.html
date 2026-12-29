@@ -868,7 +868,8 @@
           });
       }
 
-      const DEFAULT_UT_ASSET_BASE = "https://assets.sharweek.top";
+      const isSameOriginR2Host = window.location.hostname === "sharweek.top" || window.location.hostname === "www.sharweek.top";
+      const DEFAULT_UT_ASSET_BASE = isSameOriginR2Host ? "/r" : "https://assets.sharweek.top";
       const utParams = new URLSearchParams(window.location.search);
       const utAssetBase = (utParams.get("asset_base") || DEFAULT_UT_ASSET_BASE).replace(/\/+$/, "");
       const useLocalUtAssets = utAssetBase === "local";
