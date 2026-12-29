@@ -1,6 +1,171 @@
 {
   "sections": {
-    "tech": [],
+    "tech": [
+      {
+        "name": "template",
+        "path": "tech/template",
+        "targetUrl": "./tech/template/index.html",
+        "articleTitle": "技术文章子页面标准模板",
+        "desc": "可直接复制使用的静态技术文章 HTML 模板，支持 Markdown 排版、KaTeX 公式与代码高亮。",
+        "date": "2026-12-29",
+        "tags": [
+          "模板",
+          "排版"
+        ]
+      },
+      {
+        "name": "site-architecture",
+        "path": "tech/site-architecture",
+        "targetUrl": "./tech/site-architecture/index.html",
+        "articleTitle": "本站静态架构与 R2 同源代理笔记",
+        "desc": "记录站点如何通过 GitHub + Cloudflare Pages + R2 + 同源 Worker /r/* 实现轻量化静态部署。",
+        "date": "2026-12-29",
+        "tags": [
+          "Cloudflare",
+          "R2",
+          "Workers"
+        ]
+      },
+      {
+        "name": "guide",
+        "path": "tech/guide",
+        "targetUrl": "./tech/guide/index.html",
+        "articleTitle": "如何使用 /tech 知识图谱",
+        "desc": "说明 tech/graph.json 的文章清单与连边配置格式，以及如何新增技术文章子页面。",
+        "date": "2026-12-29",
+        "tags": [
+          "使用指南",
+          "配置"
+        ]
+      },
+      {
+        "name": "max-value-divide-and-conquer",
+        "path": "tech/max-value-divide-and-conquer",
+        "targetUrl": "./tech/max-value-divide-and-conquer/index.html",
+        "articleTitle": "最值分治简介",
+        "desc": "从 Luogu P4755 切入介绍最值分治思想、启发式枚举小区间与复杂度分析。",
+        "date": "2025-11-14",
+        "tags": [
+          "最值分治",
+          "分治",
+          "数据结构"
+        ]
+      },
+      {
+        "name": "luogu-p14307-mx-j27-t4",
+        "path": "tech/luogu-p14307-mx-j27-t4",
+        "targetUrl": "./tech/luogu-p14307-mx-j27-t4/index.html",
+        "articleTitle": "题解：P14307 【MX-J27-T4】点灯",
+        "desc": "分析奇偶性步数与状态转移，利用图论建模求解 P14307 点灯问题。",
+        "date": "2025-10-25",
+        "tags": [
+          "图论",
+          "最短路",
+          "异或",
+          "题解"
+        ]
+      },
+      {
+        "name": "abstract-algebra-notes",
+        "path": "tech/abstract-algebra-notes",
+        "targetUrl": "./tech/abstract-algebra-notes/index.html",
+        "articleTitle": "抽象代数入门笔记",
+        "desc": "系统梳理群论与环论的基本定义、子群、陪集、同态与核心定理证明。",
+        "date": "2025-06-06",
+        "tags": [
+          "抽象代数",
+          "群论",
+          "环论",
+          "数论"
+        ]
+      },
+      {
+        "name": "reflection-inclusion-exclusion-dp",
+        "path": "tech/reflection-inclusion-exclusion-dp",
+        "targetUrl": "./tech/reflection-inclusion-exclusion-dp/index.html",
+        "articleTitle": "反射容斥优化 DP 简介",
+        "desc": "以 SCOI2010 生成字符串等经典计数题为例，详解格路反射容斥原理与双线容斥优化。",
+        "date": "2025-02-23",
+        "tags": [
+          "动态规划",
+          "计数类DP",
+          "组合数学",
+          "容斥定理"
+        ]
+      },
+      {
+        "name": "segment-tree-merge-dp",
+        "path": "tech/segment-tree-merge-dp",
+        "targetUrl": "./tech/segment-tree-merge-dp/index.html",
+        "articleTitle": "线段树合并优化 DP 简介",
+        "desc": "从权值线段树合并模板出发，结合树形计数 DP 例题讲解整体 DP 转移与标记维护。",
+        "date": "2025-02-18",
+        "tags": [
+          "动态规划",
+          "计数类DP",
+          "权值线段树",
+          "线段树合并"
+        ]
+      },
+      {
+        "name": "cf213b-numbers",
+        "path": "tech/cf213b-numbers",
+        "targetUrl": "./tech/cf213b-numbers/index.html",
+        "articleTitle": "题解：CF213B Numbers",
+        "desc": "使用组合数与计数类 DP 统计满足各数位出现次数下界限制的合法整数个数。",
+        "date": "2024-12-25",
+        "tags": [
+          "动态规划",
+          "计数类DP",
+          "组合数学",
+          "题解"
+        ]
+      },
+      {
+        "name": "group-theory-segtree-matmul",
+        "path": "tech/group-theory-segtree-matmul",
+        "targetUrl": "./tech/group-theory-segtree-matmul/index.html",
+        "articleTitle": "群论，线段树，与广义矩阵乘法",
+        "desc": "从半群、幺半群与环结构切入，探讨线段树维护广义矩阵乘法与动态 DP 的代数基础。",
+        "date": "2024-11-28",
+        "tags": [
+          "群论",
+          "环论",
+          "线段树",
+          "线性代数",
+          "动态规划"
+        ]
+      },
+      {
+        "name": "p3974-tjoi2015-combinatorics",
+        "path": "tech/p3974-tjoi2015-combinatorics",
+        "targetUrl": "./tech/p3974-tjoi2015-combinatorics/index.html",
+        "articleTitle": "题解：P3974 [TJOI2015] 组合数学",
+        "desc": "借助偏序集与 Dilworth 定理将网格最小链覆盖转化为最长反链并做网格 DP 求解。",
+        "date": "2024-11-26",
+        "tags": [
+          "Dilworth定理",
+          "序理论",
+          "动态规划",
+          "图论",
+          "题解"
+        ]
+      },
+      {
+        "name": "abc036d-nurie",
+        "path": "tech/abc036d-nurie",
+        "targetUrl": "./tech/abc036d-nurie/index.html",
+        "articleTitle": "题解：AT_abc036_d [ABC036D] 塗り絵",
+        "desc": "无根树上相邻节点不同时染色的方案计数，经典树形计数 DP 入门题解。",
+        "date": "2024-11-26",
+        "tags": [
+          "动态规划",
+          "计数类DP",
+          "树形DP",
+          "题解"
+        ]
+      }
+    ],
     "literature": [],
     "games": [
       {
