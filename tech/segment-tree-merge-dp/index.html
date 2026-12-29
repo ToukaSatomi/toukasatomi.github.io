@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>线段树合并优化 DP 简介 | TM_Sharweek</title>
+  <meta name="post-title" content="线段树合并优化 DP 简介" />
+  <meta name="description" content="从权值线段树合并模板出发，结合树形计数 DP 例题讲解整体 DP 转移与标记维护。" />
+  <meta name="post-date" content="2025-02-18" />
+  <meta name="post-tags" content="动态规划,计数类DP,权值线段树,线段树合并" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("tm_tech_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeMeta");
+          if (meta) meta.setAttribute("content", "#14151a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --border-strong: #c5d0e0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent: #5b5bd6;
+      --accent-soft: rgba(91, 91, 214, 0.1);
+      --code-bg: #f1f4f9;
+      --code-header-bg: #e7ecf4;
+      --quote-bg: rgba(91, 91, 214, 0.05);
+      --hljs-comment: #6a737d;
+      --hljs-keyword: #cf222e;
+      --hljs-string: #0a3069;
+      --hljs-number: #0550ae;
+      --hljs-title: #8250df;
+      --hljs-type: #953800;
+      --hljs-meta: #116329;
+      --hljs-operator: #24292f;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --border-strong: #3a3f52;
+      --text: #eceef5;
+      --text-secondary: #c2c8da;
+      --text-muted: #848ba3;
+      --accent: #8b7cf6;
+      --accent-soft: rgba(139, 124, 246, 0.15);
+      --code-bg: #12141a;
+      --code-header-bg: #1e212b;
+      --quote-bg: rgba(139, 124, 246, 0.09);
+      --hljs-comment: #7f879e;
+      --hljs-keyword: #ff7b72;
+      --hljs-string: #a5d6ff;
+      --hljs-number: #79c0ff;
+      --hljs-title: #d2a8ff;
+      --hljs-type: #ffa657;
+      --hljs-meta: #7ee787;
+      --hljs-operator: #c9d1d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar a:hover, .theme-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 44px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 680px) {
+      main { margin: 18px auto 52px; padding: 0 12px; }
+      article { padding: 24px 18px; border-radius: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 1.88rem;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .post-content {
+      font-size: 0.99rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .post-content h2 {
+      margin: 34px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.38;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .post-content h3 {
+      margin: 26px 0 10px;
+      font-size: 1.14rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .post-content h4, .post-content h5, .post-content h6 {
+      margin: 20px 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .post-content p { margin: 0 0 14px; }
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+    .post-content li { margin-bottom: 7px; }
+    .post-content li > p { margin-bottom: 8px; }
+    .post-content strong { color: var(--text); font-weight: 700; }
+    .post-content s, .post-content del { color: var(--text-muted); }
+    .post-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .post-content a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.14s ease;
+    }
+    .post-content a:hover { border-bottom-color: var(--accent); }
+    .post-content blockquote {
+      margin: 16px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+    }
+    .post-content blockquote p:last-child { margin-bottom: 0; }
+    .post-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .post-content .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .post-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .post-content th, .post-content td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .post-content tr:last-child td { border-bottom: none; }
+    .post-content th {
+      background: var(--code-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .post-content code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .code-block {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .post-content pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      line-height: 1.58;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+    }
+    .code-block > pre { border: none; border-radius: 0; }
+    .post-content > pre {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .post-content pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: var(--text);
+    }
+    /* Highlight.js token mapping synced with light/dark theme variables */
+    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
+    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
+    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
+    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
+    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
+    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
+
+    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
+    .post-content .math.display, .post-content .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      margin: 14px 0;
+    }
+    .post-content .katex {
+      font-size: 1.04em;
+      color: var(--text);
+    }
+    .post-content .katex-display > .katex { font-size: 1.06em; }
+
+    .related {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .related-heading {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .related-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .related-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rel-label {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2025-02-18</span>
+        <span class="group-pill"><span class="group-dot"></span>算法</span>
+        <span class="tag">动态规划</span>
+        <span class="tag">计数类DP</span>
+        <span class="tag">权值线段树</span>
+        <span class="tag">线段树合并</span>
+        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18722049" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+      </div>
+      <h1>线段树合并优化 DP 简介</h1>
+      <div class="post-content" id="postContent">
+<h2 id="推歌">推歌</h2>
+<p>《迂回步》</p>
+<p>作者：雨狸，星辉 p</p>
+<h2 id="前置知识">前置知识</h2>
+<p>既然是线段树合并优化 DP 的简介，那就一定要会线段树合并。</p>
+<p>什么是线段树合并呢？我们先对权值线段树进行考虑。权值线段树维护的是这样一个数组 <span class="math inline">\(c_i\)</span>，这个 <span class="math inline">\(c_i\)</span> 可以唯一的确定一个有限可重集 <span class="math inline">\(S\subset\N\)</span>，使得 <span class="math inline">\(\forall i\in[0,n]\)</span>，有 <span class="math inline">\(c_i\)</span> 个 <span class="math inline">\(i\)</span> 在 <span class="math inline">\(S\)</span> 中（<span class="math inline">\(n\)</span> 为值域上界）。下文中，我们称这个可重集为该权值线段树的对应集合。假设我们有两棵权值线段树 <span class="math inline">\(A\)</span> 和 <span class="math inline">\(B\)</span>，它们维护的数组分别是 <span class="math inline">\(\{b_i|i\in[0,n]\cap\N\}\)</span> 和 <span class="math inline">\(\{c_i|i\in[0,n]\cap\N\}\)</span>，对应集合分别为 <span class="math inline">\(S\)</span> 和 <span class="math inline">\(T\)</span>。那么显然，我们将 <span class="math inline">\(S\)</span> 和 <span class="math inline">\(T\)</span> 合并之后得到的结果记作 <span class="math inline">\(s\)</span>，记对应集合为 <span class="math inline">\(s\)</span> 的权值线段树维护的数组为 <span class="math inline">\(\{d_i|i\in[0,n]\cap\N\}\)</span>，则有：<span class="math inline">\(\forall i\in[0,n]\cap\N,d_i=b_i+c_i\)</span>。</p>
+<p>那么在此基础上，我们推出权值线段树的合并：两棵权值线段树 <span class="math inline">\(A,B\)</span> 的合并，得到的结果就是对应集合为它们的对应集合的合并的权值线段树。显然，<span class="math inline">\(A,B\)</span> 合并的结果上的每个节点的区间和都是 <span class="math inline">\(A,B\)</span> 对应节点的区间和的和。并且我们可以将其这么推广到不是权值线段树的线段树上。</p>
+<p>显然，对于两棵线段树，如果它们很复杂（各自维护的数组内没有相同元素），那么求它们的合并的唯一方法就是暴力加一遍。但是对于一些特定的线段树——如动态开点线段树，情况就不一样了。这种线段树的很多节点对应的区间内全是 <span class="math inline">\(0\)</span>，所以我们根本就不需要加一遍，直接复制另一棵该子树的所有信息就行了。但是复制一遍的时间和加一遍也没有区别啊！我们可以学习可持久化线段树的思想，直接从结果线段树那连一条边到原来的线段树上就行。</p>
+<p>如何实现？有两种实现方法：</p>
+<p>1.将线段树 <span class="math inline">\(B\)</span> 直接合并在 <span class="math inline">\(A\)</span> 上。优点是空间小，不会申请新的节点；缺点则是会改变 <span class="math inline">\(A\)</span>。也就是说这种做法合并后（多数情况下）就不能直接访问 <span class="math inline">\(A\)</span> 了。</p>
+<p>2.新建一棵动态开点线段树作为 <span class="math inline">\(A\)</span> 和 <span class="math inline">\(B\)</span> 合并的结果。优点是不会改变 <span class="math inline">\(A\)</span> 的信息，缺点显然就是占的空间更大了。</p>
+<p>下面给出我的第一种写法：</p>
+<pre><code class="language-cpp">//把 v 合并到 u 上，u 和 v 对应的区间是 [l,r]，返回值为合并后的线段树的根节点
+//ls[u] 为线段树上 u 的左儿子，rs[u] 为线段树上 u 的右儿子
+//pushdown(u) 是把 u 上的懒标记下传，pushup(u) 是更新 u 的信息
+//nv[u] 表示 u 的信息 
+int tmer(int u, int v, int l, int r) {
+	if (!u || !v)
+		return u + v;
+	/*
+	这个写法等价于：
+	if(!u) return v;
+	if(!v) return u;
+	如果两者之一为 0，那就说明该节点维护的区间也都是 0
+	*/
+	if (l == r) {//这里不用再管懒标记，因为已经到了叶子结点
+		nv[u] += nv[v];
+		return u;
+	}
+	int mid = (l + r) &gt;&gt; 1;
+	pushdown(u);
+	pushdown(v);
+	ls[u] = tmer(ls[u], ls[v], l, mid);//递归处理左儿子
+	rs[u] = tmer(rs[u], rs[v], mid + 1, r);//递归处理右儿子
+	pushup(u);
+	return u;
+}
+</code></pre>
+<p>那么，这个玩意可以干嘛呢？</p>
+<p>有些时候，我们需要求多个数组按位相加后得到的结果。如果暴力做的话一定超时，但这些数组有个共同特点就是它们中很多元素都是 <span class="math inline">\(0\)</span>。此时就可以对数组建动态开点线段树，使用线段树合并来避免时间浪费在为 <span class="math inline">\(0\)</span> 的元素上。假设需要合并的这些数组中非 <span class="math inline">\(0\)</span> 点不超过 <span class="math inline">\(n\)</span> 个，数组大小是 <span class="math inline">\(m\)</span>，那么时间复杂度就近似于 <span class="math inline">\(\Theta(n\log m)\)</span>。</p>
+<p>那么，我们来试图解决一下<a href="https://www.luogu.com.cn/problem/P4556" target="_blank" rel="noopener nofollow">这个题</a>吧！</p>
+<h3 id="p4556-雨天的尾巴">P4556 雨天的尾巴</h3>
+<h4 id="题意">题意</h4>
+<p>一棵有 <span class="math inline">\(n\)</span> 个节点的树，每个节点上有一个初始为空集的可重集。进行 <span class="math inline">\(m\)</span> 次操作，每次操作给出 <span class="math inline">\(u,v,z\)</span>，表示在节点 <span class="math inline">\(u\)</span> 到节点 <span class="math inline">\(v\)</span> 的路径上的每个节点上都插入一个元素 <span class="math inline">\(z\)</span>。求最终每个节点上最多的元素。如果这个节点上的可重集为空集，输出 <span class="math inline">\(0\)</span>。如果有多个最多元素，输出其中值最小的那个元素。</p>
+<h4 id="思路">思路</h4>
+<p>多次操作求一次答案，容易想到差分。既然这是在树上，那自然就是树上差分了（如果不会树上差分，请先去学）。我们将可重集转化为权值数组 <span class="math inline">\(\{c_i\}\)</span>，题目就变成了给出 <span class="math inline">\(u,v,z\)</span>，将 <span class="math inline">\(u\)</span> 至 <span class="math inline">\(v\)</span> 路径上所有点的 <span class="math inline">\(c_z\)</span> 修改为 <span class="math inline">\(c_z+1\)</span>。在我们做了差分后，这个操作就变成了将 <span class="math inline">\(u,v\)</span> 点处的 <span class="math inline">\(c_z\)</span> 修改为 <span class="math inline">\(c_z+1\)</span>，将 <span class="math inline">\(lca(u,v),fa(lca(u,v))\)</span> 点处的 <span class="math inline">\(c_z\)</span> 修改为 <span class="math inline">\(c_z-1\)</span>（<span class="math inline">\(lca(u,v)\)</span> 为 <span class="math inline">\(u\)</span> 和 <span class="math inline">\(v\)</span> 的最近公共祖先，<span class="math inline">\(fa(u)\)</span> 为 <span class="math inline">\(u\)</span> 的父亲）。</p>
+<p>我们知道，要把树上差分还原，需要对其做子树和。这里的子树和对应的自然是差分后子树内所有节点的数组按位相加得到的结果。和一般的树上差分一样，如果我们已经还原了一个节点的所有儿子，那么还原这个节点只需要把所有儿子的数组按位相加再按位相加上这个节点的差分数组就行。把数组按位相加是个很熟悉的条件，我们还需要所有的数组中不为 <span class="math inline">\(0\)</span> 的元素较少这个条件。容易发现一次修改最多只增加 <span class="math inline">\(4\)</span> 个非 <span class="math inline">\(0\)</span> 元素，那么总共就最多增加 <span class="math inline">\(4m\)</span> 个非 <span class="math inline">\(0\)</span> 元素。所以所有数组中最多只有 <span class="math inline">\(4m\)</span> 个非 <span class="math inline">\(0\)</span> 元素，求按位相加可以使用线段树合并。与此同时，求得的答案并不是单单给出权值数组就行，还要求出权值数组中最大值的最小下标。这个很容易用线段树维护。</p>
+<h4 id="代码">代码</h4>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:
+    版权:
+    作者: TM_Sharweek
+    日期: 2025-02-17 10:57
+    说明:
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define p_b push_back
+#define m_p make_pair
+#define sec second
+#define fst first
+#define p_q priority_queue
+#define u_m unordered_map
+
+using namespace std;
+
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int128;
+
+const int N = 1e5 + 50;
+
+vector&lt;int&gt; g[N];
+
+int fa[N], dep[N], siz[N], son[N], top[N];
+
+void dfs1(int u, int f) {
+	fa[u] = f, dep[u] = dep[f] + 1, siz[u] = 1;
+	int t = -1;
+	for (int v : g[u]) {
+		if (v == f)
+			continue;
+		dfs1(v, u);
+		siz[u] += siz[v];
+		if (siz[v] &gt; t)
+			son[u] = v, t = siz[v];
+	}
+}
+
+void dfs2(int u, int tp) {
+	top[u] = tp;
+	if (!son[u])
+		return;
+	dfs2(son[u], tp);
+	for (int v : g[u]) {
+		if (v == fa[u] || v == son[u])
+			continue;
+		dfs2(v, v);
+	}
+}
+
+int lca(int u, int v) {
+	while (top[u] != top[v]) {
+		if (dep[top[u]] &lt; dep[top[v]])
+			swap(u, v);
+		u = fa[top[u]];
+	}
+	return dep[u] &gt; dep[v] ? v : u;
+}
+//以上内容为树剖 lca
+
+int ls[N &lt;&lt; 6], rs[N &lt;&lt; 6], cnt;
+pair&lt;int, int&gt; nv[N &lt;&lt; 6];
+int root[N];
+
+//只有单点修改，不需要懒标记，也就不需要 pushdown
+void pushup(int u) {
+	nv[u] = max(nv[ls[u]], nv[rs[u]]);
+}
+
+int tadd(int u, int l, int r, int pos, int k) {
+	if (!u) {
+		u = ++cnt;
+		nv[u].sec = -pos;
+	}
+	if (l == r &amp;&amp; l == pos) {
+		nv[u].fst += k;
+		return u;
+	}
+	int mid = (l + r) &gt;&gt; 1;
+	if (pos &lt;= mid)
+		ls[u] = tadd(ls[u], l, mid, pos, k);
+	else
+		rs[u] = tadd(rs[u], mid + 1, r, pos, k);
+	pushup(u);
+	return u;
+}
+
+int tmer(int u, int v, int l, int r) {
+	if (!u || !v)
+		return u + v;
+	if (l == r) {
+		nv[u].fst += nv[v].fst;
+		return u;
+	}
+	int mid = (l + r) &gt;&gt; 1;
+	ls[u] = tmer(ls[u], ls[v], l, mid);
+	rs[u] = tmer(rs[u], rs[v], mid + 1, r);
+	pushup(u);
+	return u;
+}
+
+int ans[N];
+
+void sol(int u) {
+	for (int v : g[u]) {
+		if (v == fa[u])
+			continue;
+		sol(v);
+		root[u] = tmer(root[u], root[v], 1, 1e5);
+	}
+	ans[u] = nv[root[u]].fst ? -nv[root[u]].sec : 0;//特判最大值为 0 的情况
+	//需要注意的是，因为值为 0 的节点可能通过线段树合并由互为相反数的节点得到，所以合并后并不是不可能存在为 0 的节点
+}
+
+int main() {
+//	freopen(".in","r",stdin);
+//	freopen(".out","w",stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int n, m;
+	cin &gt;&gt; n &gt;&gt; m;
+	for (int i = 1, u, v; i &lt; n; i++) {
+		cin &gt;&gt; u &gt;&gt; v;
+		g[u].p_b(v), g[v].p_b(u);
+	}
+	dfs1(1, 0);
+	dfs2(1, 1);
+	while (m--) {
+		int u, v, z;
+		cin &gt;&gt; u &gt;&gt; v &gt;&gt; z;
+		int lc = lca(u, v);
+		root[u] = tadd(root[u], 1, 1e5, z, 1);
+		root[v] = tadd(root[v], 1, 1e5, z, 1);
+		root[lc] = tadd(root[lc], 1, 1e5, z, -1);
+		root[fa[lc]] = tadd(root[fa[lc]], 1, 1e5, z, -1);
+	}
+	sol(1);
+	for (int i = 1; i &lt;= n; i++) {
+		cout &lt;&lt; ans[i] &lt;&lt; '\n';
+	}
+
+	return 0;
+}
+</code></pre>
+<h2 id="再度推歌">再度推歌</h2>
+<p>《宿命论》</p>
+<p>作者：JUSF 周存</p>
+<h2 id="正式内容">正式内容</h2>
+<p>学习了线段树合并是个啥之后，我们就可以学习线段树合并优化 DP 了。</p>
+<p>线段树合并优化 DP 并不像绝大多数数据结构优化 DP 一样优化方式那么显然。毕竟只是做数组按位相加而已，拓展一下也就数组按位相乘之类的东西，如果只是这样感觉也不是很能优化什么东西。</p>
+<p>下面我将从一道经典的线段树合并优化 DP <a href="https://www.luogu.com.cn/problem/P6773" target="_blank" rel="noopener nofollow">题目</a>讲解怎么用线段树合并优化 DP。</p>
+<h3 id="p6773-noi2020d1t2命运">P6773 [NOI2020D1T2]命运</h3>
+<h4 id="题意-1">题意</h4>
+<p>给出一棵 <span class="math inline">\(n\)</span> 个节点的边可被染为黑色或不染的有根树和 <span class="math inline">\(m\)</span> 条限制。每个限制包括两个数 <span class="math inline">\(u\)</span> 和 <span class="math inline">\(v\)</span>，表示要求 <span class="math inline">\(u\)</span> 到 <span class="math inline">\(v\)</span> 的路径中有至少一条黑色边。保证 <span class="math inline">\(u\)</span> 一定为 <span class="math inline">\(v\)</span> 的祖先。求合法染色方案数，对 <span class="math inline">\(998244353\)</span> 取模。</p>
+<p><span class="math inline">\(1\le n,m\le 5\times 10^5\)</span></p>
+<h4 id="思路-1">思路</h4>
+<p>这么数数，先考虑 DP。</p>
+<p>容易找到一个关键条件：保证 <span class="math inline">\(u\)</span> 一定为 <span class="math inline">\(v\)</span> 的祖先。这个保证可能是问题有解的保证。还可以从部分分中看到一个特殊性质分：树为完全二叉树。通常这说明有做法可以在完全二叉树上做到很好却无法在普通树上做得很好（当然也有例外，如 NOIP2024T2）。</p>
+<p>我们从这两点出发去思考。<span class="math inline">\(u\)</span> 一定为 <span class="math inline">\(v\)</span> 的祖先有什么好的性质？题目中已经讲了，<span class="math inline">\(u\)</span> 到 <span class="math inline">\(v\)</span> 中有一个染为黑色边就行。为了更好的将不同的情况合并，我们考虑 <span class="math inline">\(u\)</span> 一定为 <span class="math inline">\(v\)</span> 的祖先而非 <span class="math inline">\(v\)</span> 一定为 <span class="math inline">\(u\)</span> 的后代。因为一个节点的两个后代之间不一定有“后代与祖先”的关系，而一个节点的两个祖先之间一定有“后代与祖先的关系”。</p>
+<p>那么所有后一个数为 <span class="math inline">\(v\)</span> 的限制可以列为 <span class="math inline">\(\langle u_1,v\rangle,\langle u_2,v\rangle,\cdots,\langle u_k,v\rangle\)</span>，其中 <span class="math inline">\(\forall i&lt;j\)</span>，<span class="math inline">\(u_i\)</span> 都是 <span class="math inline">\(u_j\)</span> 的后代。令它们分别对应集合 <span class="math inline">\(S_1,S_2,\cdots,S_k\)</span>，使得 <span class="math inline">\(S_i\subseteq E\)</span>，且从 <span class="math inline">\(S_i\)</span> 任取一条边染成黑色 <span class="math inline">\(\langle u_i,v\rangle\)</span> 这条限制都会被满足（<span class="math inline">\(E\)</span> 为这棵树的边集）。容易发现 <span class="math inline">\(S_i\)</span> 就是 <span class="math inline">\(u_i\)</span> 到 <span class="math inline">\(v\)</span> 的路径上的所有边的集合（废话）。在此基础上就很容易发现 <span class="math inline">\(S_1\subseteq S_2\subseteq\cdots\subseteq S_k\)</span>（题面有说可以取等）。从这一点上我们可以发现，如果 <span class="math inline">\(S_1\)</span> 中有黑色边则 <span class="math inline">\(S_1,S_2,\cdots,S_k\)</span> 中都有黑色边。也就是说，这 <span class="math inline">\(k\)</span> 条限制全部被满足了。</p>
+<p>这是第一个重要性质，它告诉我们一个事实：对于所有后一个数为 <span class="math inline">\(v\)</span> 的限制，它们中只有一个是有效的。且这个有效的限制 <span class="math inline">\(\langle u_i,v\rangle\)</span> 满足 <span class="math inline">\(u_i\)</span> 是 <span class="math inline">\(u_1\)</span> 到 <span class="math inline">\(u_k\)</span> 中离 <span class="math inline">\(v\)</span> 最近的那个。容易发现这也是深度最深的那个。</p>
+<p>完全二叉树告诉了我们什么？完全二叉树告诉我们，所有点的深度不会超过 <span class="math inline">\(\Theta(\log n)\)</span>。这启发我们复杂度可能会与深度有关。具体的，我们的 DP 方程中可能有与深度有关的状态。我们考虑第二个数在 <span class="math inline">\(u\)</span> 的子树中的限制，显然，这些限制不在子树内完成就在子树外完成（废话）。而我们又知道子树内所有节点都是 <span class="math inline">\(u\)</span> 的后代（还是废话），那么在子树外完成的限制 <span class="math inline">\(\langle u',v\rangle\)</span> 一定满足 <span class="math inline">\(u'\)</span> 是 <span class="math inline">\(u\)</span> 的祖先，并且在子树内没有完成（废话）。那么我们就可以把它看作一个限制 <span class="math inline">\(\langle u',u\rangle\)</span>，因为不会在 <span class="math inline">\(u\)</span> 的子树里面令它满足。而这些新的限制又会与 <span class="math inline">\(u\)</span> 的限制合并，只留下其中第一个数最深的限制。</p>
+<p>下文中，我们称第二个数是一个子树内的节点的限制为该子树中的限制。</p>
+<p>所以除了 <span class="math inline">\(u\)</span> 和以 <span class="math inline">\(u\)</span> 为根的子树中未完成的限制中第一个数最深的深度以外，子树内的其他信息对外界没有影响，这两个数据相同的子问题可以合并在一起且保证无后效性。所以我们可以基于此来做 DP。</p>
+<p>我们设计状态为 <span class="math inline">\(f_{u,i,j}\)</span> 表示只考虑以 <span class="math inline">\(u\)</span> 和以 <span class="math inline">\(u\)</span> 的前 <span class="math inline">\(i\)</span> 个儿子为根的子树时还没满足的限制中第一个数深度最深为 <span class="math inline">\(j\)</span> 的方案数（根节点深度为 <span class="math inline">\(1\)</span>）。若 <span class="math inline">\(j=0\)</span>，则表明子树内限制已全部满足。当我们将一个儿子和它的子树加入时，我们有连黑边和连无色边两种选择。连黑边的话，这棵子树内的第一个数深度小于等于 <span class="math inline">\(u\)</span> 的深度的限制会全被满足，<span class="math inline">\(j\)</span> 就由前面几个子树决定了。这部分的贡献是 <span class="math inline">\(\sum_{k=0}^{dep(u)}f_{u,i-1,j}\times f_{v,son(v),k}\)</span>，其中 <span class="math inline">\(dep(u)\)</span> 是 <span class="math inline">\(u\)</span> 的深度，<span class="math inline">\(son(u)\)</span> 是 <span class="math inline">\(u\)</span> 的儿子个数。</p>
+<p>连无色边时，这棵子树内没有新的限制被满足，所以前面没被满足的深度和该子树内没被满足的深度的最大值应该是 <span class="math inline">\(j\)</span>。分类讨论：当前面没被满足的深度更深时，总贡献为 <span class="math inline">\(\sum_{k=0}^{j-1}f_{u,i-1,j}\times f_{v,son(v),k}\)</span>；当一样深时，总贡献为 <span class="math inline">\(f_{u,i-1,j}f_{v,son(v),j}\)</span>；当该子树内没被满足的深度更深时，总贡献为 <span class="math inline">\(\sum_{k=0}^{j-1}f_{u,i-1,k}\times f_{v,son(v),j}\)</span>。加在一起就是 <span class="math inline">\(\sum_{k=0}^jf_{u,i-1,j}\times f_{v,son(v),k}+\sum_{k=0}^{j-1}f_{u,i-1,k}\times f_{v,son(v),j}\)</span>。</p>
+<p>将两种情况再加在一起，就得到了转移式：</p>
+<p></p><div class="math display">\[f_{u,i,j}=\sum_{k=0}^{dep(u)}f_{u,i-1,j}\times f_{v,son(v),k}+\sum_{k=0}^jf_{u,i-1,j}\times f_{v,son(v),k}+\sum_{k=0}^{j-1}f_{u,i-1,k}\times f_{v,son(v),j}
+\]</div><p></p><p>做前缀和优化 <span class="math inline">\(g_{u,i,j}=\sum_{k=0}^j f_{u,i,k}\)</span>，则：</p>
+<p></p><div class="math display">\[f_{u,i,j}=(g_{v,son(v),dep(u)}+g_{v,son(v),j})\times f_{u,i-1,j}+g_{u,i-1,j-1}\times f_{v,son(v),j}
+\]</div><p></p><p>再非常套路的用滚动数组滚掉第二维，我们得到了这么个转移式：</p>
+<p></p><div class="math display">\[g_{u,i}=\sum_{k=0}^i f_{u,k}
+\]</div><p></p><p></p><div class="math display">\[f_{u,i}:=(g_{v,dep(v)}+g_{v,i})\times f_{u,i}+g_{u,i-1}\times f_{v,i}
+\]</div><p></p><p>注意先更新完所有的 <span class="math inline">\(f_{u,i}\)</span> 再去更新 <span class="math inline">\(g_{u,i}\)</span>。边界条件为 <span class="math inline">\(f_{u,dep(xz(u))}=1,f_{u,i}=0(i\neq dep(xz(u)))\)</span>，其中 <span class="math inline">\(xz(u)\)</span> 表示所有第二个数是 <span class="math inline">\(u\)</span> 的限制中第一个数最深的深度。这个做法时间复杂度为 <span class="math inline">\(\Theta(nD)\)</span>，其中 <span class="math inline">\(D\)</span> 是最深节点的深度。当给出的树为链时，复杂度被卡至 <span class="math inline">\(\Theta(n^2)\)</span>。所以我们需要进行优化。</p>
+<p>注意到一个重要性质：对于一个节点，初始时绝大多数状态的答案都为 <span class="math inline">\(0\)</span>，只有一个状态为 <span class="math inline">\(1\)</span>。这启示我们使用之前在线段树合并中使用的思路，即跳过没必要的运算。</p>
+<p>对于一段区间 <span class="math inline">\([l,r]\)</span>，如果 <span class="math inline">\(\forall i\in [l,r]\cap\N,f_{u,i}=0\)</span>，那么就有 <span class="math inline">\(\forall i\in [l,r]\cap\N,g_{u,i}=g_{u,i-1}\)</span>，我们就没必要再关心前面这个式子，直接把 <span class="math inline">\(f_{v,i}\)</span> 上的这个区间复制过来，再区间乘一个 <span class="math inline">\(g_{u,l-1}\)</span> 就行。如果 <span class="math inline">\(\forall i\in [l,r]\cap\N,f_{v,i}=0\)</span>，那么就有 <span class="math inline">\(\forall i\in [l,r]\cap\N,g_{v,i}=g_{v,i-1}\)</span>，后面这个式子就不需要考虑了，也可以直接把 <span class="math inline">\(f_{u,i}\)</span> 上的区间继承后做区间乘。如果两个条件都满足，就更简单了，答案就是 <span class="math inline">\(0\)</span>。于是我们可以用一种和线段树合并基本一样的算法来完成这个问题。但我们还需要在做这个合并的同时维护 <span class="math inline">\(f_u\)</span> 和 <span class="math inline">\(f_v\)</span> 的前缀和。怎么做呢？我们可以设立两个全局变量 <span class="math inline">\(su\)</span> 和 <span class="math inline">\(sv\)</span>，做合并时先合并左子树再合并右子树。每合并一棵子树前，就把 <span class="math inline">\(sv\)</span> 加上这个子树对应的区间和（因为 <span class="math inline">\(g_{v,i}\)</span> 第二维是 <span class="math inline">\(i\)</span>，所以在计算 <span class="math inline">\(i\)</span> 处答案前就要加上）；合并好之后，就把 <span class="math inline">\(su\)</span> 加上这个子树对应的区间和（因为第二维是 <span class="math inline">\(i-1\)</span>）。这样计算时 <span class="math inline">\(su\)</span> 和 <span class="math inline">\(sv\)</span> 就是 <span class="math inline">\(g_{u,i-1}\)</span> 和 <span class="math inline">\(g_{v,dep(v)}+g_{v,i}\)</span> 了。因为 <span class="math inline">\(sv\)</span> 除了前缀和以外还要加上 <span class="math inline">\(g_{v,dep(v)}\)</span> 这个定值，所以初值赋为它即可。注意 <span class="math inline">\(su\)</span> 应该加上的是修改之前的子树区间和，所以如果区间和有改变，就需要保存原来的区间和的值来改变 <span class="math inline">\(su\)</span>。</p>
+<p>现在，我们只需要实现这样一棵线段树：支持单点加、区间乘、单点赋值、区间和、奇怪合并，然后在每个节点上都开一棵就可以啦。因为一个节点不可能有多个父亲，所以我们不需要考虑破坏原来信息的问题。</p>
+<p>时间复杂度有保证吗？有的。每个节点上 DP 数组初始时只有 <span class="math inline">\(1\)</span> 个非零点，后面进行的也都是合并而没添加新的点，所以总共最多 <span class="math inline">\(n\)</span> 个非零点，所以时间复杂度是 <span class="math inline">\(\Theta(n\log n)\)</span>。</p>
+<h4 id="代码-1">代码</h4>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:
+    版权:
+    作者: TM_Sharweek
+    日期: 2025-02-18 11:04
+    说明: 炸死你
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define p_b push_back
+#define m_p make_pair
+#define sec second
+#define fst first
+#define p_q priority_queue
+#define u_m unordered_map
+
+using namespace std;
+
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int128;
+
+const int N = 5e5 + 50;
+const ll P = 998244353;
+
+int n, m;
+vector&lt;int&gt; g[N];
+int xz[N];
+int dep[N], fa[N];
+
+void dfs1(int u, int fat) {
+	fa[u] = fat, dep[u] = dep[fat] + 1;
+	for (int v : g[u]) {
+		if (v == fat)
+			continue;
+		dfs1(v, u);
+	}
+}//求深度
+
+ll sm[N &lt;&lt; 6], ls[N &lt;&lt; 6], rs[N &lt;&lt; 6], tg[N &lt;&lt; 6], cnt;
+int rt[N];
+//sm 维护区间和，ls 为左儿子，rs 为右儿子，tg 为乘法懒标记，rt 为该节点上线段树的根节点
+
+void pushdown(int u) {
+	if (tg[u] == 1)
+		return;
+	tg[ls[u]] = (tg[ls[u]] * tg[u]) % P;
+	tg[rs[u]] = (tg[rs[u]] * tg[u]) % P;
+	sm[ls[u]] = (sm[ls[u]] * tg[u]) % P;
+	sm[rs[u]] = (sm[rs[u]] * tg[u]) % P;
+	tg[u] = 1;
+}//下传懒标记
+
+void pushup(int u) {
+	sm[u] = (sm[ls[u]] + sm[rs[u]]) % P;
+}//更新信息
+
+int tadd(int u, int l, int r, int pos, ll k) {
+	if (!u) {
+		u = ++cnt;
+		tg[u] = 1;
+	}
+	if (l == r &amp;&amp; l == pos) {
+		sm[u] = (sm[u] + k) % P;
+		return u;
+	}
+	int mid = (l + r) &gt;&gt; 1;
+	pushdown(u);
+	if (pos &lt;= mid) {
+		ls[u] = tadd(ls[u], l, mid, pos, k);
+	} else {
+		rs[u] = tadd(rs[u], mid + 1, r, pos, k);
+	}
+	pushup(u);
+	return u;
+}//普通的动态开点线段树单点加
+
+ll tque(int u, int l, int r, int ql, int qr) {
+	if (!u)
+		return 0;
+	if (ql &lt;= l &amp;&amp; qr &gt;= r) {
+		return sm[u];
+	}
+	int mid = (l + r) &gt;&gt; 1;
+	pushdown(u);
+	ll ans = 0;
+	if (ql &lt;= mid) {
+		ans = (ans + tque(ls[u], l, mid, ql, qr)) % P;
+	}
+	if (qr &gt; mid) {
+		ans = (ans + tque(rs[u], mid + 1, r, ql, qr)) % P;
+	}
+	return ans;
+}//普通的区间查询
+
+//其实并不需要额外的区间乘法，直接在合并时做即可
+//单点赋值也一样
+
+ll su, sv;
+
+int tmer(int u, int v, int l, int r) {
+	if (!u &amp;&amp; !v)//如果都是 0 结果就是 0，返回空节点
+		return 0;
+	if (!u) {//如果 f[u][i] 在这棵子树对应的区间上全是 0，就只要把 v 对应子树合并过来区间乘
+		sv = (sv + sm[v]) % P;//更新 sv
+		tg[v] = (tg[v] * su) % P;
+		sm[v] = (sm[v] * su) % P;//直接区间乘
+		return v;
+	}
+	if (!v) {
+		su = (su + sm[u]) % P;//由于下面不要用 su，所以可以在前面更新
+		tg[u] = (tg[u] * sv) % P;
+		sm[u] = (sm[u] * sv) % P;//区间乘
+		return u;
+	}
+	if (l == r) {//如果走到叶子上就暴力做
+		ll tu = sm[u];//先存下来修改之前 u 的区间和
+		sv = (sv + sm[v]) % P;//更新 sv
+		sm[u] = (sm[u] * sv % P + sm[v] * su % P) % P;//暴力单点赋值
+		su = (su + tu) % P;//更新 su
+		return u;
+	}
+	int mid = (l + r) &gt;&gt; 1;
+	pushdown(u);
+	pushdown(v);//记得下传标记
+	ls[u] = tmer(ls[u], ls[v], l, mid);
+	rs[u] = tmer(rs[u], rs[v], mid + 1, r);//记得先左再右顺序
+	pushup(u);//记得更新信息
+	return u;
+}
+
+void dfs2(int u) {
+	rt[u] = tadd(rt[u], 0, n, xz[u], 1);//深度不可能超过 n
+	//初始时只有 f[u][xz[u]] 为 1
+	for (int v : g[u]) {
+		if (v == fa[u])
+			continue;
+		dfs2(v);
+		su = 0, sv = tque(rt[v], 0, n, 0, dep[u]);//su 初始为 0，sv 初始为 [0,dep[u]] 区间和
+		rt[u] = tmer(rt[u], rt[v], 0, n);//合并
+	}
+}
+
+int main() {
+//	freopen(".in","r",stdin);
+//	freopen(".out","w",stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	cin &gt;&gt; n;
+	for (int i = 1, u, v; i &lt; n; i++) {
+		cin &gt;&gt; u &gt;&gt; v;
+		g[u].p_b(v), g[v].p_b(u);
+	}
+	dfs1(1, 0);
+	cin &gt;&gt; m;
+	for (int i = 1, u, v; i &lt;= m; i++) {
+		cin &gt;&gt; u &gt;&gt; v;
+		xz[v] = max(xz[v], dep[u]);//合并限制
+	}
+	dfs2(1);
+	cout &lt;&lt; tque(rt[1], 0, n, 0, 0) &lt;&lt; endl;//答案为 f[1][0]
+
+	return 0;
+}
+</code></pre>
+<p>这里，我们并没有写常规意义上的线段树合并，而是写了一个形式相似的。线段树合并优化 DP 实际上利用了线段树合并的思想：跳过全是幺元或全是零元的区间，因为我们并不需要进行计算就能得到答案：如果是幺元，那就直接把区间复制过来；如果是零元，那就放个都是零元的区间。为了方便跳过这些运算区间，我们使用了线段树来维护。为了方便区间复制，我们使用了类似主席树的思想。这种做法显然幺元和零元越多越快。如果没有幺元和零元，会被卡至 <span class="math inline">\(\Theta(n^2\log n)\)</span>。此外，如果合并时只有一个运算，并且这个运算可以在线段树上做区间操作，那么所有元素都相等的区间也可以通过直接区间修改来合并以跳过重复运算。</p>
+      </div>
+      <section class="related">
+        <strong class="related-heading">关联文章</strong>
+        <div class="related-links">
+          <a href="../group-theory-segtree-matmul/index.html"><span class="rel-title">群论，线段树，与广义矩阵乘法</span><span class="rel-label">线段树维护 DP</span></a>
+          <a href="../abc036d-nurie/index.html"><span class="rel-title">题解：AT_abc036_d [ABC036D] 塗り絵</span><span class="rel-label">树形计数 DP</span></a>
+          <a href="../reflection-inclusion-exclusion-dp/index.html"><span class="rel-title">反射容斥优化 DP 简介</span><span class="rel-label">计数 DP 优化</span></a>
+          <a href="../max-value-divide-and-conquer/index.html"><span class="rel-title">最值分治简介</span><span class="rel-label">数据结构优化</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      window.__techMathDone = false;
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var themeMeta = document.getElementById("themeMeta");
+      var btn = document.getElementById("themeToggleBtn");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+        } else {
+          root.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+        }
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+
+      var KATEX_MACROS = {
+        "\\Complex": "\\mathbb{C}",
+        "\\Rarr": "\\Rightarrow",
+        "\\infin": "\\infty",
+        "\\reals": "\\mathbb{R}",
+        "\\N": "\\mathbb{N}",
+        "\\Z": "\\mathbb{Z}",
+        "\\R": "\\mathbb{R}",
+        "\\Q": "\\mathbb{Q}",
+        "\\C": "\\mathbb{C}"
+      };
+
+      function stripMathDelimiters(raw) {
+        var s = raw.trim();
+        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
+        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
+        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
+        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
+        return s;
+      }
+
+      function enhanceCodeBlocks(container) {
+        var pres = container.querySelectorAll("pre");
+        pres.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
+          var code = pre.querySelector("code");
+          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
+            try { window.hljs.highlightElement(code); } catch (e) {}
+          }
+          var lang = "code";
+          if (code && code.className) {
+            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
+            if (m) lang = m[1].toLowerCase();
+          }
+          var wrapper = document.createElement("div");
+          wrapper.className = "code-block";
+          var header = document.createElement("div");
+          header.className = "code-header";
+          var label = document.createElement("span");
+          label.textContent = lang;
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-code-btn";
+          copyBtn.textContent = "复制代码";
+          copyBtn.addEventListener("click", function () {
+            var text = code ? code.textContent : pre.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                copyBtn.textContent = "已复制";
+                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
+              }).catch(function () {});
+            }
+          });
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function renderMath(container) {
+        if (window.katex && typeof window.katex.render === "function") {
+          var nodes = container.querySelectorAll(".math.inline, .math.display");
+          nodes.forEach(function (el) {
+            var tex = stripMathDelimiters(el.textContent || "");
+            if (!tex) return;
+            var displayMode = el.classList.contains("display");
+            window.katex.render(tex, el, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: "ignore",
+              macros: KATEX_MACROS
+            });
+          });
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+            throwOnError: false,
+            strict: "ignore",
+            macros: KATEX_MACROS
+          });
+        }
+      }
+
+      function runEnhancements() {
+        var container = document.getElementById("postContent");
+        if (container) {
+          renderMath(container);
+          enhanceCodeBlocks(container);
+        }
+        window.__techMathDone = true;
+      }
+
+      if (document.readyState === "complete") {
+        runEnhancements();
+      } else {
+        window.addEventListener("load", runEnhancements);
+      }
+    })();
+  </script>
+</body>
+</html>

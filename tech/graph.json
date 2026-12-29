@@ -1,0 +1,254 @@
+{
+  "title": "技术博客 · 知识图谱",
+  "description": "按文章顺序与知识关联组织的静态技术笔记索引",
+  "groups": {
+    "algorithm": {
+      "label": "算法",
+      "color": "#5b5bd6"
+    },
+    "math": {
+      "label": "数学",
+      "color": "#d97706"
+    },
+    "solution": {
+      "label": "题解",
+      "color": "#059669"
+    },
+    "architecture": {
+      "label": "架构",
+      "color": "#2563eb"
+    },
+    "guide": {
+      "label": "指南",
+      "color": "#0d9488"
+    }
+  },
+  "articles": [
+    {
+      "id": "max-value-divide-and-conquer",
+      "title": "最值分治简介",
+      "url": "./max-value-divide-and-conquer/index.html",
+      "date": "2025-11-14",
+      "group": "algorithm",
+      "tags": [
+        "最值分治",
+        "分治",
+        "数据结构"
+      ],
+      "summary": "从 Luogu P4755 切入介绍最值分治思想、启发式枚举小区间与复杂度分析。"
+    },
+    {
+      "id": "luogu-p14307-mx-j27-t4",
+      "title": "题解：P14307 【MX-J27-T4】点灯",
+      "url": "./luogu-p14307-mx-j27-t4/index.html",
+      "date": "2025-10-25",
+      "group": "solution",
+      "tags": [
+        "图论",
+        "最短路",
+        "异或",
+        "题解"
+      ],
+      "summary": "分析奇偶性步数与状态转移，利用图论建模求解 P14307 点灯问题。"
+    },
+    {
+      "id": "abstract-algebra-notes",
+      "title": "抽象代数入门笔记",
+      "url": "./abstract-algebra-notes/index.html",
+      "date": "2025-06-06",
+      "group": "math",
+      "tags": [
+        "抽象代数",
+        "群论",
+        "环论",
+        "数论"
+      ],
+      "summary": "系统梳理群论与环论的基本定义、子群、陪集、同态与核心定理证明。"
+    },
+    {
+      "id": "reflection-inclusion-exclusion-dp",
+      "title": "反射容斥优化 DP 简介",
+      "url": "./reflection-inclusion-exclusion-dp/index.html",
+      "date": "2025-02-23",
+      "group": "algorithm",
+      "tags": [
+        "动态规划",
+        "计数类DP",
+        "组合数学",
+        "容斥定理"
+      ],
+      "summary": "以 SCOI2010 生成字符串等经典计数题为例，详解格路反射容斥原理与双线容斥优化。"
+    },
+    {
+      "id": "segment-tree-merge-dp",
+      "title": "线段树合并优化 DP 简介",
+      "url": "./segment-tree-merge-dp/index.html",
+      "date": "2025-02-18",
+      "group": "algorithm",
+      "tags": [
+        "动态规划",
+        "计数类DP",
+        "权值线段树",
+        "线段树合并"
+      ],
+      "summary": "从权值线段树合并模板出发，结合树形计数 DP 例题讲解整体 DP 转移与标记维护。"
+    },
+    {
+      "id": "cf213b-numbers",
+      "title": "题解：CF213B Numbers",
+      "url": "./cf213b-numbers/index.html",
+      "date": "2024-12-25",
+      "group": "solution",
+      "tags": [
+        "动态规划",
+        "计数类DP",
+        "组合数学",
+        "题解"
+      ],
+      "summary": "使用组合数与计数类 DP 统计满足各数位出现次数下界限制的合法整数个数。"
+    },
+    {
+      "id": "group-theory-segtree-matmul",
+      "title": "群论，线段树，与广义矩阵乘法",
+      "url": "./group-theory-segtree-matmul/index.html",
+      "date": "2024-11-28",
+      "group": "math",
+      "tags": [
+        "群论",
+        "环论",
+        "线段树",
+        "线性代数",
+        "动态规划"
+      ],
+      "summary": "从半群、幺半群与环结构切入，探讨线段树维护广义矩阵乘法与动态 DP 的代数基础。"
+    },
+    {
+      "id": "abc036d-nurie",
+      "title": "题解：AT_abc036_d [ABC036D] 塗り絵",
+      "url": "./abc036d-nurie/index.html",
+      "date": "2024-11-26",
+      "group": "solution",
+      "tags": [
+        "动态规划",
+        "计数类DP",
+        "树形DP",
+        "题解"
+      ],
+      "summary": "无根树上相邻节点不同时染色的方案计数，经典树形计数 DP 入门题解。"
+    },
+    {
+      "id": "p3974-tjoi2015-combinatorics",
+      "title": "题解：P3974 [TJOI2015] 组合数学",
+      "url": "./p3974-tjoi2015-combinatorics/index.html",
+      "date": "2024-11-26",
+      "group": "solution",
+      "tags": [
+        "Dilworth定理",
+        "序理论",
+        "动态规划",
+        "图论",
+        "题解"
+      ],
+      "summary": "借助偏序集与 Dilworth 定理将网格最小链覆盖转化为最长反链并做网格 DP 求解。"
+    },
+    {
+      "id": "site-architecture",
+      "title": "本站静态架构与 R2 同源代理笔记",
+      "url": "./site-architecture/index.html",
+      "date": "2026-12-29",
+      "group": "architecture",
+      "tags": [
+        "Cloudflare",
+        "R2",
+        "Workers"
+      ],
+      "summary": "记录站点如何通过 GitHub + Cloudflare Pages + R2 + 同源 Worker /r/* 实现轻量化静态部署。"
+    },
+    {
+      "id": "guide",
+      "title": "如何使用 /tech 知识图谱",
+      "url": "./guide/index.html",
+      "date": "2026-12-29",
+      "group": "guide",
+      "tags": [
+        "使用指南",
+        "配置"
+      ],
+      "summary": "说明 tech/graph.json 的文章清单与连边配置格式，以及如何新增技术文章子页面。"
+    },
+    {
+      "id": "template",
+      "title": "技术文章子页面标准模板",
+      "url": "./template/index.html",
+      "date": "2026-12-29",
+      "group": "guide",
+      "tags": [
+        "模板",
+        "排版"
+      ],
+      "summary": "可直接复制使用的静态技术文章 HTML 模板，支持 Markdown 排版、KaTeX 公式与代码高亮。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "abstract-algebra-notes",
+      "target": "group-theory-segtree-matmul",
+      "label": "群论与环论基础"
+    },
+    {
+      "source": "group-theory-segtree-matmul",
+      "target": "segment-tree-merge-dp",
+      "label": "线段树维护 DP"
+    },
+    {
+      "source": "segment-tree-merge-dp",
+      "target": "abc036d-nurie",
+      "label": "树形计数 DP"
+    },
+    {
+      "source": "segment-tree-merge-dp",
+      "target": "reflection-inclusion-exclusion-dp",
+      "label": "计数 DP 优化"
+    },
+    {
+      "source": "reflection-inclusion-exclusion-dp",
+      "target": "cf213b-numbers",
+      "label": "组合计数 DP"
+    },
+    {
+      "source": "reflection-inclusion-exclusion-dp",
+      "target": "p3974-tjoi2015-combinatorics",
+      "label": "组合数学与 DP"
+    },
+    {
+      "source": "cf213b-numbers",
+      "target": "abc036d-nurie",
+      "label": "计数类 DP"
+    },
+    {
+      "source": "max-value-divide-and-conquer",
+      "target": "segment-tree-merge-dp",
+      "label": "数据结构优化"
+    },
+    {
+      "source": "p3974-tjoi2015-combinatorics",
+      "target": "luogu-p14307-mx-j27-t4",
+      "label": "图论建模"
+    },
+    {
+      "source": "guide",
+      "target": "template",
+      "label": "新建文章"
+    },
+    {
+      "source": "guide",
+      "target": "site-architecture",
+      "label": "架构参考"
+    },
+    {
+      "source": "site-architecture",
+      "target": "template",
+      "label": "页面规范"
+    }
+  ]
+}

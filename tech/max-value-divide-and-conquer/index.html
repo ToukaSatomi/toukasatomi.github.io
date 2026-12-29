@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>最值分治简介 | TM_Sharweek</title>
+  <meta name="post-title" content="最值分治简介" />
+  <meta name="description" content="从 Luogu P4755 切入介绍最值分治思想、启发式枚举小区间与复杂度分析。" />
+  <meta name="post-date" content="2025-11-14" />
+  <meta name="post-tags" content="最值分治,分治,数据结构" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("tm_tech_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeMeta");
+          if (meta) meta.setAttribute("content", "#14151a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --border-strong: #c5d0e0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent: #5b5bd6;
+      --accent-soft: rgba(91, 91, 214, 0.1);
+      --code-bg: #f1f4f9;
+      --code-header-bg: #e7ecf4;
+      --quote-bg: rgba(91, 91, 214, 0.05);
+      --hljs-comment: #6a737d;
+      --hljs-keyword: #cf222e;
+      --hljs-string: #0a3069;
+      --hljs-number: #0550ae;
+      --hljs-title: #8250df;
+      --hljs-type: #953800;
+      --hljs-meta: #116329;
+      --hljs-operator: #24292f;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --border-strong: #3a3f52;
+      --text: #eceef5;
+      --text-secondary: #c2c8da;
+      --text-muted: #848ba3;
+      --accent: #8b7cf6;
+      --accent-soft: rgba(139, 124, 246, 0.15);
+      --code-bg: #12141a;
+      --code-header-bg: #1e212b;
+      --quote-bg: rgba(139, 124, 246, 0.09);
+      --hljs-comment: #7f879e;
+      --hljs-keyword: #ff7b72;
+      --hljs-string: #a5d6ff;
+      --hljs-number: #79c0ff;
+      --hljs-title: #d2a8ff;
+      --hljs-type: #ffa657;
+      --hljs-meta: #7ee787;
+      --hljs-operator: #c9d1d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar a:hover, .theme-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 44px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 680px) {
+      main { margin: 18px auto 52px; padding: 0 12px; }
+      article { padding: 24px 18px; border-radius: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 1.88rem;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .post-content {
+      font-size: 0.99rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .post-content h2 {
+      margin: 34px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.38;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .post-content h3 {
+      margin: 26px 0 10px;
+      font-size: 1.14rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .post-content h4, .post-content h5, .post-content h6 {
+      margin: 20px 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .post-content p { margin: 0 0 14px; }
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+    .post-content li { margin-bottom: 7px; }
+    .post-content li > p { margin-bottom: 8px; }
+    .post-content strong { color: var(--text); font-weight: 700; }
+    .post-content s, .post-content del { color: var(--text-muted); }
+    .post-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .post-content a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.14s ease;
+    }
+    .post-content a:hover { border-bottom-color: var(--accent); }
+    .post-content blockquote {
+      margin: 16px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+    }
+    .post-content blockquote p:last-child { margin-bottom: 0; }
+    .post-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .post-content .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .post-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .post-content th, .post-content td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .post-content tr:last-child td { border-bottom: none; }
+    .post-content th {
+      background: var(--code-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .post-content code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .code-block {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .post-content pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      line-height: 1.58;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+    }
+    .code-block > pre { border: none; border-radius: 0; }
+    .post-content > pre {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .post-content pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: var(--text);
+    }
+    /* Highlight.js token mapping synced with light/dark theme variables */
+    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
+    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
+    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
+    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
+    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
+    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
+
+    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
+    .post-content .math.display, .post-content .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      margin: 14px 0;
+    }
+    .post-content .katex {
+      font-size: 1.04em;
+      color: var(--text);
+    }
+    .post-content .katex-display > .katex { font-size: 1.06em; }
+
+    .related {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .related-heading {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .related-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .related-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rel-label {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2025-11-14</span>
+        <span class="group-pill"><span class="group-dot"></span>算法</span>
+        <span class="tag">最值分治</span>
+        <span class="tag">分治</span>
+        <span class="tag">数据结构</span>
+        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/19223792" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+      </div>
+      <h1>最值分治简介</h1>
+      <div class="post-content" id="postContent">
+<h2 id="直接从题开始吧">直接从题开始吧</h2>
+<h3 id="luogu-p4755">Luogu P4755</h3>
+<p><a href="https://www.luogu.com.cn/problem/P4755" target="_blank" rel="noopener nofollow">链接</a></p>
+<h4 id="题意">题意</h4>
+<p>给出一个序列，对这样的长度不为 <span class="math inline">\(0\)</span> 的区间计数：</p>
+<ul>
+<li><span class="math inline">\(a_l\times a_r \le \max_{i=l}^r \{a_i\}\)</span></li>
+</ul>
+<h4 id="分析">分析</h4>
+<p>我们考虑这样一件事：如果我们已经知道 <span class="math inline">\(\max_{i=l}^r{a_i}\)</span>，那么我们判断 <span class="math inline">\(\langle l,r\rangle\)</span> 是否合法是容易的。那么我们如何从一个点出发得到所有以这个点为最大值的合法区间呢？</p>
+<p>我们可以采用启发式合并的思路。这个点将这个点对应的区间分为两部分（显然，这个点对应的区间为最大值为这个点的区间），即左部分和右部分。设这个点 <span class="math inline">\(a_i\)</span> 对应的区间长度为 <span class="math inline">\(len\)</span>，那么左部分和右部分的长度较小值就一定小于等于 <span class="math inline">\(\frac{len}{2}\)</span>。然后我们可以枚举这个较小的部分作为 <span class="math inline">\(l\)</span>（或者 <span class="math inline">\(r\)</span>），从另一部分中快速统计 <span class="math inline">\(r\)</span>（或者 <span class="math inline">\(l\)</span>） 的数量。怎么快速统计呢？我们直接在右边部分查找值小于等于 <span class="math inline">\(\frac{a_i}{a_l}\)</span> 的数就行（假设枚举的是左边，枚举的是右边同理）。然后递归查找两部分。对于每个数，它最多只会被枚举 <span class="math inline">\(\Theta(\log n)\)</span> 次（在一个区间被枚举之后在一个长度至少为这个区间两倍的区间中被枚举，最大枚举到 <span class="math inline">\(n\)</span> 的长度）。</p>
+<p>而这是一个二维偏序，我们可以离线下来处理避免复杂的数据结构。总共有 <span class="math inline">\(\Theta(n\log n)\)</span> 个点，进行二维偏序就是 <span class="math inline">\(\Theta(n\log^2n)\)</span>。</p>
+<p>实现时，我们考虑到实际上只需要知道对于每个点，它为最值的区间就可以了，并不需要真的进行递归。我们可以通过单调栈对每个点求出对应的区间。为了避免计数重复，我们还令其对应的区间为<strong>其为最值并且左侧没有等于其的数的区间</strong>。</p>
+<p>如下是 C++ 代码：</p>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:
+    版权:
+    作者:
+    日期: 2025-10-28 13:46
+    说明:
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define mp make_pair
+#define pb push_back
+#define fst first
+#define sec second
+
+#define p_q priority_queue
+#define u_map unordered_map
+
+#define rep(i,x,y) for(int i=x;i&lt;=y;i++)
+#define drep(i,x,y) for(int i=x;i&gt;=y;i--)
+
+using namespace std;
+
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int128;
+
+const int N = 1e6+50;
+
+int a[N], tl, cnt;
+ll ans;
+vector&lt;int&gt; que[N];
+int stk[N], gl[N], gr[N];
+
+int lsh[N], nn;
+int fwk[N];
+
+void tc(int u, int k) {
+	for (; u &lt;= nn; u += u &amp; -u)
+		fwk[u] += k;
+}
+
+ll tq(int u) {
+	ll x = 0;
+	for (; u; u -= u &amp; -u)
+		x += fwk[u];
+	return x;
+}
+
+int gi(int x) {
+	return upper_bound(lsh + 1, lsh + nn + 1, x) - lsh - 1;
+}
+
+int main() {
+//	freopen(".in", "r", stdin);
+//	freopen(".out", "w", stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int n;
+	cin &gt;&gt; n;
+	rep(i, 1, n) cin &gt;&gt; a[i];
+	rep(i, 1, n) {
+		while (tl &amp;&amp; a[stk[tl]] &lt; a[i])
+			tl--;
+		gl[i] = tl ? stk[tl] + 1 : 1;
+		stk[++tl] = i;
+	}
+	tl = 0;
+	drep(i, n, 1) {
+		while (tl &amp;&amp; a[stk[tl]] &lt;= a[i])
+			tl--;
+		gr[i] = tl ? stk[tl] - 1 : n;
+		stk[++tl] = i;
+	}
+//	rep(i, 1, n) {
+//		cout &lt;&lt; gl[i] &lt;&lt; " " &lt;&lt; gr[i] &lt;&lt; endl;
+//	}
+	rep(i, 1, n) {
+		int ql = gl[i], qr = gr[i];
+////		ans += a[i] == 1;
+//		cout &lt;&lt; "F:" &lt;&lt; i &lt;&lt; " " &lt;&lt; ql &lt;&lt; " " &lt;&lt; qr &lt;&lt; endl;
+		if (i - ql &lt;= qr - i) {
+			rep(j, ql, i) {
+				int qwq = a[i] / a[j];
+				que[i - 1].pb(-qwq);
+				que[qr].pb(qwq);
+			}
+		} else {
+			rep(j, i, qr) {
+				int qwq = a[i] / a[j];
+				que[ql - 1].pb(-qwq);
+				que[i].pb(qwq);
+			}
+		}
+	}
+	rep(i, 1, n) lsh[i] = a[i];
+	sort(lsh + 1, lsh + n + 1);
+	nn = unique(lsh + 1, lsh + n + 1) - lsh-1;
+//	cout &lt;&lt; cnt &lt;&lt; endl &lt;&lt; "FUCK:";
+	rep(i, 1, n) {
+		tc(gi(a[i]), 1);
+		for (int v : que[i]) {
+			if (v &lt; 0) {
+				ans -= tq(gi(-v));
+			} else
+				ans += tq(gi(v));
+		}
+	}
+//	cout &lt;&lt; endl;
+	cout &lt;&lt; ans &lt;&lt; endl;
+
+	return 0;
+}
+</code></pre>
+<p>类似的很多包含区间最值的约束的题目也可以使用这种分治方法解决，如 AT_abc282_h，CF1156E，P3246。</p>
+<p>这种做法是不难理解的，那么它是如何想到的呢？</p>
+<p>直接做区间最值是难以处理的，所以我们不考虑怎么去直接做区间最值，而是考虑每一个值的贡献（在这里是对哪些区间而言这个值是最值）。这是第一重思想。然后，我们考虑到怎么对一个点进行统计。显然，需要区间的左端点在这个点的左边（包括这个点），右端点在这个点的右边（包括这个点），那么我们可以枚举左边的端点，然后对于右边统计它的可行右端点，这个可以直接查找右边小于等于 <span class="math inline">\(\frac{a_i}{a_l}\)</span> 的数来实现。但是如果左边的太长，复杂度无法保证。于是我们通过类似启发式合并的思路（枚举较小的一边）来做到更好的复杂度。</p>
+<p>本质上，这就是在笛卡尔树进行分治。</p>
+<p>那么我们再来看几道题：</p>
+<h3 id="模拟赛题">模拟赛题</h3>
+<p>给出一个数列，对于一个区间 <span class="math inline">\([l,r]\)</span>，若区间内所有数可以通过如下规则合并成一个数，则称这样的区间是合法的：</p>
+<ul>
+<li>选择一个数 <span class="math inline">\(i\)</span> 和 <span class="math inline">\(j\)</span>（<span class="math inline">\(i\neq j\)</span>），若 <span class="math inline">\(a_i=a_j\)</span>，将 <span class="math inline">\(a_i\)</span> 增加 <span class="math inline">\(1\)</span> 并删去 <span class="math inline">\(a_j\)</span>。</li>
+</ul>
+<p>求数列非空子串中有多少个合法的区间。<span class="math inline">\(1\le n\le 10^5,1\le a_i\le 10^9\)</span>。</p>
+<h4 id="分析-1">分析</h4>
+<p>这题虽然可以通过普通的分治做到更优的复杂度，但最值分治却更好想！</p>
+<p>显然 <span class="math inline">\([l,r]\)</span> 合法当且仅当 <span class="math inline">\(\log_2(\sum_{i=l}^r 2^{a_i})\in\N\)</span>。但是 <span class="math inline">\(a_i\)</span> 可以取到 <span class="math inline">\(10^9\)</span>，直接维护 <span class="math inline">\(2^{a_i}\)</span> 的和显然是不现实的。</p>
+<p>那么我们考虑哈希！也就是把和模上一个数！这样一个区间的 <span class="math inline">\(2^{a_i}\)</span> 的和就可以维护了！但是这样还是很寄，因为我们难以判断这段区间的和到底是不是 <span class="math inline">\(2\)</span> 的整次幂了。枚举 <span class="math inline">\(2\)</span> 的 <span class="math inline">\(1\)</span> 到 <span class="math inline">\(10^9\)</span> 次幂显然会超时，而且哈希冲突的概率也很高。</p>
+<p>我们稍加思考后可以发现，这个区间如果可以合并成一个数，那么这个数显然必须比区间最大值大。然后我们再来玩一玩，就不难发现这个数不可能比区间最大值大超过 <span class="math inline">\(\log_2(r-l+1)\)</span>。那么我们就可以枚举这 <span class="math inline">\(\Theta(\log n)\)</span> 个数，判断区间和是否等于它就行。那么我们转化成最值分治，也就是对于前缀和 <span class="math inline">\(S_{l-1}\)</span>，找 <span class="math inline">\(S_r\)</span> 满足 <span class="math inline">\(S_r-S_{l-1}=2^p\)</span>，其中 <span class="math inline">\(p\)</span> 是枚举的数，等于是模意义下的。需要一个 map 和类似二维偏序的东西来维护。时间复杂度为 <span class="math inline">\(\Theta(n\log^3 n)\)</span>。</p>
+      </div>
+      <section class="related">
+        <strong class="related-heading">关联文章</strong>
+        <div class="related-links">
+          <a href="../segment-tree-merge-dp/index.html"><span class="rel-title">线段树合并优化 DP 简介</span><span class="rel-label">数据结构优化</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      window.__techMathDone = false;
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var themeMeta = document.getElementById("themeMeta");
+      var btn = document.getElementById("themeToggleBtn");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+        } else {
+          root.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+        }
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+
+      var KATEX_MACROS = {
+        "\\Complex": "\\mathbb{C}",
+        "\\Rarr": "\\Rightarrow",
+        "\\infin": "\\infty",
+        "\\reals": "\\mathbb{R}",
+        "\\N": "\\mathbb{N}",
+        "\\Z": "\\mathbb{Z}",
+        "\\R": "\\mathbb{R}",
+        "\\Q": "\\mathbb{Q}",
+        "\\C": "\\mathbb{C}"
+      };
+
+      function stripMathDelimiters(raw) {
+        var s = raw.trim();
+        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
+        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
+        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
+        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
+        return s;
+      }
+
+      function enhanceCodeBlocks(container) {
+        var pres = container.querySelectorAll("pre");
+        pres.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
+          var code = pre.querySelector("code");
+          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
+            try { window.hljs.highlightElement(code); } catch (e) {}
+          }
+          var lang = "code";
+          if (code && code.className) {
+            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
+            if (m) lang = m[1].toLowerCase();
+          }
+          var wrapper = document.createElement("div");
+          wrapper.className = "code-block";
+          var header = document.createElement("div");
+          header.className = "code-header";
+          var label = document.createElement("span");
+          label.textContent = lang;
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-code-btn";
+          copyBtn.textContent = "复制代码";
+          copyBtn.addEventListener("click", function () {
+            var text = code ? code.textContent : pre.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                copyBtn.textContent = "已复制";
+                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
+              }).catch(function () {});
+            }
+          });
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function renderMath(container) {
+        if (window.katex && typeof window.katex.render === "function") {
+          var nodes = container.querySelectorAll(".math.inline, .math.display");
+          nodes.forEach(function (el) {
+            var tex = stripMathDelimiters(el.textContent || "");
+            if (!tex) return;
+            var displayMode = el.classList.contains("display");
+            window.katex.render(tex, el, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: "ignore",
+              macros: KATEX_MACROS
+            });
+          });
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+            throwOnError: false,
+            strict: "ignore",
+            macros: KATEX_MACROS
+          });
+        }
+      }
+
+      function runEnhancements() {
+        var container = document.getElementById("postContent");
+        if (container) {
+          renderMath(container);
+          enhanceCodeBlocks(container);
+        }
+        window.__techMathDone = true;
+      }
+
+      if (document.readyState === "complete") {
+        runEnhancements();
+      } else {
+        window.addEventListener("load", runEnhancements);
+      }
+    })();
+  </script>
+</body>
+</html>

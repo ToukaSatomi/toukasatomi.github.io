@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>题解：P3974 [TJOI2015] 组合数学 | TM_Sharweek</title>
+  <meta name="post-title" content="题解：P3974 [TJOI2015] 组合数学" />
+  <meta name="description" content="借助偏序集与 Dilworth 定理将网格最小链覆盖转化为最长反链并做网格 DP 求解。" />
+  <meta name="post-date" content="2024-11-26" />
+  <meta name="post-tags" content="Dilworth定理,序理论,动态规划,图论,题解" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("tm_tech_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeMeta");
+          if (meta) meta.setAttribute("content", "#14151a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --border-strong: #c5d0e0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --code-bg: #f1f4f9;
+      --code-header-bg: #e7ecf4;
+      --quote-bg: rgba(91, 91, 214, 0.05);
+      --hljs-comment: #6a737d;
+      --hljs-keyword: #cf222e;
+      --hljs-string: #0a3069;
+      --hljs-number: #0550ae;
+      --hljs-title: #8250df;
+      --hljs-type: #953800;
+      --hljs-meta: #116329;
+      --hljs-operator: #24292f;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --border-strong: #3a3f52;
+      --text: #eceef5;
+      --text-secondary: #c2c8da;
+      --text-muted: #848ba3;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --code-bg: #12141a;
+      --code-header-bg: #1e212b;
+      --quote-bg: rgba(139, 124, 246, 0.09);
+      --hljs-comment: #7f879e;
+      --hljs-keyword: #ff7b72;
+      --hljs-string: #a5d6ff;
+      --hljs-number: #79c0ff;
+      --hljs-title: #d2a8ff;
+      --hljs-type: #ffa657;
+      --hljs-meta: #7ee787;
+      --hljs-operator: #c9d1d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar a:hover, .theme-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 44px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 680px) {
+      main { margin: 18px auto 52px; padding: 0 12px; }
+      article { padding: 24px 18px; border-radius: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 1.88rem;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .post-content {
+      font-size: 0.99rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .post-content h2 {
+      margin: 34px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.38;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .post-content h3 {
+      margin: 26px 0 10px;
+      font-size: 1.14rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .post-content h4, .post-content h5, .post-content h6 {
+      margin: 20px 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .post-content p { margin: 0 0 14px; }
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+    .post-content li { margin-bottom: 7px; }
+    .post-content li > p { margin-bottom: 8px; }
+    .post-content strong { color: var(--text); font-weight: 700; }
+    .post-content s, .post-content del { color: var(--text-muted); }
+    .post-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .post-content a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.14s ease;
+    }
+    .post-content a:hover { border-bottom-color: var(--accent); }
+    .post-content blockquote {
+      margin: 16px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+    }
+    .post-content blockquote p:last-child { margin-bottom: 0; }
+    .post-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .post-content .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .post-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .post-content th, .post-content td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .post-content tr:last-child td { border-bottom: none; }
+    .post-content th {
+      background: var(--code-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .post-content code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .code-block {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .post-content pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      line-height: 1.58;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+    }
+    .code-block > pre { border: none; border-radius: 0; }
+    .post-content > pre {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .post-content pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: var(--text);
+    }
+    /* Highlight.js token mapping synced with light/dark theme variables */
+    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
+    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
+    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
+    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
+    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
+    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
+
+    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
+    .post-content .math.display, .post-content .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      margin: 14px 0;
+    }
+    .post-content .katex {
+      font-size: 1.04em;
+      color: var(--text);
+    }
+    .post-content .katex-display > .katex { font-size: 1.06em; }
+
+    .related {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .related-heading {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .related-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .related-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rel-label {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2024-11-26</span>
+        <span class="group-pill"><span class="group-dot"></span>题解</span>
+        <span class="tag">Dilworth定理</span>
+        <span class="tag">序理论</span>
+        <span class="tag">动态规划</span>
+        <span class="tag">图论</span>
+        <span class="tag">题解</span>
+        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18569894" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+      </div>
+      <h1>题解：P3974 [TJOI2015] 组合数学</h1>
+      <div class="post-content" id="postContent">
+<p><s>我太菜了，看了好久才会。</s></p>
+<h3 id="题目大意">题目大意</h3>
+<p>给出一个 <span class="math inline">\(n \times m\)</span> 的网格图，网格图上第 <span class="math inline">\(i\)</span> 行第 <span class="math inline">\(j\)</span> 列的权值为 <span class="math inline">\(a_{i,j}\)</span>。每次行动从左上角开始走，只能向右或下走。求最小的行动次数使得点 <span class="math inline">\((i,j)\)</span> 至少被经过 <span class="math inline">\(a_{i,j}\)</span> 次。</p>
+<h3 id="题目分析">题目分析</h3>
+<p><strong>为避免歧义，本文使用 <span class="math inline">\((x,y)\)</span> 表示网格图中在第 <span class="math inline">\(x\)</span> 行第 <span class="math inline">\(y\)</span> 列的点，使用 <span class="math inline">\(\langle u,v \rangle\)</span> 表示有向图中一条从 <span class="math inline">\(u\)</span> 连向 <span class="math inline">\(v\)</span> 的有向边。</strong></p>
+<p>这种网格图上的问题我们通常会将其转化为图上问题考虑（虽然有时不会将图建出来）。我们可以把 <span class="math inline">\((i,j)\)</span> 看作一个图上的点，并从它到它可以到达的点连一条有向边。但这样似乎很难处理每个点至少被经过 <span class="math inline">\(a_{i,j}\)</span> 次这个条件，于是我们可以考虑建分层图，将 <span class="math inline">\((i,j)\)</span> 拆为 <span class="math inline">\(a_{i,j}\)</span> 个点。可是这样拆点，我们会发现权值为 <span class="math inline">\(0\)</span> 的点就没有了！其实没什么关系，直接将有边连向权值为 <span class="math inline">\(0\)</span> 的点的点再加上一条连向权值为 <span class="math inline">\(0\)</span> 的点有边连向的点的边即可。也是就是说，如果 <span class="math inline">\(\exists\langle u,v\rangle,\langle v,w\rangle \in E\)</span>，且 <span class="math inline">\(v\)</span> 的权值为 <span class="math inline">\(0\)</span>，那么我们就可以看成原图上有一条 <span class="math inline">\(\langle u,w\rangle\)</span> 的边。然后，对于原图中的边 <span class="math inline">\(\langle u,v\rangle\)</span>，如果 <span class="math inline">\(u,v\)</span> 在分层图中对应的点的集合分别为 <span class="math inline">\(U,V\)</span>，那么在分层图中我们对于任意的 <span class="math inline">\(u' \in U,v' \in V\)</span>，都连一条 <span class="math inline">\(\langle u',v'\rangle\)</span> 的边。建好图后，我们可以发现问题的答案正是新图中最小链覆盖（即选出最少的链使图中每个点都在至少一条链里）数。</p>
+<p>那么，怎么求这个数呢？我们需要用到 Dilworth 定理。</p>
+<p>Dilworth 定理断言：<strong>偏序集上的最小链覆盖数正好等于该偏序集上的最大反链大小</strong>。与此同时，我们还有一个和它很相似的定理，即<strong>偏序集上的最小反链覆盖数正好等于该偏序集上的最大链大小</strong>。</p>
+<p>需要注意的是，这里的链和图论中的链<strong>不完全相同</strong>。在这里，我们定义偏序集上的链表示偏序集的一个子集，这个子集内的任意两个元素 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span> 之间都是可以比的，即要么元素 <span class="math inline">\(a\)</span> 偏序于 <span class="math inline">\(b\)</span> 要么 <span class="math inline">\(b\)</span> 偏序于 <span class="math inline">\(a\)</span>。而反链恰好相反，反链表示偏序集的一个子集，这个子集内任意两个元素 <span class="math inline">\(a\)</span> 和 <span class="math inline">\(b\)</span> 之间都是不可比的，即 <span class="math inline">\(a\)</span> <strong>不</strong>偏序于 <span class="math inline">\(b\)</span>，<span class="math inline">\(b\)</span> 也<strong>不</strong>偏序于 <span class="math inline">\(a\)</span>。</p>
+<p>关于 Dilworth 定理的证明，<a href="https://oi-wiki.org/math/order-theory/#dilworth-%E5%AE%9A%E7%90%86%E4%B8%8E-mirsky-%E5%AE%9A%E7%90%86" target="_blank" rel="noopener nofollow">我之前已经很多人证明过了</a>，所以在此不给出。</p>
+<p>如果我们把图上 <span class="math inline">\(u\)</span> 可以直接或间接到达 <span class="math inline">\(v\)</span> 看作偏序关系（事实上这确实是偏序关系）的话，我们就会发现 Dilworth 定理陈述了这样一个事实：图中最小链覆盖数正是最大的满足集合中任意两个点之间不能直接或间接到达的点集的大小。那么怎么求这个点集的大小呢？我们发现这个分层图中最多可能有 <span class="math inline">\(10^{12}\)</span> 个点，直接把图建出来显然是行不通的。所以必须考虑其他方法。</p>
+<p>看一眼数据范围，<span class="math inline">\(1 \le n,m \le 10^3\)</span>，也就是说矩阵中最大有 <span class="math inline">\(10^6\)</span> 个元素。时间复杂度大概率是 <span class="math inline">\(O(n^2)\)</span> 或者 <span class="math inline">\(O(n^2\log n)\)</span> 的（因为 <span class="math inline">\(n\)</span> 和 <span class="math inline">\(m\)</span> 数据范围一样，此处将 <span class="math inline">\(m\)</span> 认为是与 <span class="math inline">\(n\)</span> 等价的）。这启发我们直接从矩阵上考虑如何求这个点集的大小。容易发现（真的很容易！），<span class="math inline">\((i,j)\)</span> 这个点与 <span class="math inline">\((i-1,j+1)\)</span> 和 <span class="math inline">\((i+1,j-1)\)</span> 一定互相不可到达，这是因为到达这三个点走的步数必然一样。也就是说，如果点集内选择了 <span class="math inline">\((i,j)\)</span> 那么 <span class="math inline">\((i-1,j+1),(i+1,j-1)\)</span> 一定也可以选。而分层图中 <span class="math inline">\((i,j)\)</span> 会拆成 <span class="math inline">\(a_{i,j}\)</span> 个点，这些点之间一定也是互相不可到达的（可以由拆点的方式看出）。更进一步的，我们发现 <span class="math inline">\((1 \sim i-1,j+1 \sim m)\)</span> 中所有点与 <span class="math inline">\((i,j)\)</span> 都互不可达，<span class="math inline">\((i+1 \sim n,1 \sim j-1)\)</span> 中所有点与 <span class="math inline">\((i,j)\)</span> 都互不可达（因为这两种情况想要可达都要么要往上走要么要往左走）。我们还能发现 <span class="math inline">\((i,j),(i-1,j),(i+1,j),(i,j-1),(i,j+1)\)</span> 这五个点之间最多只能选一个（想想原图中我们是怎么连边的）。考虑进行 DP。我们希望 DP 的转移过程不会有环，并且 <span class="math inline">\((i,j)\)</span> 处的答案最好不会被转移到它的部分影响。于是我们可以这样设计状态：令 <span class="math inline">\(f_{i,j}\)</span> 表示只考虑子矩形 <span class="math inline">\((1 \sim i,j \sim m)\)</span> 时的最大的点集的大小。因为 <span class="math inline">\((1 \sim i-1,j+1 \sim m)\)</span> 与 <span class="math inline">\((i,j)\)</span> 都互不可达，所以在 <span class="math inline">\(f_{i-1,j+1}\)</span> 的基础上再选择 <span class="math inline">\((i,j)\)</span> 是肯定可行并且比在此基础上不选择 <span class="math inline">\((i,j)\)</span> 肯定更优（<span class="math inline">\(0\le a_{i,j}\)</span>）。再考虑不选择 <span class="math inline">\((i,j)\)</span> 时的答案。因为 <span class="math inline">\(f_{i,j}\)</span> 表示的是只考虑子矩形时的最优解，所以 <span class="math inline">\(f_{i-1,j}\)</span> 肯定大于等于 <span class="math inline">\(f_{i-1,j+1}\)</span>。如果要大于 <span class="math inline">\(f_{i-1,j+1}\)</span>，那么肯定要选择 <span class="math inline">\((1 \sim i-1,j)\)</span> 中的至少一处的点，而这些点都与 <span class="math inline">\((i,j)\)</span> 都可以间接或直接到达，此时就不能选择 <span class="math inline">\((i,j)\)</span> 处的点了。而如果相等，那么我们是否考虑从 <span class="math inline">\(f_{i-1,j}\)</span> 转移也无关紧要了。<span class="math inline">\(f_{i,j+1}\)</span> 同理。所以我们就可以得出状态转移方程：<span class="math inline">\(f_{i,j}=\max(f_{i-1,j},f_{i,j+1},f_{i-1,j+1}+a_{i,j})\)</span>。边界条件就是 <span class="math inline">\(f_{i,0}=f_{0,j}=0\)</span>，答案则是 <span class="math inline">\(f_{n,1}\)</span>（别忘了状态是怎么定义的）。</p>
+<h3 id="参考代码">参考代码</h3>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:P3974
+    版权:
+    作者: TM_Sharweek
+    日期: 2024-11-01 12:38
+    说明:I'm the cai_est OIer
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define p_b push_back
+#define m_p make_pair
+
+using namespace std;
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int128;
+
+const int N = 1e3 + 50;
+
+ll a[N][N], f[N][N];
+
+int main() {
+    freopen(".in","r",stdin);
+	freopen(".out","w",stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int T;
+	cin &gt;&gt; T;
+	while (T--) {
+		int n, m;
+		cin &gt;&gt; n &gt;&gt; m;
+		for (int i = 1; i &lt;= n; i++) {
+			for (int j = 1; j &lt;= m; j++) {
+				cin &gt;&gt; a[i][j];
+			}
+		}
+		//memset(f, 0, sizeof(f));//不要忘了多测清空哦
+		for (int i = 1; i &lt;= n; i++) {
+			for (int j = m; j &gt;= 1; j--) {
+				f[i][j] = max({f[i - 1][j], f[i][j + 1], f[i - 1][j + 1] + a[i][j]});
+			}
+		}
+		cout &lt;&lt; f[n][1];
+		//cout &lt;&lt; endl;//输出每组数据要换行
+	}
+
+	return 1;
+}
+</code></pre>
+      </div>
+      <section class="related">
+        <strong class="related-heading">关联文章</strong>
+        <div class="related-links">
+          <a href="../reflection-inclusion-exclusion-dp/index.html"><span class="rel-title">反射容斥优化 DP 简介</span><span class="rel-label">组合数学与 DP</span></a>
+          <a href="../luogu-p14307-mx-j27-t4/index.html"><span class="rel-title">题解：P14307 【MX-J27-T4】点灯</span><span class="rel-label">图论建模</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      window.__techMathDone = false;
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var themeMeta = document.getElementById("themeMeta");
+      var btn = document.getElementById("themeToggleBtn");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+        } else {
+          root.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+        }
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+
+      var KATEX_MACROS = {
+        "\\Complex": "\\mathbb{C}",
+        "\\Rarr": "\\Rightarrow",
+        "\\infin": "\\infty",
+        "\\reals": "\\mathbb{R}",
+        "\\N": "\\mathbb{N}",
+        "\\Z": "\\mathbb{Z}",
+        "\\R": "\\mathbb{R}",
+        "\\Q": "\\mathbb{Q}",
+        "\\C": "\\mathbb{C}"
+      };
+
+      function stripMathDelimiters(raw) {
+        var s = raw.trim();
+        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
+        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
+        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
+        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
+        return s;
+      }
+
+      function enhanceCodeBlocks(container) {
+        var pres = container.querySelectorAll("pre");
+        pres.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
+          var code = pre.querySelector("code");
+          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
+            try { window.hljs.highlightElement(code); } catch (e) {}
+          }
+          var lang = "code";
+          if (code && code.className) {
+            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
+            if (m) lang = m[1].toLowerCase();
+          }
+          var wrapper = document.createElement("div");
+          wrapper.className = "code-block";
+          var header = document.createElement("div");
+          header.className = "code-header";
+          var label = document.createElement("span");
+          label.textContent = lang;
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-code-btn";
+          copyBtn.textContent = "复制代码";
+          copyBtn.addEventListener("click", function () {
+            var text = code ? code.textContent : pre.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                copyBtn.textContent = "已复制";
+                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
+              }).catch(function () {});
+            }
+          });
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function renderMath(container) {
+        if (window.katex && typeof window.katex.render === "function") {
+          var nodes = container.querySelectorAll(".math.inline, .math.display");
+          nodes.forEach(function (el) {
+            var tex = stripMathDelimiters(el.textContent || "");
+            if (!tex) return;
+            var displayMode = el.classList.contains("display");
+            window.katex.render(tex, el, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: "ignore",
+              macros: KATEX_MACROS
+            });
+          });
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+            throwOnError: false,
+            strict: "ignore",
+            macros: KATEX_MACROS
+          });
+        }
+      }
+
+      function runEnhancements() {
+        var container = document.getElementById("postContent");
+        if (container) {
+          renderMath(container);
+          enhanceCodeBlocks(container);
+        }
+        window.__techMathDone = true;
+      }
+
+      if (document.readyState === "complete") {
+        runEnhancements();
+      } else {
+        window.addEventListener("load", runEnhancements);
+      }
+    })();
+  </script>
+</body>
+</html>

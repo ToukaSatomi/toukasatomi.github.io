@@ -258,9 +258,10 @@
       <section id="portalGridSection" class="portal-grid" aria-label="站点四大核心分区">
         <!-- 1. 技术博客 (宽幅 7) -->
         <a
-          href="#tech"
+          href="./tech/index.html"
           class="portal-card is-wide"
           data-section="tech"
+          data-direct="true"
           style="--card-accent: linear-gradient(90deg, #2563eb, #0ea5e9); --card-tint: rgba(235, 245, 255, 0.64); --card-shadow: rgba(37, 99, 235, 0.24); --icon-color: #2563eb; --icon-bg: rgba(37, 99, 235, 0.12);"
         >
           <div class="portal-watermark" aria-hidden="true">
@@ -1651,6 +1652,9 @@
 
         card.addEventListener("click", function (e) {
           const sectionKey = card.getAttribute("data-section");
+          if (card.getAttribute("data-direct") === "true" || !sectionKey) {
+            return;
+          }
           e.preventDefault();
           openSection(sectionKey, true);
         });
@@ -1658,7 +1662,10 @@
 
       const mainGlassFrame = document.querySelector(".glass-main-frame");
       const initialHash = (window.location.hash || "").replace(/^#/, "");
-      if (initialHash && BLOG_CONFIG.sections[initialHash]) {
+      if (initialHash === "tech") {
+        window.location.replace("./tech/index.html");
+        return;
+      } else if (initialHash && BLOG_CONFIG.sections[initialHash]) {
         openSection(initialHash, false);
       } else {
         animateElement(mainGlassFrame, [

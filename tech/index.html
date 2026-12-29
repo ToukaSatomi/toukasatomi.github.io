@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>技术博客 · 知识图谱 | TM_Sharweek</title>
+  <meta name="post-title" content="技术博客 · 知识图谱" />
+  <meta name="description" content="类似 Obsidian Graph View 的静态技术知识图谱，基于 tech/graph.json 驱动文章列表与关联连边。" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-canvas: #f4f6fa;
+      --bg-dot: #d7dfec;
+      --bg-chrome: rgba(255, 255, 255, 0.94);
+      --bg-panel: #ffffff;
+      --bg-hover: #eef2f8;
+      --bg-active: rgba(91, 91, 214, 0.1);
+      --border: #dce3ee;
+      --border-strong: #c6d0e1;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #5b5bd6;
+      --accent-hover: #4c4cc4;
+      --accent-soft: rgba(91, 91, 214, 0.11);
+      --edge-base: rgba(100, 116, 139, 0.42);
+      --edge-dim: rgba(100, 116, 139, 0.12);
+      --edge-label-bg: rgba(255, 255, 255, 0.92);
+      --shadow-hud: 0 10px 28px -10px rgba(15, 23, 42, 0.18), 0 1px 3px rgba(15, 23, 42, 0.06);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.09);
+      --sidebar-width: 340px;
+      --topbar-height: 48px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-canvas: #14151a;
+      --bg-dot: #242632;
+      --bg-chrome: rgba(27, 29, 36, 0.94);
+      --bg-panel: #1b1d24;
+      --bg-hover: #252834;
+      --bg-active: rgba(139, 124, 246, 0.16);
+      --border: #2a2d3a;
+      --border-strong: #393e50;
+      --text-primary: #eceef5;
+      --text-secondary: #9ca3b8;
+      --text-muted: #6f768c;
+      --accent: #8b7cf6;
+      --accent-hover: #a094f8;
+      --accent-soft: rgba(139, 124, 246, 0.18);
+      --edge-base: rgba(148, 163, 184, 0.34);
+      --edge-dim: rgba(148, 163, 184, 0.08);
+      --edge-label-bg: rgba(27, 29, 36, 0.92);
+      --shadow-hud: 0 14px 36px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    button, input, a {
+      font: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top workspace chrome */
+    .topbar {
+      flex: 0 0 var(--topbar-height);
+      height: var(--topbar-height);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 20;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .topbar-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex: 0 0 1px;
+    }
+
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .chrome-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .chrome-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chrome-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .chrome-btn svg {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 14px;
+    }
+
+    /* Main split workspace */
+    .workspace {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .graph-pane {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      min-height: 0;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.15px, transparent 1.15px);
+      background-size: 24px 24px;
+      overflow: hidden;
+    }
+
+    #graphCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #graphCanvas.is-panning {
+      cursor: grabbing;
+    }
+
+    #graphCanvas.is-hover-node {
+      cursor: pointer;
+    }
+
+    #graphCanvas.is-dragging-node {
+      cursor: grabbing;
+    }
+
+    /* Legend pill (top-left inside graph pane) */
+    .graph-legend {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: calc(100% - 24px);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: 0 0 8px;
+    }
+
+    /* Bottom-left zoom controls */
+    .graph-controls {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 10px;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-hud);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 6;
+    }
+
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .zoom-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .zoom-readout {
+      min-width: 44px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .graph-hint {
+      position: absolute;
+      right: 12px;
+      bottom: 14px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* Floating node preview card */
+    .node-preview {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: min(320px, calc(100% - 24px));
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-hud);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 10;
+    }
+
+    .node-preview[hidden] {
+      display: none;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .preview-title-wrap {
+      min-width: 0;
+    }
+
+    .preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    .preview-group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .preview-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-primary);
+    }
+
+    .preview-close {
+      width: 26px;
+      height: 26px;
+      flex: 0 0 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .preview-close:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .preview-summary {
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .preview-neighbors {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .neighbor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .neighbor-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preview-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preview-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .tag-chip {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-hover);
+      color: var(--text-secondary);
+      font-size: 0.71rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .open-article-btn {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      border-radius: 7px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.81rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 0.14s ease;
+    }
+
+    .open-article-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Graph pane overlay states */
+    .graph-state {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px;
+      background: var(--bg-canvas);
+      text-align: center;
+      z-index: 15;
+    }
+
+    .graph-state[hidden] {
+      display: none;
+    }
+
+    .graph-state h2 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .graph-state p {
+      max-width: 360px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Right docked vertical article explorer */
+    .sidebar {
+      flex: 0 0 var(--sidebar-width);
+      width: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      z-index: 12;
+      transition: flex-basis 0.22s ease, width 0.22s ease;
+    }
+
+    .sidebar.is-collapsed {
+      display: none;
+    }
+
+    .sidebar-search-wrap {
+      flex: 0 0 auto;
+      position: sticky;
+      top: 0;
+      padding: 12px 12px 10px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 54px 0 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 0.84rem;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--bg-panel);
+    }
+
+    .search-input::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      pointer-events: none;
+    }
+
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .search-clear-btn:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    .search-box.has-value .search-kbd {
+      display: none;
+    }
+
+    .search-box.has-value .search-clear-btn {
+      display: inline-flex;
+    }
+
+    .sidebar-meta-bar {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .article-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .article-row {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      border-bottom: 1px solid var(--border);
+      transition: background-color 0.14s ease;
+    }
+
+    .article-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .article-row.is-selected {
+      background: var(--bg-active);
+    }
+
+    .article-row.is-selected::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent);
+    }
+
+    .article-row-link {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px 8px 11px 13px;
+      text-decoration: none;
+    }
+
+    .article-row-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .article-index {
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .article-group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex: 0 0 7px;
+    }
+
+    .article-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 0.87rem;
+      font-weight: 600;
+      line-height: 1.38;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .article-row-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-left: 24px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .article-tags {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .locate-btn {
+      flex: 0 0 34px;
+      width: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      border-left: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .locate-btn:hover {
+      background: var(--accent-soft);
+      border-left-color: var(--border);
+      color: var(--accent);
+    }
+
+    .locate-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .sidebar-state {
+      padding: 28px 18px;
+      text-align: center;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .sidebar-state.is-error {
+      color: var(--danger);
+      background: var(--danger-soft);
+      margin: 12px;
+      border-radius: 10px;
+    }
+
+    .sidebar-state button {
+      margin-top: 10px;
+    }
+
+    /* Responsive layout */
+    @media (max-width: 860px) {
+      body {
+        height: auto;
+        min-height: 100dvh;
+        overflow-y: auto;
+      }
+
+      .workspace {
+        flex-direction: column;
+        overflow: visible;
+      }
+
+      .graph-pane {
+        flex: 0 0 auto;
+        height: 54vh;
+        min-height: 360px;
+      }
+
+      .graph-hint {
+        display: none;
+      }
+
+      .node-preview {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+      }
+
+      .sidebar {
+        flex: 0 0 auto;
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .sidebar-search-wrap {
+        top: var(--topbar-height);
+        z-index: 10;
+      }
+
+      .article-list {
+        overflow-y: visible;
+      }
+
+      .stats-pill {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .chrome-btn .btn-label {
+        display: none;
+      }
+
+      .chrome-btn {
+        padding: 0 8px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="../index.html" class="chrome-btn" title="返回站点主页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+        <span class="btn-label">返回主页</span>
+      </a>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <span class="brand-title" id="pageTitle">/tech 知识图谱</span>
+      <span class="stats-pill" id="statsPill">加载中…</span>
+    </div>
+
+    <div class="topbar-right">
+      <button type="button" class="chrome-btn" id="fitViewBtn" title="自适应居中显示全部节点">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span class="btn-label">适应画布</span>
+      </button>
+      <button type="button" class="chrome-btn" id="relayoutBtn" title="重新运行力导向排布">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span class="btn-label">重新排布</span>
+      </button>
+      <button type="button" class="chrome-btn" id="themeToggleBtn" title="切换深色 / 浅色主题">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="btn-label" id="themeToggleLabel">深色模式</span>
+      </button>
+      <button type="button" class="chrome-btn" id="sidebarToggleBtn" aria-pressed="true" aria-controls="articleSidebar" title="显示或收起右侧文章栏">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="15" y1="3" x2="15" y2="21"></line>
+        </svg>
+        <span class="btn-label">文章栏</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="graph-pane" id="graphPane" aria-label="文章关系知识图谱">
+      <canvas id="graphCanvas"></canvas>
+
+      <div class="graph-legend" id="graphLegend" aria-label="图谱分组图例"></div>
+
+      <div class="graph-controls" aria-label="图谱缩放控制">
+        <button type="button" class="zoom-btn" id="zoomOutBtn" title="缩小" aria-label="缩小图谱">−</button>
+        <span class="zoom-readout" id="zoomReadout">100%</span>
+        <button type="button" class="zoom-btn" id="zoomInBtn" title="放大" aria-label="放大图谱">+</button>
+        <button type="button" class="zoom-btn" id="zoomFitBtn" title="居中适配" aria-label="居中适配图谱">⌖</button>
+      </div>
+
+      <div class="graph-hint" id="graphHint">拖拽画布/节点 · 滚轮缩放 · 双击打开文章</div>
+
+      <div class="node-preview" id="nodePreview" role="region" aria-label="选中文章预览" hidden>
+        <div class="preview-header">
+          <div class="preview-title-wrap">
+            <div class="preview-meta" id="previewMeta"></div>
+            <h2 class="preview-title" id="previewTitle"></h2>
+          </div>
+          <button type="button" class="preview-close" id="previewCloseBtn" aria-label="关闭预览">×</button>
+        </div>
+        <p class="preview-summary" id="previewSummary"></p>
+        <div class="preview-neighbors" id="previewNeighbors"></div>
+        <div class="preview-actions">
+          <div class="preview-tags" id="previewTags"></div>
+          <a href="#" class="open-article-btn" id="previewOpenLink">打开文章</a>
+        </div>
+      </div>
+
+      <div class="graph-state" id="graphState">
+        <h2 id="graphStateTitle">正在加载知识图谱…</h2>
+        <p id="graphStateDesc">正在读取 ./graph.json 中的文章清单与关联连边。</p>
+        <button type="button" class="chrome-btn" id="graphRetryBtn" hidden>重新加载</button>
+      </div>
+    </section>
+
+    <aside class="sidebar" id="articleSidebar" aria-label="技术文章目录">
+      <div class="sidebar-search-wrap">
+        <div class="search-box" id="searchBox">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="articleSearchInput"
+            class="search-input"
+            placeholder="搜索标题、标签、摘要…"
+            aria-label="搜索技术文章"
+            autocomplete="off"
+          />
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear-btn" id="searchClearBtn" aria-label="清空搜索">×</button>
+        </div>
+        <div class="sidebar-meta-bar">
+          <span id="sidebarCountText">文章列表</span>
+          <span>按配置顺序排列</span>
+        </div>
+      </div>
+
+      <div class="article-list" id="articleList" role="list">
+        <div class="sidebar-state">正在读取文章配置…</div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const THEME_STORAGE_KEY = "tm_tech_theme";
+      const FALLBACK_COLORS = [
+        "#5b5bd6",
+        "#0d9488",
+        "#2563eb",
+        "#d97706",
+        "#db2777",
+        "#059669",
+        "#7c3aed",
+        "#0891b2"
+      ];
+      const DARK_FALLBACK_COLORS = [
+        "#8b7cf6",
+        "#2dd4bf",
+        "#60a5fa",
+        "#fbbf24",
+        "#f472b6",
+        "#34d399",
+        "#a78bfa",
+        "#22d3ee"
+      ];
+
+      const reducedMotionQuery = window.matchMedia
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : { matches: false };
+
+      const rootEl = document.documentElement;
+      const themeMeta = document.getElementById("themeMeta");
+      const pageTitleEl = document.getElementById("pageTitle");
+      const statsPill = document.getElementById("statsPill");
+      const fitViewBtn = document.getElementById("fitViewBtn");
+      const relayoutBtn = document.getElementById("relayoutBtn");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const themeToggleLabel = document.getElementById("themeToggleLabel");
+      const sidebarToggleBtn = document.getElementById("sidebarToggleBtn");
+      const articleSidebar = document.getElementById("articleSidebar");
+
+      const graphPane = document.getElementById("graphPane");
+      const canvas = document.getElementById("graphCanvas");
+      const ctx = canvas.getContext("2d");
+      const graphLegend = document.getElementById("graphLegend");
+      const zoomOutBtn = document.getElementById("zoomOutBtn");
+      const zoomInBtn = document.getElementById("zoomInBtn");
+      const zoomFitBtn = document.getElementById("zoomFitBtn");
+      const zoomReadout = document.getElementById("zoomReadout");
+      const graphHint = document.getElementById("graphHint");
+
+      const nodePreview = document.getElementById("nodePreview");
+      const previewMeta = document.getElementById("previewMeta");
+      const previewTitle = document.getElementById("previewTitle");
+      const previewCloseBtn = document.getElementById("previewCloseBtn");
+      const previewSummary = document.getElementById("previewSummary");
+      const previewNeighbors = document.getElementById("previewNeighbors");
+      const previewTags = document.getElementById("previewTags");
+      const previewOpenLink = document.getElementById("previewOpenLink");
+
+      const graphState = document.getElementById("graphState");
+      const graphStateTitle = document.getElementById("graphStateTitle");
+      const graphStateDesc = document.getElementById("graphStateDesc");
+      const graphRetryBtn = document.getElementById("graphRetryBtn");
+
+      const searchBox = document.getElementById("searchBox");
+      const searchInput = document.getElementById("articleSearchInput");
+      const searchClearBtn = document.getElementById("searchClearBtn");
+      const sidebarCountText = document.getElementById("sidebarCountText");
+      const articleListEl = document.getElementById("articleList");
+
+      const state = {
+        theme: "light",
+        config: null,
+        groups: {},
+        articles: [],
+        articleById: new Map(),
+        nodes: [],
+        nodeById: new Map(),
+        edges: [],
+        adjacency: new Map(),
+        matchedIds: null,
+        hoveredId: null,
+        selectedId: null,
+        view: { x: 0, y: 0, scale: 1 },
+        width: 800,
+        height: 600,
+        dpr: 1,
+        alpha: 0,
+        rafId: 0,
+        drag: {
+          mode: "none",
+          node: null,
+          pointerId: null,
+          startX: 0,
+          startY: 0,
+          lastX: 0,
+          lastY: 0,
+          moved: false
+        },
+        rowElements: new Map(),
+        lastClickTime: 0,
+        lastClickNodeId: null
+      };
+
+      function getPalette() {
+        return state.theme === "dark" ? DARK_FALLBACK_COLORS : FALLBACK_COLORS;
+      }
+
+      function applyTheme(theme) {
+        const next = theme === "dark" ? "dark" : "light";
+        state.theme = next;
+        if (next === "dark") {
+          rootEl.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+          if (themeToggleLabel) themeToggleLabel.textContent = "浅色模式";
+        } else {
+          rootEl.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+          if (themeToggleLabel) themeToggleLabel.textContent = "深色模式";
+        }
+        renderLegend();
+        updateNodeColorStyles();
+        requestDraw();
+      }
+
+      function loadInitialTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_STORAGE_KEY);
+          if (saved === "dark" || saved === "light") return saved;
+        } catch (err) {}
+        return "light";
+      }
+
+      function hashString(str) {
+        let h = 0;
+        for (let i = 0; i < str.length; i++) {
+          h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+        }
+        return Math.abs(h);
+      }
+
+      function getGroupColor(groupKey) {
+        const key = String(groupKey || "default");
+        const meta = state.groups[key];
+        if (meta && typeof meta.color === "string" && meta.color.trim()) {
+          return meta.color.trim();
+        }
+        const palette = getPalette();
+        return palette[hashString(key) % palette.length];
+      }
+
+      function getGroupLabel(groupKey) {
+        const key = String(groupKey || "default");
+        const meta = state.groups[key];
+        if (meta && typeof meta.label === "string" && meta.label.trim()) {
+          return meta.label.trim();
+        }
+        return key === "default" ? "未分组" : key;
+      }
+
+      function isSafeUrl(rawUrl) {
+        if (typeof rawUrl !== "string") return false;
+        const trimmed = rawUrl.trim();
+        if (!trimmed) return false;
+        if (/^(javascript|data|vbscript):/i.test(trimmed)) return false;
+        return true;
+      }
+
+      function screenToWorld(sx, sy) {
+        return {
+          x: (sx - state.view.x) / state.view.scale,
+          y: (sy - state.view.y) / state.view.scale
+        };
+      }
+
+      function worldToScreen(wx, wy) {
+        return {
+          x: wx * state.view.scale + state.view.x,
+          y: wy * state.view.scale + state.view.y
+        };
+      }
+
+      function updateZoomReadout() {
+        zoomReadout.textContent = Math.round(state.view.scale * 100) + "%";
+      }
+
+      function resizeCanvas() {
+        const rect = graphPane.getBoundingClientRect();
+        const w = Math.max(1, Math.floor(rect.width));
+        const h = Math.max(1, Math.floor(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const prevW = state.width;
+        const prevH = state.height;
+
+        state.width = w;
+        state.height = h;
+        state.dpr = dpr;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
+
+        if (state.view.x === 0 && state.view.y === 0) {
+          state.view.x = w / 2;
+          state.view.y = h / 2;
+        } else if (prevW > 0 && prevH > 0) {
+          state.view.x += (w - prevW) / 2;
+          state.view.y += (h - prevH) / 2;
+        }
+        requestDraw();
+      }
+
+      function buildGraphData(raw) {
+        if (!raw || typeof raw !== "object") {
+          throw new Error("graph.json 必须是 JSON 对象。");
+        }
+        if (!Array.isArray(raw.articles)) {
+          throw new Error("graph.json 缺少有效的 articles 数组。");
+        }
+
+        state.config = raw;
+        state.groups = raw.groups && typeof raw.groups === "object" ? raw.groups : {};
+        state.articles = [];
+        state.articleById = new Map();
+        state.nodes = [];
+        state.nodeById = new Map();
+        state.edges = [];
+        state.adjacency = new Map();
+
+        if (typeof raw.title === "string" && raw.title.trim()) {
+          pageTitleEl.textContent = raw.title.trim();
+        }
+
+        raw.articles.forEach(function (item, idx) {
+          if (!item || typeof item !== "object") return;
+          const id = String(item.id || "").trim();
+          const title = String(item.title || id).trim();
+          const url = String(item.url || "").trim();
+          if (!id || !isSafeUrl(url)) return;
+          if (state.articleById.has(id)) return;
+
+          const tags = Array.isArray(item.tags)
+            ? item.tags.map(function (t) { return String(t).trim(); }).filter(Boolean)
+            : [];
+          const article = {
+            id: id,
+            order: idx + 1,
+            title: title,
+            url: url,
+            date: String(item.date || "").trim(),
+            group: String(item.group || "default").trim(),
+            tags: tags,
+            summary: String(item.summary || "").trim(),
+            searchBlob: [id, title, String(item.group || ""), getGroupLabel(item.group), tags.join(" "), String(item.summary || "")]
+              .join(" ")
+              .toLowerCase()
+          };
+          state.articles.push(article);
+          state.articleById.set(id, article);
+          state.adjacency.set(id, []);
+        });
+
+        const rawEdges = Array.isArray(raw.edges) ? raw.edges : [];
+        const edgeSeen = new Set();
+        rawEdges.forEach(function (edge) {
+          if (!edge || typeof edge !== "object") return;
+          const sourceId = String(edge.source || "").trim();
+          const targetId = String(edge.target || "").trim();
+          if (!sourceId || !targetId || sourceId === targetId) return;
+          if (!state.articleById.has(sourceId) || !state.articleById.has(targetId)) return;
+          const pairKey = sourceId < targetId ? sourceId + "::" + targetId : targetId + "::" + sourceId;
+          if (edgeSeen.has(pairKey)) return;
+          edgeSeen.add(pairKey);
+
+          const cleanEdge = {
+            sourceId: sourceId,
+            targetId: targetId,
+            label: String(edge.label || "").trim()
+          };
+          state.edges.push(cleanEdge);
+          state.adjacency.get(sourceId).push({ neighborId: targetId, label: cleanEdge.label });
+          state.adjacency.get(targetId).push({ neighborId: sourceId, label: cleanEdge.label });
+        });
+
+        const count = state.articles.length;
+        const ringRadius = Math.max(150, Math.min(290, count * 42));
+        state.articles.forEach(function (article, idx) {
+          const angle = (idx / Math.max(1, count)) * Math.PI * 2 - Math.PI / 2;
+          const degree = (state.adjacency.get(article.id) || []).length;
+          const radius = Math.min(18, 9 + degree * 1.9);
+          const node = {
+            id: article.id,
+            article: article,
+            degree: degree,
+            radius: radius,
+            x: Math.cos(angle) * ringRadius,
+            y: Math.sin(angle) * ringRadius,
+            vx: 0,
+            vy: 0
+          };
+          state.nodes.push(node);
+          state.nodeById.set(node.id, node);
+        });
+
+        state.edges.forEach(function (edge) {
+          edge.source = state.nodeById.get(edge.sourceId);
+          edge.target = state.nodeById.get(edge.targetId);
+        });
+
+        statsPill.textContent = state.articles.length + " 篇文章 · " + state.edges.length + " 条连边";
+      }
+
+      function stepSimulation(dt) {
+        const nodes = state.nodes;
+        const edges = state.edges;
+        const n = nodes.length;
+        if (n === 0) return;
+
+        const repulsion = 42000;
+        const springLength = Math.max(240, Math.min(310, 215 + n * 10));
+        const springK = 0.042;
+        const gravityK = 0.008;
+        const damping = 0.82;
+        const alpha = state.alpha;
+
+        for (let i = 0; i < n; i++) {
+          const a = nodes[i];
+          if (state.drag.mode === "node" && state.drag.node === a) {
+            a.vx = 0;
+            a.vy = 0;
+            continue;
+          }
+          a.vx += -a.x * gravityK * alpha;
+          a.vy += -a.y * gravityK * alpha;
+
+          for (let j = i + 1; j < n; j++) {
+            const b = nodes[j];
+            let dx = b.x - a.x;
+            let dy = b.y - a.y;
+            let distSq = dx * dx + dy * dy;
+            if (distSq < 1) {
+              dx = (i % 2 === 0 ? 1 : -1) * 0.5;
+              dy = (j % 2 === 0 ? 1 : -1) * 0.5;
+              distSq = dx * dx + dy * dy;
+            }
+            const dist = Math.sqrt(distSq);
+            const force = (repulsion / distSq) * alpha;
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            if (!(state.drag.mode === "node" && state.drag.node === a)) {
+              a.vx -= fx;
+              a.vy -= fy;
+            }
+            if (!(state.drag.mode === "node" && state.drag.node === b)) {
+              b.vx += fx;
+              b.vy += fy;
+            }
+          }
+        }
+
+        for (let i = 0; i < edges.length; i++) {
+          const e = edges[i];
+          const a = e.source;
+          const b = e.target;
+          let dx = b.x - a.x;
+          let dy = b.y - a.y;
+          const dist = Math.max(1, Math.sqrt(dx * dx + dy * dy));
+          const displacement = dist - springLength;
+          const force = displacement * springK * alpha;
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          if (!(state.drag.mode === "node" && state.drag.node === a)) {
+            a.vx += fx;
+            a.vy += fy;
+          }
+          if (!(state.drag.mode === "node" && state.drag.node === b)) {
+            b.vx -= fx;
+            b.vy -= fy;
+          }
+        }
+
+        const speedCap = 24 * dt;
+        for (let i = 0; i < n; i++) {
+          const node = nodes[i];
+          if (state.drag.mode === "node" && state.drag.node === node) continue;
+          node.vx *= damping;
+          node.vy *= damping;
+          const speed = Math.sqrt(node.vx * node.vx + node.vy * node.vy);
+          if (speed > speedCap) {
+            node.vx = (node.vx / speed) * speedCap;
+            node.vy = (node.vy / speed) * speedCap;
+          }
+          node.x += node.vx;
+          node.y += node.vy;
+        }
+      }
+
+      function preSettleLayout(iterations) {
+        state.alpha = 1;
+        for (let i = 0; i < iterations; i++) {
+          stepSimulation(1);
+          state.alpha = Math.max(0.02, state.alpha * 0.985);
+        }
+        state.alpha = 0;
+      }
+
+      function restartLayout() {
+        const count = state.nodes.length;
+        const ringRadius = Math.max(150, Math.min(290, count * 42));
+        state.nodes.forEach(function (node, idx) {
+          const jitter = (Math.random() - 0.5) * 0.35;
+          const angle = (idx / Math.max(1, count)) * Math.PI * 2 - Math.PI / 2 + jitter;
+          node.x = Math.cos(angle) * ringRadius;
+          node.y = Math.sin(angle) * ringRadius;
+          node.vx = 0;
+          node.vy = 0;
+        });
+
+        if (reducedMotionQuery.matches) {
+          preSettleLayout(180);
+          fitView(false);
+          requestDraw();
+          return;
+        }
+
+        state.alpha = 1;
+        ensureLoop();
+        window.setTimeout(function () {
+          fitView(true);
+        }, 280);
+      }
+
+      function fitView(smooth) {
+        if (state.nodes.length === 0) {
+          state.view.x = state.width / 2;
+          state.view.y = state.height / 2;
+          state.view.scale = 1;
+          updateZoomReadout();
+          requestDraw();
+          return;
+        }
+
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        state.nodes.forEach(function (node) {
+          const padX = node.radius + 96;
+          const padY = node.radius + 46;
+          minX = Math.min(minX, node.x - padX);
+          maxX = Math.max(maxX, node.x + padX);
+          minY = Math.min(minY, node.y - padY);
+          maxY = Math.max(maxY, node.y + padY);
+        });
+
+        const bw = Math.max(220, maxX - minX);
+        const bh = Math.max(180, maxY - minY);
+        const targetScale = Math.max(0.4, Math.min(1.25, Math.min((state.width * 0.86) / bw, (state.height * 0.76) / bh)));
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        const targetX = state.width / 2 - cx * targetScale;
+        const targetY = state.height / 2 - cy * targetScale - 12;
+
+        if (!smooth || reducedMotionQuery.matches) {
+          state.view.x = targetX;
+          state.view.y = targetY;
+          state.view.scale = targetScale;
+          updateZoomReadout();
+          requestDraw();
+          return;
+        }
+
+        const startX = state.view.x;
+        const startY = state.view.y;
+        const startScale = state.view.scale;
+        const startTime = performance.now();
+        const duration = 280;
+
+        function animate(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          state.view.x = startX + (targetX - startX) * eased;
+          state.view.y = startY + (targetY - startY) * eased;
+          state.view.scale = startScale + (targetScale - startScale) * eased;
+          updateZoomReadout();
+          drawGraph();
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function focusNodeInGraph(nodeId) {
+        const node = state.nodeById.get(nodeId);
+        if (!node) return;
+        const targetScale = Math.max(0.85, Math.min(state.view.scale, 1.15));
+        const targetX = state.width / 2 - node.x * targetScale - (state.width > 860 ? 90 : 0);
+        const targetY = state.height * 0.45 - node.y * targetScale;
+
+        if (reducedMotionQuery.matches) {
+          state.view.x = targetX;
+          state.view.y = targetY;
+          state.view.scale = targetScale;
+          updateZoomReadout();
+          requestDraw();
+          return;
+        }
+
+        const startX = state.view.x;
+        const startY = state.view.y;
+        const startScale = state.view.scale;
+        const startTime = performance.now();
+        const duration = 260;
+
+        function animate(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          state.view.x = startX + (targetX - startX) * eased;
+          state.view.y = startY + (targetY - startY) * eased;
+          state.view.scale = startScale + (targetScale - startScale) * eased;
+          updateZoomReadout();
+          drawGraph();
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+
+      function zoomAt(screenX, screenY, factor) {
+        const oldScale = state.view.scale;
+        const nextScale = Math.max(0.35, Math.min(3.0, oldScale * factor));
+        const worldX = (screenX - state.view.x) / oldScale;
+        const worldY = (screenY - state.view.y) / oldScale;
+        state.view.scale = nextScale;
+        state.view.x = screenX - worldX * nextScale;
+        state.view.y = screenY - worldY * nextScale;
+        updateZoomReadout();
+        requestDraw();
+      }
+
+      function drawRoundedRect(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawGraph() {
+        const styles = getComputedStyle(rootEl);
+        const textPrimary = styles.getPropertyValue("--text-primary").trim();
+        const textSecondary = styles.getPropertyValue("--text-secondary").trim();
+        const edgeBase = styles.getPropertyValue("--edge-base").trim();
+        const edgeDim = styles.getPropertyValue("--edge-dim").trim();
+        const edgeLabelBg = styles.getPropertyValue("--edge-label-bg").trim();
+        const panelBg = styles.getPropertyValue("--bg-panel").trim();
+        const accent = styles.getPropertyValue("--accent").trim();
+
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        ctx.clearRect(0, 0, state.width, state.height);
+
+        const activeId = state.hoveredId || state.selectedId;
+        const activeNeighbors = new Set();
+        if (activeId) {
+          activeNeighbors.add(activeId);
+          const list = state.adjacency.get(activeId) || [];
+          list.forEach(function (item) { activeNeighbors.add(item.neighborId); });
+        }
+
+        const matched = state.matchedIds;
+
+        ctx.save();
+        ctx.translate(state.view.x, state.view.y);
+        ctx.scale(state.view.scale, state.view.scale);
+
+        // Draw edges first
+        state.edges.forEach(function (edge) {
+          const isIncident = activeId && (edge.sourceId === activeId || edge.targetId === activeId);
+          const bothMatch = !matched || (matched.has(edge.sourceId) && matched.has(edge.targetId));
+
+          ctx.beginPath();
+          ctx.moveTo(edge.source.x, edge.source.y);
+          ctx.lineTo(edge.target.x, edge.target.y);
+
+          if (isIncident) {
+            ctx.strokeStyle = accent;
+            ctx.lineWidth = 2 / state.view.scale;
+            ctx.globalAlpha = bothMatch ? 0.92 : 0.45;
+          } else if (activeId) {
+            ctx.strokeStyle = edgeDim;
+            ctx.lineWidth = 1.1 / state.view.scale;
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.strokeStyle = edgeBase;
+            ctx.lineWidth = 1.25 / state.view.scale;
+            ctx.globalAlpha = bothMatch ? 1 : 0.22;
+          }
+          ctx.stroke();
+        });
+
+        // Draw edge labels on highlighted incident edges
+        if (activeId) {
+          ctx.globalAlpha = 1;
+          const fontSize = Math.max(10.5, 11.5 / Math.sqrt(state.view.scale));
+          ctx.font = "500 " + fontSize + "px " + styles.getPropertyValue("--font-sans");
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          state.edges.forEach(function (edge) {
+            if (!edge.label) return;
+            if (edge.sourceId !== activeId && edge.targetId !== activeId) return;
+            const mx = (edge.source.x + edge.target.x) / 2;
+            const my = (edge.source.y + edge.target.y) / 2;
+            const tw = ctx.measureText(edge.label).width;
+            const pw = tw + 12 / Math.sqrt(state.view.scale);
+            const ph = fontSize + 7 / Math.sqrt(state.view.scale);
+
+            ctx.fillStyle = edgeLabelBg;
+            drawRoundedRect(mx - pw / 2, my - ph / 2, pw, ph, ph / 2);
+            ctx.fill();
+
+            ctx.fillStyle = accent;
+            ctx.fillText(edge.label, mx, my + 0.5);
+          });
+        }
+
+        // Draw nodes
+        state.nodes.forEach(function (node) {
+          const isMatched = !matched || matched.has(node.id);
+          const isSelected = node.id === state.selectedId;
+          const isHovered = node.id === state.hoveredId;
+          const isNeighbor = activeId && activeNeighbors.has(node.id);
+          const color = getGroupColor(node.article.group);
+
+          let alpha = 1;
+          if (activeId && !isNeighbor) alpha = 0.22;
+          if (!isMatched) alpha = Math.min(alpha, 0.16);
+          ctx.globalAlpha = alpha;
+
+          if (isSelected || isHovered) {
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, node.radius + 6, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.globalAlpha = alpha * 0.2;
+            ctx.fill();
+            ctx.globalAlpha = alpha;
+          }
+
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+          ctx.fillStyle = color;
+          ctx.fill();
+
+          ctx.lineWidth = (isSelected || isHovered ? 2.6 : 1.8) / Math.sqrt(state.view.scale);
+          ctx.strokeStyle = isSelected ? textPrimary : panelBg;
+          ctx.stroke();
+
+          // Node label with subtle canvas-color halo to keep text crisp over edges
+          const labelSize = isSelected || isHovered ? 13 : 12;
+          ctx.font = (isSelected || isHovered ? "600 " : "500 ") + labelSize + "px " + styles.getPropertyValue("--font-sans");
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          const label = node.article.title.length > 16
+            ? node.article.title.slice(0, 15) + "…"
+            : node.article.title;
+          const labelY = node.y + node.radius + 8;
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 4 / Math.sqrt(state.view.scale);
+          ctx.strokeStyle = styles.getPropertyValue("--bg-canvas").trim();
+          ctx.strokeText(label, node.x, labelY);
+          ctx.fillStyle = isSelected || isHovered ? textPrimary : textSecondary;
+          ctx.fillText(label, node.x, labelY);
+        });
+
+        ctx.restore();
+        ctx.globalAlpha = 1;
+      }
+
+      function tick() {
+        state.rafId = 0;
+        if (state.alpha > 0.01) {
+          stepSimulation(1);
+          state.alpha *= 0.965;
+          drawGraph();
+          state.rafId = requestAnimationFrame(tick);
+        } else {
+          state.alpha = 0;
+          drawGraph();
+        }
+      }
+
+      function ensureLoop() {
+        if (!state.rafId) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      function requestDraw() {
+        if (!state.rafId) {
+          state.rafId = requestAnimationFrame(function () {
+            state.rafId = 0;
+            drawGraph();
+          });
+        }
+      }
+
+      function hitTestNode(screenX, screenY) {
+        const w = screenToWorld(screenX, screenY);
+        const hitPad = 8 / state.view.scale;
+        for (let i = state.nodes.length - 1; i >= 0; i--) {
+          const node = state.nodes[i];
+          const dx = w.x - node.x;
+          const dy = w.y - node.y;
+          const r = node.radius + hitPad;
+          if (dx * dx + dy * dy <= r * r) {
+            return node;
+          }
+        }
+        return null;
+      }
+
+      function renderLegend() {
+        graphLegend.textContent = "";
+        const usedGroups = [];
+        const seen = new Set();
+        state.articles.forEach(function (a) {
+          if (!seen.has(a.group)) {
+            seen.add(a.group);
+            usedGroups.push(a.group);
+          }
+        });
+        usedGroups.forEach(function (groupKey) {
+          const item = document.createElement("span");
+          item.className = "legend-item";
+          const dot = document.createElement("span");
+          dot.className = "legend-dot";
+          dot.style.backgroundColor = getGroupColor(groupKey);
+          const text = document.createElement("span");
+          text.textContent = getGroupLabel(groupKey);
+          item.appendChild(dot);
+          item.appendChild(text);
+          graphLegend.appendChild(item);
+        });
+      }
+
+      function updateNodeColorStyles() {
+        state.rowElements.forEach(function (row, id) {
+          const article = state.articleById.get(id);
+          const dot = row.querySelector(".article-group-dot");
+          if (article && dot) {
+            dot.style.backgroundColor = getGroupColor(article.group);
+          }
+        });
+        if (state.selectedId) {
+          renderPreview(state.selectedId);
+        }
+      }
+
+      function renderPreview(articleId) {
+        const article = state.articleById.get(articleId);
+        if (!article) {
+          nodePreview.hidden = true;
+          graphHint.style.display = "";
+          return;
+        }
+
+        previewMeta.textContent = "";
+        const dot = document.createElement("span");
+        dot.className = "preview-group-dot";
+        dot.style.backgroundColor = getGroupColor(article.group);
+        previewMeta.appendChild(dot);
+
+        const groupSpan = document.createElement("span");
+        groupSpan.textContent = getGroupLabel(article.group);
+        previewMeta.appendChild(groupSpan);
+
+        if (article.date) {
+          const sep = document.createElement("span");
+          sep.textContent = "·";
+          const dateSpan = document.createElement("span");
+          dateSpan.textContent = article.date;
+          previewMeta.appendChild(sep);
+          previewMeta.appendChild(dateSpan);
+        }
+
+        previewTitle.textContent = article.title;
+        previewSummary.textContent = article.summary || "点击右侧按钮打开完整文章页面。";
+        previewOpenLink.setAttribute("href", article.url);
+
+        previewNeighbors.textContent = "";
+        const neighbors = state.adjacency.get(articleId) || [];
+        neighbors.forEach(function (rel) {
+          const target = state.articleById.get(rel.neighborId);
+          if (!target) return;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "neighbor-chip";
+          const chipDot = document.createElement("span");
+          chipDot.className = "preview-group-dot";
+          chipDot.style.backgroundColor = getGroupColor(target.group);
+          chip.appendChild(chipDot);
+          const chipText = document.createElement("span");
+          chipText.textContent = rel.label ? rel.label + " → " + target.title : target.title;
+          chip.appendChild(chipText);
+          chip.addEventListener("click", function () {
+            selectArticle(target.id, true);
+          });
+          previewNeighbors.appendChild(chip);
+        });
+        previewNeighbors.hidden = neighbors.length === 0;
+
+        previewTags.textContent = "";
+        article.tags.forEach(function (tag) {
+          const span = document.createElement("span");
+          span.className = "tag-chip";
+          span.textContent = tag;
+          previewTags.appendChild(span);
+        });
+
+        graphHint.style.display = "none";
+        nodePreview.hidden = false;
+      }
+
+      function selectArticle(articleId, panToNode) {
+        state.selectedId = articleId || null;
+        state.rowElements.forEach(function (row, id) {
+          row.classList.toggle("is-selected", id === state.selectedId);
+        });
+        if (state.selectedId) {
+          renderPreview(state.selectedId);
+          if (panToNode) focusNodeInGraph(state.selectedId);
+          const row = state.rowElements.get(state.selectedId);
+          if (row && typeof row.scrollIntoView === "function") {
+            row.scrollIntoView({ block: "nearest" });
+          }
+        } else {
+          nodePreview.hidden = true;
+          graphHint.style.display = "";
+        }
+        requestDraw();
+      }
+
+      function renderArticleList() {
+        const query = searchInput.value.trim().toLowerCase();
+        searchBox.classList.toggle("has-value", query.length > 0);
+
+        const filtered = query
+          ? state.articles.filter(function (a) { return a.searchBlob.indexOf(query) !== -1; })
+          : state.articles;
+
+        state.matchedIds = query
+          ? new Set(filtered.map(function (a) { return a.id; }))
+          : null;
+
+        sidebarCountText.textContent = query
+          ? "显示 " + filtered.length + " / " + state.articles.length + " 篇"
+          : "共 " + state.articles.length + " 篇文章";
+
+        articleListEl.textContent = "";
+        state.rowElements.clear();
+
+        if (state.articles.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "sidebar-state";
+          empty.textContent = "tech/graph.json 中暂时还没有配置任何文章。";
+          articleListEl.appendChild(empty);
+          requestDraw();
+          return;
+        }
+
+        if (filtered.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "sidebar-state";
+          const p = document.createElement("p");
+          p.textContent = "没有匹配「" + searchInput.value.trim() + "」的文章。";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chrome-btn";
+          btn.textContent = "清空搜索";
+          btn.addEventListener("click", clearSearch);
+          empty.appendChild(p);
+          empty.appendChild(btn);
+          articleListEl.appendChild(empty);
+          requestDraw();
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach(function (article) {
+          const row = document.createElement("div");
+          row.className = "article-row" + (article.id === state.selectedId ? " is-selected" : "");
+          row.setAttribute("role", "listitem");
+
+          const link = document.createElement("a");
+          link.className = "article-row-link";
+          link.setAttribute("href", article.url);
+
+          const top = document.createElement("div");
+          top.className = "article-row-top";
+
+          const indexEl = document.createElement("span");
+          indexEl.className = "article-index";
+          indexEl.textContent = String(article.order).padStart(2, "0");
+
+          const dot = document.createElement("span");
+          dot.className = "article-group-dot";
+          dot.style.backgroundColor = getGroupColor(article.group);
+
+          const titleEl = document.createElement("span");
+          titleEl.className = "article-title";
+          titleEl.textContent = article.title;
+          titleEl.title = article.title;
+
+          top.appendChild(indexEl);
+          top.appendChild(dot);
+          top.appendChild(titleEl);
+
+          const sub = document.createElement("div");
+          sub.className = "article-row-sub";
+          if (article.date) {
+            const dateEl = document.createElement("span");
+            dateEl.textContent = article.date;
+            sub.appendChild(dateEl);
+          }
+
+          const degree = (state.adjacency.get(article.id) || []).length;
+          const degEl = document.createElement("span");
+          degEl.textContent = degree + " 连边";
+          sub.appendChild(degEl);
+
+          if (article.tags.length > 0) {
+            const tagsWrap = document.createElement("span");
+            tagsWrap.className = "article-tags";
+            article.tags.slice(0, 2).forEach(function (tag) {
+              const chip = document.createElement("span");
+              chip.className = "tag-chip";
+              chip.textContent = tag;
+              tagsWrap.appendChild(chip);
+            });
+            sub.appendChild(tagsWrap);
+          }
+
+          link.appendChild(top);
+          link.appendChild(sub);
+
+          const locateBtn = document.createElement("button");
+          locateBtn.type = "button";
+          locateBtn.className = "locate-btn";
+          locateBtn.title = "在图谱中定位";
+          locateBtn.setAttribute("aria-label", "在图谱中定位 " + article.title);
+          locateBtn.innerHTML =
+            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '<circle cx="12" cy="12" r="3"></circle>' +
+            '<circle cx="12" cy="12" r="9"></circle>' +
+            '<line x1="12" y1="3" x2="12" y2="5"></line>' +
+            '<line x1="12" y1="19" x2="12" y2="21"></line>' +
+            '<line x1="3" y1="12" x2="5" y2="12"></line>' +
+            '<line x1="19" y1="12" x2="21" y2="12"></line>' +
+            "</svg>";
+          locateBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            selectArticle(article.id, true);
+          });
+
+          row.addEventListener("mouseenter", function () {
+            state.hoveredId = article.id;
+            requestDraw();
+          });
+          row.addEventListener("mouseleave", function () {
+            if (state.hoveredId === article.id) {
+              state.hoveredId = null;
+              requestDraw();
+            }
+          });
+
+          row.appendChild(link);
+          row.appendChild(locateBtn);
+          frag.appendChild(row);
+          state.rowElements.set(article.id, row);
+        });
+
+        articleListEl.appendChild(frag);
+        requestDraw();
+      }
+
+      function clearSearch() {
+        searchInput.value = "";
+        renderArticleList();
+        searchInput.focus();
+      }
+
+      function showGraphState(title, desc, showRetry) {
+        graphStateTitle.textContent = title;
+        graphStateDesc.textContent = desc;
+        graphRetryBtn.hidden = !showRetry;
+        graphState.hidden = false;
+      }
+
+      function hideGraphState() {
+        graphState.hidden = true;
+      }
+
+      async function loadGraph() {
+        showGraphState("正在加载知识图谱…", "正在读取 ./graph.json 中的文章清单与关联连边。", false);
+        articleListEl.textContent = "";
+        const loadingDiv = document.createElement("div");
+        loadingDiv.className = "sidebar-state";
+        loadingDiv.textContent = "正在读取文章配置…";
+        articleListEl.appendChild(loadingDiv);
+
+        try {
+          const resp = await fetch("./graph.json", { cache: "no-store" });
+          if (!resp.ok) {
+            throw new Error("无法读取 ./graph.json（HTTP " + resp.status + "）");
+          }
+          const raw = await resp.json();
+          buildGraphData(raw);
+          renderLegend();
+          renderArticleList();
+
+          if (state.articles.length === 0) {
+            showGraphState("暂无文章节点", "在 tech/graph.json 的 articles 数组中添加文章后刷新页面即可生成图谱。", false);
+            return;
+          }
+
+          hideGraphState();
+          preSettleLayout(reducedMotionQuery.matches ? 220 : 120);
+          fitView(false);
+          if (!reducedMotionQuery.matches) {
+            state.alpha = 0.25;
+            ensureLoop();
+          }
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          statsPill.textContent = "配置异常";
+          showGraphState("知识图谱加载失败", msg, true);
+
+          articleListEl.textContent = "";
+          const errBox = document.createElement("div");
+          errBox.className = "sidebar-state is-error";
+          const p = document.createElement("p");
+          p.textContent = "加载 tech/graph.json 失败：" + msg;
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.className = "chrome-btn";
+          retry.textContent = "重新加载";
+          retry.addEventListener("click", loadGraph);
+          errBox.appendChild(p);
+          errBox.appendChild(retry);
+          articleListEl.appendChild(errBox);
+        }
+      }
+
+      // Pointer interactions on canvas
+      function getPointerPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      canvas.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        const pos = getPointerPos(e);
+        const hit = hitTestNode(pos.x, pos.y);
+        state.drag.pointerId = e.pointerId;
+        state.drag.startX = pos.x;
+        state.drag.startY = pos.y;
+        state.drag.lastX = pos.x;
+        state.drag.lastY = pos.y;
+        state.drag.moved = false;
+
+        if (hit) {
+          state.drag.mode = "node";
+          state.drag.node = hit;
+          canvas.classList.add("is-dragging-node");
+        } else {
+          state.drag.mode = "pan";
+          state.drag.node = null;
+          canvas.classList.add("is-panning");
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+
+      canvas.addEventListener("pointermove", function (e) {
+        const pos = getPointerPos(e);
+        if (state.drag.mode !== "none" && state.drag.pointerId === e.pointerId) {
+          const dx = pos.x - state.drag.lastX;
+          const dy = pos.y - state.drag.lastY;
+          state.drag.lastX = pos.x;
+          state.drag.lastY = pos.y;
+
+          if (!state.drag.moved) {
+            const totalDist = Math.hypot(pos.x - state.drag.startX, pos.y - state.drag.startY);
+            if (totalDist > 5) state.drag.moved = true;
+          }
+
+          if (state.drag.mode === "pan") {
+            state.view.x += dx;
+            state.view.y += dy;
+            requestDraw();
+          } else if (state.drag.mode === "node" && state.drag.node) {
+            state.drag.node.x += dx / state.view.scale;
+            state.drag.node.y += dy / state.view.scale;
+            if (!reducedMotionQuery.matches) {
+              state.alpha = Math.max(state.alpha, 0.28);
+              ensureLoop();
+            } else {
+              requestDraw();
+            }
+          }
+          return;
+        }
+
+        const hit = hitTestNode(pos.x, pos.y);
+        const nextHover = hit ? hit.id : null;
+        if (nextHover !== state.hoveredId) {
+          state.hoveredId = nextHover;
+          canvas.classList.toggle("is-hover-node", Boolean(hit));
+          requestDraw();
+        }
+      });
+
+      function endPointerDrag(e) {
+        if (state.drag.pointerId !== e.pointerId) return;
+        const mode = state.drag.mode;
+        const node = state.drag.node;
+        const moved = state.drag.moved;
+
+        state.drag.mode = "none";
+        state.drag.node = null;
+        state.drag.pointerId = null;
+        canvas.classList.remove("is-panning", "is-dragging-node");
+        try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+
+        if (!moved) {
+          if (mode === "node" && node) {
+            const now = Date.now();
+            if (state.lastClickNodeId === node.id && now - state.lastClickTime < 340) {
+              window.location.href = node.article.url;
+              return;
+            }
+            state.lastClickNodeId = node.id;
+            state.lastClickTime = now;
+            selectArticle(node.id, false);
+          } else if (mode === "pan") {
+            selectArticle(null, false);
+          }
+        }
+      }
+
+      canvas.addEventListener("pointerup", endPointerDrag);
+      canvas.addEventListener("pointercancel", endPointerDrag);
+      canvas.addEventListener("pointerleave", function () {
+        if (state.drag.mode === "none" && state.hoveredId) {
+          state.hoveredId = null;
+          canvas.classList.remove("is-hover-node");
+          requestDraw();
+        }
+      });
+
+      canvas.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        const pos = getPointerPos(e);
+        const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+        zoomAt(pos.x, pos.y, factor);
+      }, { passive: false });
+
+      // Controls & shortcuts
+      zoomInBtn.addEventListener("click", function () {
+        zoomAt(state.width / 2, state.height / 2, 1.2);
+      });
+      zoomOutBtn.addEventListener("click", function () {
+        zoomAt(state.width / 2, state.height / 2, 1 / 1.2);
+      });
+      zoomFitBtn.addEventListener("click", function () {
+        fitView(true);
+      });
+      fitViewBtn.addEventListener("click", function () {
+        fitView(true);
+      });
+      relayoutBtn.addEventListener("click", restartLayout);
+      graphRetryBtn.addEventListener("click", loadGraph);
+      previewCloseBtn.addEventListener("click", function () {
+        selectArticle(null, false);
+      });
+
+      themeToggleBtn.addEventListener("click", function () {
+        const next = state.theme === "dark" ? "light" : "dark";
+        try { localStorage.setItem(THEME_STORAGE_KEY, next); } catch (err) {}
+        applyTheme(next);
+      });
+
+      sidebarToggleBtn.addEventListener("click", function () {
+        const collapsed = articleSidebar.classList.toggle("is-collapsed");
+        sidebarToggleBtn.setAttribute("aria-pressed", collapsed ? "false" : "true");
+        window.requestAnimationFrame(resizeCanvas);
+      });
+
+      searchInput.addEventListener("input", renderArticleList);
+      searchClearBtn.addEventListener("click", clearSearch);
+
+      document.addEventListener("keydown", function (e) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (e.key === "/" && activeTag !== "INPUT" && activeTag !== "TEXTAREA") {
+          e.preventDefault();
+          if (articleSidebar.classList.contains("is-collapsed")) {
+            articleSidebar.classList.remove("is-collapsed");
+            sidebarToggleBtn.setAttribute("aria-pressed", "true");
+            resizeCanvas();
+          }
+          searchInput.focus();
+          searchInput.select();
+        } else if (e.key === "Escape") {
+          if (document.activeElement === searchInput && searchInput.value) {
+            e.preventDefault();
+            clearSearch();
+          } else if (state.selectedId) {
+            selectArticle(null, false);
+          }
+        }
+      });
+
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(resizeCanvas).observe(graphPane);
+      }
+      window.addEventListener("resize", resizeCanvas);
+
+      applyTheme(loadInitialTheme());
+      resizeCanvas();
+      loadGraph();
+    })();
+  </script>
+</body>
+</html>

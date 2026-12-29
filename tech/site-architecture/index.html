@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" />
+  <title>本站静态架构与 R2 同源代理笔记 | TM_Sharweek</title>
+  <meta name="post-title" content="本站静态架构与 R2 同源代理笔记" />
+  <meta name="description" content="记录站点如何通过 GitHub + Cloudflare Pages + R2 + 同源 Worker /r/* 实现轻量化静态部署。" />
+  <meta name="post-date" content="2026-12-29" />
+  <meta name="post-tags" content="Cloudflare,R2,Workers" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --code-bg: #eef2f7;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --text: #eceef5;
+      --text-secondary: #a6adc2;
+      --text-muted: #767d93;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.15);
+      --code-bg: #232632;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 50px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .topbar a:hover, .theme-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .topbar a:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 780px; margin: 36px auto 72px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 40px;
+    }
+    @media (max-width: 640px) { article { padding: 24px 20px; } }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    h1 { margin: 0 0 18px; font-size: 1.85rem; line-height: 1.3; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 10px; font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p { margin: 0 0 14px; color: var(--text-secondary); }
+    ul { margin: 0 0 16px; padding-left: 22px; color: var(--text-secondary); }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .related {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .related-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .related-links a {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .related-links a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2026-12-29</span>
+        <span class="tag">Cloudflare</span>
+        <span class="tag">R2</span>
+        <span class="tag">Workers</span>
+      </div>
+      <h1>本站静态架构与 R2 同源代理笔记</h1>
+      <p>为了在保持 GitHub 仓库轻量化的同时让站点资源稳定加载，本站将页面代码与大体积二进制资源解耦，分别托管在 Cloudflare Pages 与 R2 对象存储中。</p>
+
+      <h2>核心分层</h2>
+      <ul>
+        <li><strong>GitHub + Cloudflare Pages</strong>：仅托管轻量 HTML / CSS / JS / WASM 壳文件与配置，更新迅速且仓库体积小。</li>
+        <li><strong>Cloudflare R2（<code>sharweek-assets</code>）</strong>：存放大体积分片与音频资源，使用去特征化对象键名。</li>
+        <li><strong>同源代理 Worker（<code>sharweek-r2-proxy</code>）</strong>：挂载于 <code>sharweek.top/r/*</code>，避免跨子域 DNS / CORS 兼容性问题，并统一附加 <code>X-Robots-Tag: noindex, nofollow, noarchive</code>。</li>
+        <li><strong><code>404.html</code> 与 <code>_headers</code></strong>：显式禁用 Pages SPA 伪 200 回退，避免失效资源路径返回 HTML 污染客户端 IndexedDB 缓存。</li>
+      </ul>
+
+      <section class="related">
+        <strong>关联文章</strong>
+        <div class="related-links">
+          <a href="../guide/index.html">如何使用 /tech 知识图谱</a>
+          <a href="../template/index.html">技术文章子页面标准模板</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script>
+    (function () {
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var btn = document.getElementById("themeToggleBtn");
+      function apply(theme) {
+        if (theme === "dark") root.setAttribute("data-theme", "dark");
+        else root.removeAttribute("data-theme");
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      apply(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          apply(next);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>反射容斥优化 DP 简介 | TM_Sharweek</title>
+  <meta name="post-title" content="反射容斥优化 DP 简介" />
+  <meta name="description" content="以 SCOI2010 生成字符串等经典计数题为例，详解格路反射容斥原理与双线容斥优化。" />
+  <meta name="post-date" content="2025-02-23" />
+  <meta name="post-tags" content="动态规划,计数类DP,组合数学,容斥定理" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("tm_tech_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeMeta");
+          if (meta) meta.setAttribute("content", "#14151a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --border-strong: #c5d0e0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent: #5b5bd6;
+      --accent-soft: rgba(91, 91, 214, 0.1);
+      --code-bg: #f1f4f9;
+      --code-header-bg: #e7ecf4;
+      --quote-bg: rgba(91, 91, 214, 0.05);
+      --hljs-comment: #6a737d;
+      --hljs-keyword: #cf222e;
+      --hljs-string: #0a3069;
+      --hljs-number: #0550ae;
+      --hljs-title: #8250df;
+      --hljs-type: #953800;
+      --hljs-meta: #116329;
+      --hljs-operator: #24292f;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --border-strong: #3a3f52;
+      --text: #eceef5;
+      --text-secondary: #c2c8da;
+      --text-muted: #848ba3;
+      --accent: #8b7cf6;
+      --accent-soft: rgba(139, 124, 246, 0.15);
+      --code-bg: #12141a;
+      --code-header-bg: #1e212b;
+      --quote-bg: rgba(139, 124, 246, 0.09);
+      --hljs-comment: #7f879e;
+      --hljs-keyword: #ff7b72;
+      --hljs-string: #a5d6ff;
+      --hljs-number: #79c0ff;
+      --hljs-title: #d2a8ff;
+      --hljs-type: #ffa657;
+      --hljs-meta: #7ee787;
+      --hljs-operator: #c9d1d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar a:hover, .theme-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 44px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 680px) {
+      main { margin: 18px auto 52px; padding: 0 12px; }
+      article { padding: 24px 18px; border-radius: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 1.88rem;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .post-content {
+      font-size: 0.99rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .post-content h2 {
+      margin: 34px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.38;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .post-content h3 {
+      margin: 26px 0 10px;
+      font-size: 1.14rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .post-content h4, .post-content h5, .post-content h6 {
+      margin: 20px 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .post-content p { margin: 0 0 14px; }
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+    .post-content li { margin-bottom: 7px; }
+    .post-content li > p { margin-bottom: 8px; }
+    .post-content strong { color: var(--text); font-weight: 700; }
+    .post-content s, .post-content del { color: var(--text-muted); }
+    .post-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .post-content a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.14s ease;
+    }
+    .post-content a:hover { border-bottom-color: var(--accent); }
+    .post-content blockquote {
+      margin: 16px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+    }
+    .post-content blockquote p:last-child { margin-bottom: 0; }
+    .post-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .post-content .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .post-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .post-content th, .post-content td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .post-content tr:last-child td { border-bottom: none; }
+    .post-content th {
+      background: var(--code-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .post-content code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .code-block {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .post-content pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      line-height: 1.58;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+    }
+    .code-block > pre { border: none; border-radius: 0; }
+    .post-content > pre {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .post-content pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: var(--text);
+    }
+    /* Highlight.js token mapping synced with light/dark theme variables */
+    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
+    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
+    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
+    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
+    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
+    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
+
+    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
+    .post-content .math.display, .post-content .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      margin: 14px 0;
+    }
+    .post-content .katex {
+      font-size: 1.04em;
+      color: var(--text);
+    }
+    .post-content .katex-display > .katex { font-size: 1.06em; }
+
+    .related {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .related-heading {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .related-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .related-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rel-label {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2025-02-23</span>
+        <span class="group-pill"><span class="group-dot"></span>算法</span>
+        <span class="tag">动态规划</span>
+        <span class="tag">计数类DP</span>
+        <span class="tag">组合数学</span>
+        <span class="tag">容斥定理</span>
+        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18732477" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+      </div>
+      <h1>反射容斥优化 DP 简介</h1>
+      <div class="post-content" id="postContent">
+<h2 id="推歌">推歌</h2>
+<p>《春风来》</p>
+<p>作者：阿良良木健</p>
+<h2 id="正文">正文</h2>
+<h3 id="p1641-scoi2010生成字符串">P1641 [SCOI2010]生成字符串</h3>
+<h4 id="题意">题意</h4>
+<p>对于一个数列 <span class="math inline">\(A=\{a_i|i\in[1,n+m]\cap\N\}\)</span>，若 <span class="math inline">\(\forall i\in [1,n+m],(a_i=0\lor a_i=1)\land \sum_{j=1}^i[a_j=0]\le\sum_{j=1}^i[a_j=1]\)</span>，且 <span class="math inline">\(\sum_{i=1}^{n+m}[a_i=0]=m\land\sum_{i=1}^{n+m}[a_i=1]=n\)</span>，则称 <span class="math inline">\(A\)</span> 是一个数列。给出 <span class="math inline">\(n,m\)</span>，求合法数列数量。保证 <span class="math inline">\(1\le m\le n\le 10^6\)</span>。</p>
+<h4 id="思路">思路</h4>
+<p>考虑朴素的 DP。令 <span class="math inline">\(f_{i,j}\)</span> 表示前 <span class="math inline">\(i+j\)</span> 个数中选 <span class="math inline">\(i\)</span> 个 <span class="math inline">\(1\)</span> 和 <span class="math inline">\(j\)</span> 个 <span class="math inline">\(0\)</span> 的方案数，显然就有 <span class="math inline">\(f_{i,j}=[i\ge j]\times(f_{i-1,j}+f_{i,j-1})\)</span>。边界条件为 <span class="math inline">\(f_{0,0}=1\)</span>，答案为 <span class="math inline">\(f_{n,m}\)</span>。我们观察这个式子，发现如果去掉限制条件，这个 DP 就是描述从点 <span class="math inline">\((0,0)\)</span> 每次往右走 <span class="math inline">\(1\)</span> 或往上走 <span class="math inline">\(1\)</span> 走到 <span class="math inline">\((n,m)\)</span> 的总方案数。那么加上这个限制之后这个方程在描述什么呢？显然，就是走的过程中不能走到坐标有纵坐标比横坐标大的点。容易发现这些点就是函数 <span class="math inline">\(y=x\)</span> 上方的所有点（不包括该函数上的点）。又因为只能走整点，所以把 <span class="math inline">\(y=x\)</span> 向上平移 <span class="math inline">\(1\)</span> 个单位得到 <span class="math inline">\(y=x+1\)</span>，这些点就是函数 <span class="math inline">\(y=x+1\)</span> 上方所有点（包括该函数上的点）。如下图：</p>
+<p><img src="./assets/mxv2s4cc.png" alt="关注洛天依谢谢喵" loading="lazy" decoding="async"></p>
+<p>那我们就要求走的过程中不经过 <span class="math inline">\(y=x+1\)</span>。容易想到方案数就是不做要求的方案数减去经过 <span class="math inline">\(y=x+1\)</span> 的方案数。这是一个基础的容斥。</p>
+<p>不做要求的方案数是很好求的。我们总共要走 <span class="math inline">\(n+m\)</span> 步，其中 <span class="math inline">\(n\)</span> 步是在横坐标上走，答案就是 <span class="math inline">\({n+m}\choose n\)</span>。经过 <span class="math inline">\(y=x+1\)</span> 的方案数怎么求呢？既然经过就一定有第一次经过。我们把第一次经过 <span class="math inline">\(y=x+1\)</span> 前的点都沿 <span class="math inline">\(y=x+1\)</span> 做轴对称。如下图：</p>
+<p><img src="./assets/34kiy95l.png" alt="马上就要省选了我还什么都不会怎么办" loading="lazy" decoding="async"></p>
+<p>向上走对称过去成了向右走，向右走成了向上走，起点对称过去成了 <span class="math inline">\((-1,1)\)</span>。容易发现，从 <span class="math inline">\((-1,1)\)</span> 到 <span class="math inline">\((n,m)\)</span> 的路径集合与经过 <span class="math inline">\(y=x+1\)</span> 的路径集合形成了一个双射：把第一次 <span class="math inline">\(y=x+1\)</span> 前的步数全部做一个轮换 <span class="math inline">\((向上走,向右走)\)</span>（即把向上走变成向右走，向右走变成向上走）。所以这两个集合大小也相等。所以经过 <span class="math inline">\(y=x+1\)</span> 的方案数就是从 <span class="math inline">\((-1,1)\)</span> 到 <span class="math inline">\((n,m)\)</span> 的方案数，即 <span class="math inline">\({n+m}\choose{n+1}\)</span>。该题答案即为 <span class="math inline">\({{n+m} \choose {n}} - {{n+m} \choose {n+1}}\)</span>。</p>
+<p>特别的，当 <span class="math inline">\(n=m\)</span> 时，计算结果就是 Catalan 数列的第 <span class="math inline">\(n\)</span> 项。</p>
+<h4 id="代码">代码</h4>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:
+    版权:
+    作者: TM_Sharweek
+    日期: 2025-02-21 15:42
+    说明:
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define p_b push_back
+#define m_p make_pair
+#define sec second
+#define fst first
+#define p_q priority_queue
+#define u_m unordered_map
+
+using namespace std;
+
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int128;
+
+const int N = 2e6 + 50;
+const ll P = 20100403;
+
+ll qpow(ll a, ll x) {
+	a %= P;
+	ll ans = 1;
+	while (x) {
+		if (x % 2)
+			ans = ans * a % P;
+		a = a * a % P;
+		x &gt;&gt;= 1;
+	}
+	return ans;
+}
+
+ll inv(ll x) {
+	return qpow(x, P - 2);
+}
+
+ll jc[N];
+
+ll C(int n, int m) {
+	return jc[m] * inv(jc[n]) % P * inv(jc[m - n]) % P;
+}
+
+int main() {
+//	freopen(".in","r",stdin);
+//	freopen(".out","w",stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	int n, m;
+	cin &gt;&gt; n &gt;&gt; m;
+	jc[0] = 1;
+	for (int i = 1; i &lt;= n + m; i++)
+		jc[i] = jc[i - 1] * i % P;
+	cout &lt;&lt; (C(n, n + m) - C(n + 1, n + m) + P) % P &lt;&lt; endl;
+
+	return 0;
+}
+
+</code></pre>
+<h3 id="p3266-jloi2015-骗我呢">P3266 [JLOI2015] 骗我呢</h3>
+<h4 id="题意-1">题意</h4>
+<p>给出 <span class="math inline">\(n,m\)</span>，求大小为 <span class="math inline">\(n\times m\)</span> 的满足下列条件的矩阵 <span class="math inline">\(A=\{a_{i,j}\}\)</span> 个数：</p>
+<ul>
+<li><span class="math inline">\(\forall i\in[1,n]\cap\N,j\in[1,m]\cap\N,a_{i,j}\in[0,m]\cap\N\)</span>。</li>
+<li><span class="math inline">\(\forall i\in[1,n]\cap\N,j\in[1,m-1]\cap\N,a_{i,j}&lt;a_{i,j+1}\)</span>。</li>
+<li><span class="math inline">\(\forall i\in[2,n]\cap\N,j\in[1,m-1]\cap\N,a_{i,j}&lt;a_{i-1,j+1}\)</span>。</li>
+</ul>
+<p>对 <span class="math inline">\(10^9+7\)</span> 取模，<span class="math inline">\(1\le n,m\le 10^6\)</span>。</p>
+<h4 id="思路-1">思路</h4>
+<p>注意到 <span class="math inline">\(a_{i,j}\)</span> 的值域和一行元素的个数相关，与此同时，<span class="math inline">\(A\)</span> 中每一行分别单调递增。也就是说，<span class="math inline">\(A\)</span> 的每一行都一定是 <span class="math inline">\(0\)</span> 至 <span class="math inline">\(m\)</span> 中删去一个元素后排序的值。那么 <span class="math inline">\(A\)</span> 的一行可以直接由它删去的元素决定。所以我们可以考虑设 <span class="math inline">\(f_{i,j}\)</span> 表示考虑前 <span class="math inline">\(i\)</span> 行，第 <span class="math inline">\(i\)</span> 行少的元素是 <span class="math inline">\(j\)</span>。怎么转移呢？我们先考虑如何通过少的元素 <span class="math inline">\(j\)</span> 来确定第 <span class="math inline">\(i\)</span> 行。对于整数 <span class="math inline">\(k\)</span>，如果 <span class="math inline">\(0\le k-1&lt;j\)</span> 的话，显然就有 <span class="math inline">\(a_{i,k}=k-1\)</span>，因为 <span class="math inline">\(0\)</span> 至 <span class="math inline">\(j-1\)</span> 的元素都有，所以前 <span class="math inline">\(j\)</span> 个元素一定就是 <span class="math inline">\(0\)</span> 到 <span class="math inline">\(j-1\)</span>；如果 <span class="math inline">\(j+1\le k\le m\)</span>，那么 <span class="math inline">\(a_{i,k}\)</span> 就应该是 <span class="math inline">\(k\)</span>，因为 <span class="math inline">\(j+1\)</span> 到 <span class="math inline">\(m\)</span> 也一定都有，所以后 <span class="math inline">\(m-j\)</span> 个元素一定是 <span class="math inline">\(j+1\)</span> 到 <span class="math inline">\(m\)</span>。</p>
+<p>我们已经将前两条限制做到了，考虑第三条限制。第三条限制要求 <span class="math inline">\(a_{i,k}&lt;a_{i-1,k+1}\)</span>。我们考虑把它转换为对每行没有的元素的约束。设第 <span class="math inline">\(i\)</span> 行没有的元素为 <span class="math inline">\(j\)</span>，第 <span class="math inline">\(i-1\)</span> 行没有的为 <span class="math inline">\(j'\)</span>。我们发现第 <span class="math inline">\(i\)</span> 行不选 <span class="math inline">\(j\)</span> 正相当于第 <span class="math inline">\(i\)</span> 行是个 <span class="math inline">\(0\)</span> 至 <span class="math inline">\(m-1\)</span> 的数列然后 <span class="math inline">\([j,m]\)</span> 区间加一。而把第 <span class="math inline">\(i-1\)</span> 行全部左移一位相当于把 <span class="math inline">\(i-1\)</span> 行全部加上 <span class="math inline">\(1\)</span> 再把位置 <span class="math inline">\(j'-1\)</span> 上的元素加一。左移一位后，限制就变成了 <span class="math inline">\(a_{i,k}&lt;a_{i-1,k}\)</span>。左移之后的第 <span class="math inline">\(i-1\)</span> 行相当于数列 <span class="math inline">\(1\)</span> 至 <span class="math inline">\(m\)</span> 再 <span class="math inline">\([j'-1,m]\)</span> 区间加一。作差，只要有 <span class="math inline">\(k\)</span> 使得 <span class="math inline">\(a_{i,k}-a_{i-1,k}\ge 0\)</span> 限制就满足，否则就不满足。作差后就是一个全是 <span class="math inline">\(-1\)</span> 的数列 <span class="math inline">\([j,m]\)</span> 区间加一再 <span class="math inline">\([j'-1,m]\)</span> 区间减一。显然，这样就要求加的区间比减的区间多出一段。所以当且仅当 <span class="math inline">\(j&lt;j'-1\)</span> 时限制才不满足，也就是说 <span class="math inline">\(j'\le j+1\)</span> 是限制满足的充分必要条件。</p>
+<p>所以，<span class="math inline">\(f_{i,j}\)</span> 可以从 <span class="math inline">\(f_{i,j'}(0\le j'\le j+1)\)</span> 转移过来。即得状态转移方程 <span class="math inline">\(f_{i,j}=\sum_{k=0}^{j+1}f_{i-1,k}\)</span>，边界条件是 <span class="math inline">\(f_{1,k}=1(0\le k\le m)\)</span>，答案是 <span class="math inline">\(\sum_{i=0}^mf_{n,i}\)</span>。容易发现这个转移方程就是在对上一行做前缀和。所以我们就可以像前缀和一样转移：<span class="math inline">\(f_{i,j}=[j\ge 0]\times f_{i,j-1}+[j\le m-1\land i&gt;1]\times f_{i-1,j+1}\)</span>（没错，<span class="math inline">\(j\)</span> 可以取到 <span class="math inline">\(-1\)</span>。如果不能取到，<span class="math inline">\(f_{i-1,0}\)</span> 就不会被计算了），边界条件是 <span class="math inline">\(f_{1,0}=1\)</span>，答案是 <span class="math inline">\(\sum_{i=0}^mf_{n,i}=f_{n+1,m-1}\)</span>。容易看出来这是一个有限制的走路方案数计数。因为限制关于 <span class="math inline">\(j\)</span> 的更多,所以我们把 <span class="math inline">\(j\)</span> 作为 <span class="math inline">\(x\)</span> 轴方便讨论。</p>
+<p>于是我们得到这样一个结论：答案就是从 <span class="math inline">\((0,1)\)</span> 出发走到 <span class="math inline">\((m-1,n+1)\)</span> 的方案数，每次可以往右走或者往左上走，且走得过程不能越过或触碰三条直线：<span class="math inline">\(x=-2,x=m+1,y=0\)</span>。但我们知道它不能往下走，所以 <span class="math inline">\(y=0\)</span> 不需要考虑。如下图（<span class="math inline">\(n=4,m=3\)</span>）：</p>
+<p><img src="./assets/iurtxat8.png" alt="阿绫阿绫" loading="lazy" decoding="async"></p>
+<p>这里有很多悬浮在空中的平行四边形，还有很多坐标是负数的点，十分讨厌。我们将整个图像向下平移一格，再向右平移一格（起点变为 <span class="math inline">\((1,0)\)</span>，终点变为 <span class="math inline">\((m,n)\)</span>，两条直线变为 <span class="math inline">\(x=-1,x=m+2\)</span>）：</p>
+<p><img src="./assets/dgq53nt1.png" alt="1099" loading="lazy" decoding="async"></p>
+<p>然而，直到现在我们还不会走平行四边形的计数。没有限制的情况还简单：总共往上走了 <span class="math inline">\(n\)</span> 格，也就总共往左走了 <span class="math inline">\(n\)</span> 格，所以往右就要总共走 <span class="math inline">\(n+m-1\)</span> 步。所以总共走了 <span class="math inline">\(2n+m-1\)</span> 步，其中 <span class="math inline">\(n\)</span> 步往左上走。答案即为 <span class="math inline">\({2n+m-1}\choose{n}\)</span>。但有限制的就很难办了。可能有人还想像 P1641 那样搞，但我们发现对称过去了之后向右的变成向左的，向左上的变成了向右上的。所以那样对称的话就会有两个阶段，两个阶段走路的规则不同，非常不可爱。</p>
+<p>我们考虑将其转换为像 P1641 一样的向上走和向右走，约束线与 <span class="math inline">\(x\)</span> 轴夹角为 <span class="math inline">\(\frac{\pi}{4}\)</span>。这个是一个非常常见的技巧，对坐标系做个变换即可。具体的，将原来坐标系中的 <span class="math inline">\(y\)</span> 轴旋转 <span class="math inline">\(\frac{\pi}{4}\)</span>，再伸长到原来的 <span class="math inline">\(\sqrt 2\)</span> 倍。图像就变成了下图：</p>
+<p><img src="./assets/bwmsgxsu.png" alt="我永远喜欢矩阵群姐姐" loading="lazy" decoding="async"></p>
+<p>起点还在 <span class="math inline">\((1,0)\)</span>，终点变成了 <span class="math inline">\((m+n,n)\)</span>，两条直线变成了 <span class="math inline">\(y=x+1\)</span> 和 <span class="math inline">\(y=x-m-2\)</span>。</p>
+<p>然后就可以做容斥了，用无限制路径数减去穿过 <span class="math inline">\(y=x+1\)</span> 或 <span class="math inline">\(y=x-m-2\)</span> 的路径数。但我们发现穿过 <span class="math inline">\(y=x+1\)</span> 或 <span class="math inline">\(y=x-m-2\)</span> 的路径总数并不是很好求，因为一个路径可能会多次穿过 <span class="math inline">\(y=x+1\)</span> 的同时多次穿过 <span class="math inline">\(y=x-m-2\)</span>。怎么处理呢？我们可以考虑它第一个穿过的是 <span class="math inline">\(y=x+1\)</span> 还是 <span class="math inline">\(y=x-m-2\)</span>，这两个集合显然是无交的。所以如果我们能分别求出这两个集合的大小，那么两个集合的大小之和就是穿过 <span class="math inline">\(y=x+1\)</span> 或 <span class="math inline">\(y=x-m-2\)</span> 的路径数量。</p>
+<p>我们先考虑如何求出第一次穿过的是 <span class="math inline">\(y=x+1\)</span> 的方案数。我们记穿过一次 <span class="math inline">\(y=x+1\)</span> 为 <span class="math inline">\(A\)</span>，穿过一次 <span class="math inline">\(y=x-m-2\)</span> 为 <span class="math inline">\(B\)</span>。我们现在有方法求出 <span class="math inline">\(\cdots A\cdots\)</span> 的路径条数。怎么在此基础上求出所有 <span class="math inline">\(A\cdots\)</span> 的路径呢？显然，我们应该把还有 <span class="math inline">\(B\)</span> 在它前面的路径也就是 <span class="math inline">\(\cdots B\cdots A\cdots\)</span> 的路径删去。但这么做是错的，因为 <span class="math inline">\(B\)</span> 前面可能还有 <span class="math inline">\(A\)</span>，于是我们再把形如 <span class="math inline">\(\cdots A\cdots B\cdots A\cdots\)</span> 的路径加上，然后再把 <span class="math inline">\(\cdots B\cdots A\cdots B\cdots A\cdots\)</span> 的路径减去………以此类推，直到这样的路径不存在为止。</p>
+<p>那么怎么求呢？之前我们是把第一次接触到直线之前的对称。现在为了求出来的不重不漏，我们应该把最后一次接触到直线之后的对称，因为我们是从后往前加的。具体怎么对称呢？我们来试着玩一下：</p>
+<p>第一次，我们把终点沿 <span class="math inline">\(y=x+1\)</span> 轴对称过去，这样从起点到新终点的路径数就是 <span class="math inline">\(\cdots A\cdots\)</span> 的方案数：</p>
+<p><img src="./assets/uz1j329j.png" alt="阿绫阿绫阿绫绫" loading="lazy" decoding="async"></p>
+<p>我们发现从起点到新终点之间的路径有个重要的性质：如果它会穿过一次 <span class="math inline">\(y=x-m-2\)</span>，那么它在这之后一定会穿过至少一次 <span class="math inline">\(y=x+1\)</span>（虽然在我给出的例子里不可能穿过 <span class="math inline">\(y=x-m-2\)</span>），因为 <span class="math inline">\(y=x+1\)</span> 在 <span class="math inline">\(y=x-m-2\)</span> 上面，而新终点又在 <span class="math inline">\(y=x+1\)</span> 上面。而这正是我们想要的性质：可以求出 <span class="math inline">\(\cdots B\cdots A\cdots\)</span> 的方案数。我们只需要再对新终点沿 <span class="math inline">\(y=x-m-2\)</span> 做一次反射，就可以求出 <span class="math inline">\(\cdots B\cdots A\cdots\)</span> 的数量了。接着我们发现它仍然具有这个良好的性质：即如果从起点到新新终点的路径穿过 <span class="math inline">\(y=x+1\)</span>，那这次穿过一定在一次穿过 <span class="math inline">\(y=x-m-2\)</span> 之前。事实上，无论我们轴反射多少次，这条性质始终成立。对于 <span class="math inline">\(y=x+1\)</span>，我们做轴对称的原点一定在 <span class="math inline">\(y=x+1\)</span> 下方，所以新点就在 <span class="math inline">\(y=x+1\)</span> 上方，所以接触了 <span class="math inline">\(y=x-m-2\)</span> 的路径一定要在接触后再穿过一次 <span class="math inline">\(y=x+1\)</span> 才有可能走到新点；对于 <span class="math inline">\(y=x-m-2\)</span> 同理。而轴反射的原点一定在 <span class="math inline">\(y=x-m-2\)</span> 上方或 <span class="math inline">\(y=x+1\)</span> 下方可以用归纳法轻松证明。于是我们轮流对称多次就可以求出形如我们需要的方案数了。</p>
+<p>什么时候结束对称呢？之前已经说过，直到这样的路径不存在为止。什么时候这种路径不存在？当然是终点已经不能被起点走到的时候。什么时候终点不能被起点走到？当然是终点在起点左边或起点下面时。</p>
+<p>现在我们已经会了怎么求出第一次是 <span class="math inline">\(A\)</span> 的路径，第一次是 <span class="math inline">\(B\)</span> 的路径把 <span class="math inline">\(A\)</span> 和 <span class="math inline">\(B\)</span> 交换一下做类似方法就行了。</p>
+<p>相信各位读者可以自行推出点 <span class="math inline">\((x,y)\)</span> 沿直线 <span class="math inline">\(y=x+b\)</span> 对称后的结果是什么，在此直接给出结论：结果是 <span class="math inline">\((y-b,x+b)\)</span>。</p>
+<p>这么做的时间复杂度是多少？我们先沿 <span class="math inline">\(y=x+1\)</span> 做一次对称，终点变成了 <span class="math inline">\((n-1,m+n+1)\)</span>。然后再做 <span class="math inline">\(k\)</span> 次“先沿 <span class="math inline">\(y=x-m-2\)</span> 对称，再沿 <span class="math inline">\(y=x+1\)</span> 对称”，得到的就是 <span class="math inline">\((n-1-(m+3)k,m+n+1+(m+3)k)\)</span>。而在 <span class="math inline">\(\lceil\frac{n-1}{m+3}\rceil\)</span> 次对称操作后横坐标就一定小于 <span class="math inline">\(1\)</span> 了，在起点左边，所以这个的时间复杂度是 <span class="math inline">\(\Theta(\frac{n}{m})\)</span> 的。同理可证求第一次是 <span class="math inline">\(B\)</span> 的时间复杂度也为 <span class="math inline">\(\Theta(\frac{n}{m})\)</span>，总时间复杂度就是 <span class="math inline">\(\Theta(\frac{n}{m})\)</span>。不过考虑到我们要预处理阶乘和快速幂算乘法逆元来做组合数，所以真正的时间复杂度应该是 <span class="math inline">\(\Theta(\frac{n\log n}{m}+n)\)</span>。</p>
+<h4 id="代码-1">代码</h4>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:
+    版权:
+    作者: TM_Sharweek
+    日期: 2025-02-22 20:42
+    说明: 省选前还在做这种题的也是神人了
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define p_b push_back
+#define m_p make_pair
+#define sec second
+#define fst first
+#define p_q priority_queue
+#define u_m unordered_map
+
+using namespace std;
+
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int128;
+
+const int N = 1e7 + 50;
+const ll P = 1e9 + 7;
+const ll LTYL = 10071204121099;
+
+ll jc[N];// 朴实无华的拼音
+
+ll qpow(ll a, ll x) {
+	ll ans = 1;
+	while (x) {
+		if (x % 2)
+			ans = ans * a % P;
+		a = a * a % P;
+		x &gt;&gt;= 1;
+	}
+	return ans;
+}
+
+ll C(ll n, ll m) {
+	return n &gt; m || n &lt; 0 ? 0 : jc[m] * qpow(jc[n], P - 2) % P * qpow(jc[m - n], P - 2) % P;
+}
+
+void dc(ll &amp;a, ll &amp;b, ll jj) {
+	swap(a, b);
+	a -= jj, b += jj;
+}// 把 (a,b) 沿 y=x+jj 做轴反射
+
+int main() {
+//	freopen("LuoTianyi.in","r",stdin);
+//	freopen("YuezhengLing.out","w",stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	ll n, m;
+	cin &gt;&gt; n &gt;&gt; m;
+	ll edx = n + m, edy = n;
+	ll jj1 = 1, jj2 = -m - 2;
+	ll qwq = 0;
+	jc[0] = 1;
+	for (int i = 1; i &lt;= int(1e7); i++) {
+		jc[i] = jc[i - 1] * i % P;
+	}
+	while (1 &lt;= edx &amp;&amp; 0 &lt;= edy) {
+		dc(edx, edy, jj1);
+		qwq = (qwq + C(edx - 1, edx + edy - 1)) % P;// 从 (1,0) 走到 (edx,edy) 的方案数
+		if (1 &gt; edx || 0 &gt; edy)// 边界处理
+			break;
+		dc(edx, edy, jj2);
+		qwq = (qwq + P - C(edx - 1, edx + edy - 1)) % P;
+	}
+	edx = n + m, edy = n;
+	while (1 &lt;= edx &amp;&amp; 0 &lt;= edy) {
+		dc(edx, edy, jj2);
+		qwq = (qwq + C(edx - 1, edx + edy - 1)) % P;
+		if (1 &gt; edx || 0 &gt; edy)
+			break;
+		dc(edx, edy, jj1);
+		qwq = (qwq + P - C(edx - 1, edx + edy - 1)) % P;
+	}
+	cout &lt;&lt; (C(n, 2 * n + m - 1) + P - qwq) % P &lt;&lt; endl;
+
+	return -1;// 炸死你
+}
+</code></pre>
+<p>总而言之，就是用轴反射来做有限制的路径计数问题，同时通过考虑组合意义来把 DP 变成有限制的路径计数问题。</p>
+      </div>
+      <section class="related">
+        <strong class="related-heading">关联文章</strong>
+        <div class="related-links">
+          <a href="../segment-tree-merge-dp/index.html"><span class="rel-title">线段树合并优化 DP 简介</span><span class="rel-label">计数 DP 优化</span></a>
+          <a href="../cf213b-numbers/index.html"><span class="rel-title">题解：CF213B Numbers</span><span class="rel-label">组合计数 DP</span></a>
+          <a href="../p3974-tjoi2015-combinatorics/index.html"><span class="rel-title">题解：P3974 [TJOI2015] 组合数学</span><span class="rel-label">组合数学与 DP</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      window.__techMathDone = false;
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var themeMeta = document.getElementById("themeMeta");
+      var btn = document.getElementById("themeToggleBtn");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+        } else {
+          root.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+        }
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+
+      var KATEX_MACROS = {
+        "\\Complex": "\\mathbb{C}",
+        "\\Rarr": "\\Rightarrow",
+        "\\infin": "\\infty",
+        "\\reals": "\\mathbb{R}",
+        "\\N": "\\mathbb{N}",
+        "\\Z": "\\mathbb{Z}",
+        "\\R": "\\mathbb{R}",
+        "\\Q": "\\mathbb{Q}",
+        "\\C": "\\mathbb{C}"
+      };
+
+      function stripMathDelimiters(raw) {
+        var s = raw.trim();
+        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
+        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
+        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
+        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
+        return s;
+      }
+
+      function enhanceCodeBlocks(container) {
+        var pres = container.querySelectorAll("pre");
+        pres.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
+          var code = pre.querySelector("code");
+          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
+            try { window.hljs.highlightElement(code); } catch (e) {}
+          }
+          var lang = "code";
+          if (code && code.className) {
+            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
+            if (m) lang = m[1].toLowerCase();
+          }
+          var wrapper = document.createElement("div");
+          wrapper.className = "code-block";
+          var header = document.createElement("div");
+          header.className = "code-header";
+          var label = document.createElement("span");
+          label.textContent = lang;
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-code-btn";
+          copyBtn.textContent = "复制代码";
+          copyBtn.addEventListener("click", function () {
+            var text = code ? code.textContent : pre.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                copyBtn.textContent = "已复制";
+                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
+              }).catch(function () {});
+            }
+          });
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function renderMath(container) {
+        if (window.katex && typeof window.katex.render === "function") {
+          var nodes = container.querySelectorAll(".math.inline, .math.display");
+          nodes.forEach(function (el) {
+            var tex = stripMathDelimiters(el.textContent || "");
+            if (!tex) return;
+            var displayMode = el.classList.contains("display");
+            window.katex.render(tex, el, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: "ignore",
+              macros: KATEX_MACROS
+            });
+          });
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+            throwOnError: false,
+            strict: "ignore",
+            macros: KATEX_MACROS
+          });
+        }
+      }
+
+      function runEnhancements() {
+        var container = document.getElementById("postContent");
+        if (container) {
+          renderMath(container);
+          enhanceCodeBlocks(container);
+        }
+        window.__techMathDone = true;
+      }
+
+      if (document.readyState === "complete") {
+        runEnhancements();
+      } else {
+        window.addEventListener("load", runEnhancements);
+      }
+    })();
+  </script>
+</body>
+</html>

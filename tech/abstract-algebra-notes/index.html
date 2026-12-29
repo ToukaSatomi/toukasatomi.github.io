@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>抽象代数入门笔记 | TM_Sharweek</title>
+  <meta name="post-title" content="抽象代数入门笔记" />
+  <meta name="description" content="系统梳理群论与环论的基本定义、子群、陪集、同态与核心定理证明。" />
+  <meta name="post-date" content="2025-06-06" />
+  <meta name="post-tags" content="抽象代数,群论,环论,数论" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("tm_tech_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeMeta");
+          if (meta) meta.setAttribute("content", "#14151a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --border-strong: #c5d0e0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent: #d97706;
+      --accent-soft: rgba(217, 119, 6, 0.1);
+      --code-bg: #f1f4f9;
+      --code-header-bg: #e7ecf4;
+      --quote-bg: rgba(91, 91, 214, 0.05);
+      --hljs-comment: #6a737d;
+      --hljs-keyword: #cf222e;
+      --hljs-string: #0a3069;
+      --hljs-number: #0550ae;
+      --hljs-title: #8250df;
+      --hljs-type: #953800;
+      --hljs-meta: #116329;
+      --hljs-operator: #24292f;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --border-strong: #3a3f52;
+      --text: #eceef5;
+      --text-secondary: #c2c8da;
+      --text-muted: #848ba3;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.15);
+      --code-bg: #12141a;
+      --code-header-bg: #1e212b;
+      --quote-bg: rgba(139, 124, 246, 0.09);
+      --hljs-comment: #7f879e;
+      --hljs-keyword: #ff7b72;
+      --hljs-string: #a5d6ff;
+      --hljs-number: #79c0ff;
+      --hljs-title: #d2a8ff;
+      --hljs-type: #ffa657;
+      --hljs-meta: #7ee787;
+      --hljs-operator: #c9d1d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar a:hover, .theme-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 44px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 680px) {
+      main { margin: 18px auto 52px; padding: 0 12px; }
+      article { padding: 24px 18px; border-radius: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 1.88rem;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .post-content {
+      font-size: 0.99rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .post-content h2 {
+      margin: 34px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.38;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .post-content h3 {
+      margin: 26px 0 10px;
+      font-size: 1.14rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .post-content h4, .post-content h5, .post-content h6 {
+      margin: 20px 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .post-content p { margin: 0 0 14px; }
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+    .post-content li { margin-bottom: 7px; }
+    .post-content li > p { margin-bottom: 8px; }
+    .post-content strong { color: var(--text); font-weight: 700; }
+    .post-content s, .post-content del { color: var(--text-muted); }
+    .post-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .post-content a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.14s ease;
+    }
+    .post-content a:hover { border-bottom-color: var(--accent); }
+    .post-content blockquote {
+      margin: 16px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+    }
+    .post-content blockquote p:last-child { margin-bottom: 0; }
+    .post-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .post-content .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .post-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .post-content th, .post-content td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .post-content tr:last-child td { border-bottom: none; }
+    .post-content th {
+      background: var(--code-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .post-content code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .code-block {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .post-content pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      line-height: 1.58;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+    }
+    .code-block > pre { border: none; border-radius: 0; }
+    .post-content > pre {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .post-content pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: var(--text);
+    }
+    /* Highlight.js token mapping synced with light/dark theme variables */
+    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
+    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
+    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
+    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
+    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
+    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
+
+    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
+    .post-content .math.display, .post-content .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      margin: 14px 0;
+    }
+    .post-content .katex {
+      font-size: 1.04em;
+      color: var(--text);
+    }
+    .post-content .katex-display > .katex { font-size: 1.06em; }
+
+    .related {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .related-heading {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .related-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .related-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rel-label {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2025-06-06</span>
+        <span class="group-pill"><span class="group-dot"></span>数学</span>
+        <span class="tag">抽象代数</span>
+        <span class="tag">群论</span>
+        <span class="tag">环论</span>
+        <span class="tag">数论</span>
+        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18915052" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+      </div>
+      <h1>抽象代数入门笔记</h1>
+      <div class="post-content" id="postContent">
+<p>本博客基于《抽象代数基础（第二版）》（丘维声）和《代数学方法一：基础架构》所作。基本只有定义和定理，以及定理的证明，<strong>不推荐</strong>通过本博客学习抽象代数。</p>
+<p>由于本人没有接受过系统的抽象代数课程学习，所以有些定理的命名会很抽象，并且和数学界对其的称呼完全不一致，大概率仅适用于本文。</p>
+<h2 id="群论">群论</h2>
+<h3 id="基本定义">基本定义</h3>
+<h4 id="代数结构">代数结构</h4>
+<p>给出一个集合 <span class="math inline">\(A\)</span> 和定义在集合 <span class="math inline">\(A\)</span> 上的一个运算 <span class="math inline">\(\circ\)</span>。如果 <span class="math inline">\(A\)</span> 与 <span class="math inline">\(\circ\)</span> 满足以下定律：</p>
+<ul>
+<li><span class="math inline">\(\forall a,b \in A :a \circ b \in A\)</span>（完备性）</li>
+</ul>
+<p>则称二元组 <span class="math inline">\(\langle A,\circ \rangle\)</span> 为代数结构。也就是一个运算和一个对它完备的集合的二元组。</p>
+<h4 id="半群">半群</h4>
+<p>给出一个集合 <span class="math inline">\(A\)</span> 和定义在集合 <span class="math inline">\(A\)</span> 上的一个运算 <span class="math inline">\(\circ\)</span>。如果 <span class="math inline">\(A\)</span> 与 <span class="math inline">\(\circ\)</span> 满足以下定律：</p>
+<ul>
+<li><span class="math inline">\(\forall a,b \in A :a \circ b \in A\)</span>（完备性）</li>
+<li><span class="math inline">\(\forall a,b,c \in A:(a \circ b) \circ c=a \circ (b \circ c)\)</span>（结合律）</li>
+</ul>
+<p>则称二元组 <span class="math inline">\(\langle A,\circ \rangle\)</span> 为半群。也就是一个满足结合律的运算和一个对它完备的集合的二元组。</p>
+<h4 id="幺半群">幺半群</h4>
+<p>给出一个集合 <span class="math inline">\(A\)</span> 和定义在集合 <span class="math inline">\(A\)</span> 上的一个运算 <span class="math inline">\(\circ\)</span>。如果 <span class="math inline">\(A\)</span> 与 <span class="math inline">\(\circ\)</span> 满足以下定律：</p>
+<ul>
+<li><span class="math inline">\(\langle A,\circ \rangle\)</span> 为半群</li>
+<li><span class="math inline">\(\exists e \in A:\forall a \in A:e \circ a = a \circ e = a\)</span>（幺元存在性）</li>
+</ul>
+<p>此时称二元组 <span class="math inline">\(\langle A,\circ \rangle\)</span> 为幺半群。称上面的 <span class="math inline">\(e\)</span> 为幺元（单位元）。</p>
+<h4 id="群">群</h4>
+<p>给出一个集合 <span class="math inline">\(A\)</span> 和定义在集合 <span class="math inline">\(A\)</span> 上的一个运算 <span class="math inline">\(\circ\)</span>。如果 <span class="math inline">\(A\)</span> 与 <span class="math inline">\(\circ\)</span> 满足以下定律：</p>
+<ul>
+<li><span class="math inline">\(\langle A,\circ \rangle\)</span> 为幺半群</li>
+<li><span class="math inline">\(e\)</span> 为 <span class="math inline">\(\langle A,\circ \rangle\)</span> 的单位元，则 <span class="math inline">\(\forall a \in A:\exists b \in A:a \circ b = b \circ a=e\)</span>（逆元存在性）</li>
+</ul>
+<p>此时称二元组 <span class="math inline">\(\langle A,\circ \rangle\)</span> 为群，称上面的 <span class="math inline">\(b\)</span> 为 <span class="math inline">\(a\)</span> 的逆元，记作 <span class="math inline">\(b=a^{-1}\)</span>。<br>
+通常我们记 <span class="math inline">\(a^1=a\)</span>，<span class="math inline">\(a^{n}=a^{n-1} \circ a=a^{n+1} \circ a^{-1}(n\in \Z)\)</span>，<span class="math inline">\(a^0=e,ab=a\circ b\)</span>。<br>
+通常我们会把群 <span class="math inline">\(G\)</span> 中的集合直接记作 <span class="math inline">\(G\)</span>。</p>
+<p>不难证明：</p>
+<ul>
+<li><span class="math inline">\(\exists! e \in A\)</span>：<span class="math inline">\(e\)</span> 是单位元（单位元唯一）</li>
+<li><span class="math inline">\(\forall a:\exists! b=a^{-1}\)</span>（逆元唯一）</li>
+<li><span class="math inline">\((a^{-1})^{-1}=a\)</span>（逆逆得正）</li>
+<li><span class="math inline">\(ab=ac\iff b=c\)</span>（消去律）</li>
+<li><span class="math inline">\(\forall n,m\in\Z:a^na^m=a^{n+m}\)</span>（乘幂化加）</li>
+<li><span class="math inline">\(\forall n,m\in\Z:(a^n)^m=a^{nm}\)</span>（幂幂化乘）</li>
+</ul>
+<p>以下是上述定理的证明（没完全按照顺序）：</p>
+<hr>
+<p><span class="math inline">\(\exists! e \in A\)</span>：<span class="math inline">\(e\)</span> 是单位元<br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+假设 <span class="math inline">\(e_{1},e_{2}\)</span> 为单位元，且 <span class="math inline">\(e_{1}\neq e_{2}\)</span><br>
+则 <span class="math inline">\(e_{1}e_{2}=e_{1}\)</span>（单位元定义）<br>
+<span class="math inline">\(e_{1}e_{2}=e_{2}\)</span>（单位元定义）<br>
+那么就有 <span class="math inline">\(e_{1}=e_{2}\)</span>（等号传递性、对称性），矛盾<br>
+所以单位元唯一<br>
+Q.E.D.</p>
+<hr>
+<p><span class="math inline">\(\forall a:\exists! b=a^{-1}\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+假设 <span class="math inline">\(a_{1}^{-1},a_{2}^{-1}\)</span> 为 <span class="math inline">\(a\)</span> 的逆元，且 <span class="math inline">\(a_{1}^{-1}\neq a_{2}^{-1}\)</span><br>
+则 <span class="math inline">\(a_{1}^{-1}aa_2^{-1}=(a_{1}^{-1}a)a_2^{-1}=ea_2^{-1}\)</span>（逆元定义）<span class="math inline">\(=a_2^{-1}\)</span>（单位元定义）<br>
+<span class="math inline">\(a_{1}^{-1}aa_2^{-1}=a_{1}^{-1}(aa_2^{-1})=a_1^{-1}e\)</span>（逆元定义）<span class="math inline">\(=a_1^{-1}\)</span>（单位元定义）<br>
+那么就有 <span class="math inline">\(a_1^{-1}=a_2^{-1}\)</span>（等号传递性、对称性），矛盾<br>
+所以逆元唯一<br>
+Q.E.D.</p>
+<hr>
+<p><span class="math inline">\((a^{-1})^{-1}=a\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+<span class="math inline">\((a^{-1})^{-1}a^{-1}=e\)</span>（逆元定义）<span class="math inline">\(\Rarr a=ea\)</span>（单位元定义）<span class="math inline">\(=(a^{-1})^{-1}a^{-1}a\)</span>（等号定义）<span class="math inline">\(=(a^{-1})^{-1}(a^{-1}a)\)</span>（结合律）<span class="math inline">\(=(a^{-1})^{-1}e\)</span>（逆元定义）<span class="math inline">\(=(a^{-1})^{-1}\)</span>（单位元定义）<span class="math inline">\(\Rarr (a^{-1})^{-1}=a\)</span>（等号对称性）<br>
+Q.E.D.</p>
+<hr>
+<p><span class="math inline">\(ab=ac\iff b=c\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+<span class="math inline">\(1.b=c\Rarr ab=ac\)</span>（等号定义）<br>
+<span class="math inline">\(2.ab=ac\Rarr b=c:\)</span><br>
+<span class="math inline">\(ab=ac\Rarr a^{-1}ab=a^{-1}ac\)</span>（等号定义）<span class="math inline">\(\Rarr (a^{-1}a)b=(a^{-1}a)c\)</span>（结合律）<span class="math inline">\(\Rarr eb=ec\)</span>（逆元定义）<span class="math inline">\(\Rarr b=c\)</span>（单位元定义）<br>
+综上，<span class="math inline">\(ab=ac\iff b=c\)</span><br>
+Q.E.D.</p>
+<hr>
+<p><span class="math inline">\(\forall n,m\in\Z:a^na^m=a^{n+m}\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+进行分类讨论：<br>
+若 <span class="math inline">\(m\ge 0\)</span>：<br>
+<span class="math inline">\(a^na^0=a^ne\)</span>（幂的定义）<span class="math inline">\(=a^n\)</span>（单位元性质）<span class="math inline">\(=a^{n+0}\)</span><br>
+假设对于 <span class="math inline">\(m=x\)</span>，已有 <span class="math inline">\(a^na^m=a^{n+m}\)</span><br>
+则 <span class="math inline">\(a^na^{x+1}=a^na^xa\)</span>（幂的定义）<span class="math inline">\(=(a^na^x)a\)</span>（结合律）<span class="math inline">\(=a^{n+x}a\)</span>（假设内容）<span class="math inline">\(=a^{n+x+1}\)</span>（幂的定义）<br>
+即对于 <span class="math inline">\(m=x+1\)</span>，也一定有 <span class="math inline">\(a^na^m=a^{n+m}\)</span><br>
+数学归纳得：<span class="math inline">\(\forall n\in\Z,m\in\N:a^na^m=a^{n+m}\)</span>（数学归纳法/Peano 第五公理）<br>
+若 <span class="math inline">\(m&lt;0\)</span><br>
+证 <span class="math inline">\(\forall n\in\Z,m\in[-\infin,0]\cap\Z:a^{n}a^m=a^{n+m}\)</span> 即可。<br>
+<span class="math inline">\(m=0\)</span> 时已证明<br>
+假设 <span class="math inline">\(m=x\)</span> 时已有 <span class="math inline">\(a^na^m=a^{n+m}\)</span><br>
+则 <span class="math inline">\(a^na^{x-1}=a^na^xa^{-1}\)</span>(幂的定义)<span class="math inline">\(=a^{n+x}a^{-1}\)</span>（假设内容）<span class="math inline">\(=a^{n+x-1}\)</span>（幂的定义）<br>
+即对于 <span class="math inline">\(m=x-1\)</span>，也一定有 <span class="math inline">\(a^na^m=a^{n+m}\)</span><br>
+数学归纳得：<span class="math inline">\(\forall n\in\Z,m\in[-\infin,0]\cap\Z:a^na^m=a^{n+m}\)</span><br>
+综上：<br>
+<span class="math inline">\(\forall n\in\Z,m\in\Z:a^na^m=a^{n+m}\)</span><br>
+Q.E.D.</p>
+<hr>
+<p><span class="math inline">\(\forall n,m\in\Z:(a^n)^m=a^{nm}\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span></p>
+<p>引理一：<span class="math inline">\(\forall n\in\Z:(a^n)^{-1}=a^{-n}\)</span><br>
+引理一证明：<br>
+即证 <span class="math inline">\(a^{-n}a^n=e\)</span>（逆元定义）<br>
+当 <span class="math inline">\(n=0\)</span> 时，<span class="math inline">\(a^0a^0=ee\)</span>（幂的定义）<span class="math inline">\(=e\)</span>（单位元定义）<br>
+假设对于 <span class="math inline">\(n=x\)</span>，已有 <span class="math inline">\(a^{-n}a^n=e\)</span><br>
+则 <span class="math inline">\(a^{-x-1}a^{x+1}=a^{-1-x}a^{x+1}=a^{-1}a^{-x}a^xa\)</span>（乘幂化加）<span class="math inline">\(=a^{-1}(a^{-x}a^x)a\)</span>（结合律）<span class="math inline">\(=a^{-1}ea\)</span>（假设内容）<span class="math inline">\(=a^{-1}a\)</span>（单位元定义）<span class="math inline">\(=e\)</span>（逆元定义）<br>
+也有 <span class="math inline">\(a^{-(x-1)}a^{x-1}=a^{1-x}a^{x-1}=aa^{-x}a^xa^{-1}\)</span>（乘幂化加）<span class="math inline">\(=a(a^{-x}a^x)a^{-1}\)</span>（结合律）<span class="math inline">\(=aea^{-1}\)</span>（假设内容）<span class="math inline">\(=aa^{-1}\)</span>（单位元定义）<span class="math inline">\(=e\)</span>（逆元定义）<br>
+即对于 <span class="math inline">\(n=x+1\)</span> 和 <span class="math inline">\(n=x-1\)</span>，也一定有 <span class="math inline">\(a^{-n}a^n=e\)</span><br>
+对正负两方向分别进行数学归纳得：<span class="math inline">\(\forall n\in\Z:a^{-n}a^n=e\Rarr \forall n\in\Z:(a^n)^{-1}=a^{-n}\)</span><br>
+Q.E.D.</p>
+<p><span class="math inline">\((a^n)^0=e\)</span>（幂的定义）<span class="math inline">\(=a^0\)</span>（幂的定义）<span class="math inline">\(=a^{n0}\)</span><br>
+假设对于 <span class="math inline">\(m=x\)</span>，已有 <span class="math inline">\((a^n)^m=a^{nm}\)</span><br>
+则 <span class="math inline">\((a^n)^{x+1}=(a^n)^xa^n\)</span>（幂的定义）<span class="math inline">\(=a^{nx}a^n\)</span>（假设内容）<span class="math inline">\(=a^{nx+n}\)</span>（乘幂化加）<span class="math inline">\(=a^{n(x+1)}\)</span><br>
+也有 <span class="math inline">\((a^n)^{x-1}=(a^n)^x(a^n)^{-1}\)</span>（幂的定义）<span class="math inline">\(=a^{nx}(a^n)^{-1}\)</span>（假设内容）<span class="math inline">\(=a^{nx}a^{-n}\)</span>（引理一）<span class="math inline">\(=a^{nx-n}\)</span>（乘幂化加）<span class="math inline">\(=a^{n(x-1)}\)</span><br>
+即对于 <span class="math inline">\(m=x+1\)</span> 和 <span class="math inline">\(m=x-1\)</span>，也一定有 <span class="math inline">\((a^n)^m=a^{nm}\)</span><br>
+对正负两方向分别进行数学归纳得：<span class="math inline">\(\forall n,m\in\Z:(a^n)^m=a^{nm}\)</span><br>
+Q.E.D.</p>
+<h4 id="abel-群">Abel 群</h4>
+<p>给出一个集合 <span class="math inline">\(A\)</span> 和定义在集合 <span class="math inline">\(A\)</span> 上的一个运算 <span class="math inline">\(\circ\)</span>。如果 <span class="math inline">\(A\)</span> 与 <span class="math inline">\(\circ\)</span> 满足以下定律：</p>
+<ul>
+<li><span class="math inline">\(\langle A,\circ \rangle\)</span> 为群</li>
+<li><span class="math inline">\(\forall a,b \in A,a \circ b=b \circ a\)</span>。</li>
+</ul>
+<p>此时称二元组 <span class="math inline">\(\langle A,\circ \rangle\)</span> 为 Abel 群（交换群/Abel Group），也就是有交换律的群。</p>
+<h4 id="一些特殊的群">一些特殊的群</h4>
+<ul>
+<li>图形的所有对称变换组成的集合与映射乘法构成一个群，称作该图形的对称性群</li>
+<li><span class="math inline">\(\Z\)</span> 对于加法构成一个群，称为整数加群</li>
+<li><span class="math inline">\(\R\)</span> 对于加法构成一个群，称为实数加群</li>
+<li><span class="math inline">\(\R^+\)</span> 对于乘法构成一个群</li>
+<li><span class="math inline">\(\Complex\)</span> 中所有的 <span class="math inline">\(n\)</span> 次单位根对于乘法构成一个群，称为 <span class="math inline">\(n\)</span> 次单位根群，记作 <span class="math inline">\(U_n\)</span></li>
+<li>正 <span class="math inline">\(n\)</span> 边形的对称性群称为二面体群，记作 <span class="math inline">\(D_n(n\in\N,n\ge 3)\)</span></li>
+<li>所有 <span class="math inline">\(n\)</span> 级可逆矩阵构成的集合对于矩阵乘法构成一个群，称作 <span class="math inline">\(n\)</span> 级一般线性群，记作 <span class="math inline">\(GL_n(F)\)</span>，其中 <span class="math inline">\(F\)</span> 是矩阵基于的域（见域论）</li>
+<li>所有行列式为 <span class="math inline">\(1\)</span> 的 <span class="math inline">\(n\)</span> 级矩阵构成的集合对于矩阵乘法构成一个群，称作 <span class="math inline">\(n\)</span> 级特殊线性群，记作 <span class="math inline">\(SL_n(F)\)</span></li>
+<li>实数域上所有 <span class="math inline">\(n\)</span> 级正交矩阵（保持向量长度与向量间的夹角不变的变换对应的矩阵，满足 <span class="math inline">\(A^T=A^{-1}\)</span>，且 <span class="math inline">\(\det A=\pm 1\)</span>）构成的集合对于矩阵乘法构成一个群，称作 <span class="math inline">\(n\)</span> 级正交群，记作 <span class="math inline">\(O_n\)</span></li>
+<li>所有行列式为 <span class="math inline">\(1\)</span> 的 <span class="math inline">\(n\)</span> 级正交矩阵（即旋转矩阵）构成的集合对于矩阵乘法构成一个群，称作 <span class="math inline">\(n\)</span> 级特殊正交群，记作 <span class="math inline">\(SO_n\)</span></li>
+<li>上面这些和矩阵有关的都是 MatrixGroup 姐姐，可爱！</li>
+</ul>
+<h3 id="二面体群循环群置换群">二面体群、循环群、置换群</h3>
+<h4 id="群的阶">群的阶</h4>
+<p>即群中集合的势。对于群 <span class="math inline">\(G=\langle A,\circ\rangle\)</span>，<span class="math inline">\(|G|\overset{def}{=}|A|\)</span>。若 <span class="math inline">\(|G|=\infin\)</span>，则称 <span class="math inline">\(G\)</span> 为无限群；否则称 <span class="math inline">\(G\)</span> 为有限群。</p>
+<h4 id="生成元">生成元</h4>
+<p>若对于一个集合 <span class="math inline">\(S=\{s_i:i\in I\}\)</span>，满足 <span class="math inline">\(G=\{\prod_{i\in I}s_i^{x_i}:x_i\in\Z\}\)</span>，则称 <span class="math inline">\(S\)</span> 是 <span class="math inline">\(G\)</span> 的生成元集，其中所有元素称为 <span class="math inline">\(G\)</span> 的生成元。通常记 <span class="math inline">\(G=\langle S\rangle\)</span>，也可以记 <span class="math inline">\(G=\langle s_i:i\in I\rangle\)</span>。</p>
+<h4 id="二面体群">二面体群</h4>
+<p>正 <span class="math inline">\(n\)</span> 边形的对称性群被称作二面体群，记作 <span class="math inline">\(D_n(n\ge 3)\)</span>。显然，<span class="math inline">\(D_n=\langle \sigma,\tau\rangle\)</span>，其中 <span class="math inline">\(\sigma\)</span> 是将正 <span class="math inline">\(n\)</span> 边形旋转 <span class="math inline">\(\frac{2\pi}{n}\)</span> 的操作，<span class="math inline">\(\tau\)</span> 为将正 <span class="math inline">\(n\)</span> 边形沿一条对称轴做反射的操作。显然，有如下性质：</p>
+<p><span class="math inline">\(\tau^2=\sigma^n=e\)</span>（定理 1.2.3.1）</p>
+<p><span class="math inline">\(\tau^{-1}=\tau\)</span>（定理 1.2.3.2）</p>
+<p><span class="math inline">\(\tau\sigma\tau=\sigma^{-1}\)</span>（定理 1.2.3.3）</p>
+<p><span class="math inline">\(\forall i,j\in[1,n]\cap\N:i\neq j\Rarr \sigma^i\neq \sigma^j\)</span>（定理 1.2.3.4）（即 <span class="math inline">\(\sigma^i(i\in[1,n]\cap\N)\)</span> 两两互不相同）</p>
+<p><span class="math inline">\(\sigma^{n-1}=\sigma^{-1}\)</span>（定理 1.2.3.5）</p>
+<p>由于我们知道 <span class="math inline">\(\sigma\tau=e\sigma\tau=(\tau^{-1}\tau)\sigma\tau=\tau^{-1}(\tau\sigma\tau)=\tau^{-1}\sigma^{-1}\)</span>（定理 1.2.3.3）<span class="math inline">\(=\tau\sigma^{-1}\)</span>（定理 1.2.3.2）<span class="math inline">\(=\tau\sigma^{n-1}\)</span>（定理 1.2.3.5）。又 <span class="math inline">\(\sigma^{n-1}\neq\sigma\)</span>（定理 1.2.3.4），所以 <span class="math inline">\(\tau\sigma^{n-1}\neq\tau\sigma\)</span>，所以 <span class="math inline">\(\sigma\tau\neq\tau\sigma\)</span>，所以 <span class="math inline">\(D_n\)</span> 不是 Abel 群。</p>
+<h4 id="群元素的阶">群元素的阶</h4>
+<p>若 <span class="math inline">\(g\in G,n\in \N^+\)</span> 满足 <span class="math inline">\(g^n=e\)</span> 且 <span class="math inline">\(\forall i \in [1,n-1]\cap\N:g^i\neq e\)</span>，那么就称 <span class="math inline">\(n\)</span> 为 <span class="math inline">\(g\)</span> 的阶，记作 <span class="math inline">\(|g|=n\)</span>。若 <span class="math inline">\(\forall n\in\N^+:g^n\neq e\)</span>，则称 <span class="math inline">\(g\)</span> 为无穷阶元素，记作 <span class="math inline">\(|g|=\infin\)</span>。容易推得：</p>
+<p><span class="math inline">\(g^{-1}=g^{|g|-1}(|g|\neq\infin)\)</span>（定理 1.2.4.1）</p>
+<p><span class="math inline">\(\forall i,j\in[1,+|g|]\cap\N:i\neq j\Rarr g^i\neq g^j\)</span>（定理 1.2.4.2）（即在该范围内 <span class="math inline">\(g^i\)</span> 互不相同）</p>
+<p><span class="math inline">\(|g|=n\in\Z\Rarr\forall t,r\in\Z:g^{tn+r}=g^r\)</span>（定理 1.2.4.3）（即幂对阶取余后相同）</p>
+<p><span class="math inline">\(g^k=e\iff n\mid k(n=|g|)\)</span>（定理 1.2.4.4）</p>
+<p>证明如下：</p>
+<p><span class="math inline">\(g^{-1}=g^{|g|-1}(|g|\neq\infin)\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+<span class="math inline">\(g^{|g|-1}g=g^{|g|}=e\)</span>（阶的定义）<span class="math inline">\(\Rarr g^{|g|-1}gg^{-1}=eg^{-1}\Rarr g^{|g|-1}=g^{-1}\)</span><br>
+Q.E.D.</p>
+<hr>
+<p><span class="math inline">\(\forall i,j\in[1,+|g|]\cap\N:i\neq j\Rarr g^i\neq g^j\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+对于 <span class="math inline">\(i,j\in[1,+|g|]\cap\N\)</span> 且 <span class="math inline">\(i\neq j\)</span><br>
+假设 <span class="math inline">\(g^i=g^j\)</span><br>
+不妨设 <span class="math inline">\(i&gt;j\)</span><br>
+则 <span class="math inline">\(g^ig^{-j}=g^jg^{-j}=e\Rarr g^{i-j}=e\)</span>（乘幂化加）<br>
+又 <span class="math inline">\(i-j\in\N^+\)</span><br>
+所以 <span class="math inline">\(i-j\ge |g|\)</span>（阶的定义）<br>
+但 <span class="math inline">\(i\le |g|,j&gt;0\Rarr i-j&lt;|g|\)</span>，矛盾<br>
+故假设不成立<br>
+故 <span class="math inline">\(g^i\neq g^j\)</span><br>
+Q.E.D.</p>
+<p>注意到我们在证明中没有对 <span class="math inline">\(|g|\)</span> 进行任何运算，仅利用了关于 <span class="math inline">\(|g|\)</span> 的偏序关系，所以此处 <span class="math inline">\(|g|\)</span> 并不要求是正整数，也可以是无穷</p>
+<hr>
+<p><span class="math inline">\(|g|=n\in\Z\Rarr\forall t,r\in\Z:g^{tn+r}=g^r\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+<span class="math inline">\(g^{tn+r}=g^{tn}g^r\)</span>（乘幂化加）<span class="math inline">\(=g^{nt}g^r=(g^n)^tg^r\)</span>（幂幂化乘）<span class="math inline">\(=e^tg^r\)</span>（阶的定义）<span class="math inline">\(=(g^0)^tg^r\)</span>（幂的定义）<span class="math inline">\(=g^{0t}g^r\)</span>（幂幂化乘）<span class="math inline">\(=g^0g^r=eg^r\)</span>（幂的定义）<span class="math inline">\(=g^r\)</span>（单位元定义）<br>
+Q.E.D.</p>
+<p>不难发现在定理 1.2.4.3 的证明中我们实际上证明了：</p>
+<p><span class="math inline">\(\forall n\in\Z:e^n=e\)</span>（单位元幂等）</p>
+<hr>
+<p><span class="math inline">\(g^k=e\iff n\mid k(n=|g|)\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+<span class="math inline">\(1.n\mid k\Rarr\exists d\in\Z:k=nd\Rarr g^k=g^{nd}=(g^n)^d\)</span>（幂幂化乘）<span class="math inline">\(=e^d\)</span>（阶的定义）<span class="math inline">\(=e\)</span>（单位元幂等）<br>
+<span class="math inline">\(2.g^k=e\)</span><br>
+假设 <span class="math inline">\(n\nmid k\)</span>，则可设 <span class="math inline">\(k=dn+l(d\in\Z,l\in[1,n-1]\cap\N)\)</span><br>
+即有 <span class="math inline">\(g^{dn+l}=e\Rarr g^{nd}g^l=e\)</span>（乘幂化加）<span class="math inline">\(\Rarr (g^n)^dg^l=e\)</span>（幂幂化乘）<span class="math inline">\(\Rarr e^dg^l=e\)</span>（阶的定义）<span class="math inline">\(\Rarr eg^l=e\)</span>（单位元幂等）<span class="math inline">\(\Rarr g^l=e\)</span>（单位元定义）<br>
+但是 <span class="math inline">\(\forall i \in [1,n-1]\cap\N:g^i\neq e\)</span>（阶的定义）与 <span class="math inline">\(l\in[1,n-1]\cap\N:g^l=e\)</span> 矛盾<br>
+所以假设不成立<br>
+所以 <span class="math inline">\(n\mid k\)</span><br>
+综上，<span class="math inline">\(g^k=e\iff n\mid k(n=|g|)\)</span><br>
+Q.E.D.</p>
+<p>那么我们可以运用该定义重新描述定理 1.2.3.1、定理 1.2.3.4。即 <span class="math inline">\(|\sigma|=n,|\tau|=2\)</span>。</p>
+<p>对于群元素的阶的详细展开，将在子群部分进行。</p>
+<hr>
+<h4 id="循环群">循环群</h4>
+<p>若 <span class="math inline">\(\exists a\in G:G=\langle a\rangle\)</span>，则称 <span class="math inline">\(G\)</span> 为循环群。显然，<span class="math inline">\(\Z_m\)</span>（模 <span class="math inline">\(m\)</span> 剩余的加法群）、<span class="math inline">\(\Z\)</span>（整数加法群）、<span class="math inline">\(U_n\)</span> 都是循环群。</p>
+<p>由生成元的定义易知：<span class="math inline">\(\forall g\in G=\langle a\rangle:\exists x\in\Z:a^x=g\)</span>。</p>
+<p>如果 <span class="math inline">\(G=\langle a\rangle\)</span>，则必然有 <span class="math inline">\(|G|=|a|\)</span>。形式化的：</p>
+<p><span class="math inline">\(G=\langle a\rangle\Rarr |G|=|a|\)</span>（定理 1.2.5.1）</p>
+<p><span class="math inline">\(G=\langle a\rangle\Rarr |G|=|a|\)</span><br>
+<span class="math inline">\(\text{Proof:}\)</span><br>
+分类讨论<br>
+若 <span class="math inline">\(|G|=\infin\)</span><br>
+假设 <span class="math inline">\(|a|\neq\infin\)</span><br>
+则可设 <span class="math inline">\(|a|=n(n\in\N^+)\)</span><br>
+则有 <span class="math inline">\(a^n=e\)</span>（阶的定义）<br>
+又 <span class="math inline">\(G=\langle a\rangle\Rarr G=\{a^k:k\in\Z\}\)</span>（生成元定义）<br>
+令 <span class="math inline">\(S:=\{a^k:k\in[1,n]\cap\N\}\)</span>，则 <span class="math inline">\(|S|=n\)</span>（定理 1.2.4.2）<br>
+<span class="math inline">\(\forall a^k\in G:\)</span> 设 <span class="math inline">\(k=dn+l(d\in\Z,l\in[1,n]\cap\N)\)</span>，则 <span class="math inline">\(a^k=a^{dn+l}=a^{dn}a^l=(a^n)^da^l=e^da^l=ea^l=a^l\)</span><br>
+又 <span class="math inline">\(l\in[1,n]\cap\N\)</span>，所以 <span class="math inline">\(a^l\in S\Rarr a^k\in S\)</span><br>
+所以就是 <span class="math inline">\(\forall g\in G:g\in S\)</span><br>
+可推得 <span class="math inline">\(G\subseteq S\Rarr|G|\le|S|\)</span><br>
+然而 <span class="math inline">\(G\)</span> 的势是无穷大，<span class="math inline">\(S\)</span> 的势是一个正整数，显然不可能<br>
+所以假设不成立<br>
+所以 <span class="math inline">\(|a|=\infin\)</span></p>
+<p>若 <span class="math inline">\(|G|\in\N\)</span><br>
+假设 <span class="math inline">\(|a|=\infin\)</span><br>
+则 <span class="math inline">\(\forall i,j\in[1,+\infin]\cap\N=\N^+:i\neq j\Rarr g^i\neq g^j\)</span>（定理 1.2.4.2）<br>
+又 <span class="math inline">\(G=\langle a\rangle=\{a^k:k\in\Z\}\)</span><br>
+则 <span class="math inline">\(|G|=|\{a^k:k\in\Z\}|=\infin\)</span>，矛盾，故假设不成立<br>
+所以 <span class="math inline">\(|a|\neq\infin\)</span><br>
+故可设 <span class="math inline">\(|a|=n\in\N^+\)</span><br>
+令 <span class="math inline">\(S:=\{a^k:k\in[1,n]\cap\N\}\)</span>，则 <span class="math inline">\(|S|=n\)</span>（定理 1.2.4.2）<br>
+<span class="math inline">\(\forall a^k\in G:\)</span> 设 <span class="math inline">\(k=dn+l(d\in\Z,l\in[1,n]\cap\N)\)</span>，则 <span class="math inline">\(a^k=a^{dn+l}=a^{dn}a^l=(a^n)^da^l=e^da^l=ea^l=a^l\)</span><br>
+又 <span class="math inline">\(l\in[1,n]\cap\N\)</span>，所以 <span class="math inline">\(a^l\in S\Rarr a^k\in S\)</span><br>
+所以就是 <span class="math inline">\(\forall g\in G:g\in S\)</span><br>
+可推得 <span class="math inline">\(G\subseteq S\)</span><br>
+又 <span class="math inline">\(S=\{a^k:k\in[1,n]\cap\N\}\)</span><br>
+<span class="math inline">\(G=\{a^k:k\in\Z\}\)</span><br>
+所以 <span class="math inline">\(S\subseteq G\)</span><br>
+所以 <span class="math inline">\(S=G\)</span><br>
+所以 <span class="math inline">\(|S|=|G|\Rarr|G|=n\Rarr|G|=|a|\)</span></p>
+<p>综上，<span class="math inline">\(G=\langle a\rangle\Rarr |G|=|a|\)</span><br>
+Q.E.D.</p>
+<p>其实这是充分必要条件，但暂时不予证明</p>
+<p>从上述的证明中，我们可以看出<strong>反证法</strong>在抽象代数（事实上，几乎所有数学）中有着重要地位。反证法的核心原理是利用 <span class="math inline">\(\Rarr\)</span> 的真值表：有且只有伪命题可以推出任意命题，无论命题真伪。所以我们可以通过这一点证伪原命题的逆否命题来证明原命题。需要注意的是取逆否命题时 <span class="math inline">\(\exists\)</span> 和 <span class="math inline">\(\forall\)</span> 需要互换。虽然这很显然，但经常被忽略。</p>
+<hr>
+<h4 id="置换群与变换群">置换群与变换群</h4>
+<p>置换群与变换群是所有群中最为重要的群，它们代表的是群这一结构的抽象的本质，这一本质将在群作用相关章节中的 Cayley 定理中得到揭示。</p>
+<p>如果我们要讨论置换群与变换群，那么我们就要先讨论它们中的元素——置换与变换。实际上，置换与变换几乎是没有区别的。</p>
+<p>置换：</p>
+<p><span class="math inline">\(n\)</span> 元置换被定义为一个 <span class="math inline">\(A\to A\)</span> 的双射，其中 <span class="math inline">\(A\)</span> 为 <span class="math inline">\(1\sim n\)</span> 的排列（即 <span class="math inline">\([1,n]\cap\N\)</span>）。一个置换 <span class="math inline">\(\sigma\)</span> 通常可以记作如下形式：<span class="math inline">\(\begin{pmatrix}1 &amp; 2 &amp; 3&amp;\cdots&amp;n \\
+\sigma(1)&amp;\sigma(2)&amp;\sigma(3)&amp;\cdots&amp;\sigma(n)\end{pmatrix}\)</span>。</p>
+<p>置换的乘法被定义为映射的乘法。即对于置换 <span class="math inline">\(\sigma\)</span> 和 <span class="math inline">\(\tau\)</span>，有 <span class="math inline">\(\sigma\tau:A\to A,i\mapsto \sigma(\tau(i))\)</span>。</p>
+<p>显然，<span class="math inline">\(n\)</span> 元置换与 <span class="math inline">\(n\)</span> 元置换的乘积还是一个 <span class="math inline">\(n\)</span> 元置换。证明如下：</p>
+<p><span class="math inline">\(\text{Proof:}\)</span><br>
+即证 <span class="math inline">\(\sigma\tau\)</span> 是 <span class="math inline">\(A\to A\)</span> 的双射<br>
+又 <span class="math inline">\(\sigma\tau:A\to A,i\mapsto\sigma(\tau(i))\)</span><br>
+因为 <span class="math inline">\(\sigma,\tau\)</span> 都是 <span class="math inline">\(A\to A\)</span> 的映射<br>
+所以 <span class="math inline">\(\sigma\tau\)</span> 是 <span class="math inline">\(A\to A\)</span> 的映射<br>
+假设 <span class="math inline">\(\sigma\tau(a)=\sigma\tau(b)\)</span><br>
+则由定义有 <span class="math inline">\(\sigma(\tau(a))=\sigma(\tau(b))\)</span><br>
+所以 <span class="math inline">\(\tau(a)=\tau(b)\)</span>（<span class="math inline">\(\sigma\)</span> 是双射）<br>
+所以 <span class="math inline">\(a=b\)</span>（<span class="math inline">\(\tau\)</span> 是双射）<br>
+所以 <span class="math inline">\(\sigma\tau\)</span> 是单射<br>
+对于 <span class="math inline">\(a\in A\)</span><br>
+由于 <span class="math inline">\(\sigma\)</span> 是双射，所以一定 <span class="math inline">\(\exists b\in A:\sigma(b)=a\)</span><br>
+同时 <span class="math inline">\(\tau\)</span> 也是双射，所以一定 <span class="math inline">\(\exists c\in A:\tau(c)=b\)</span><br>
+即 <span class="math inline">\(\exists c\in A:\sigma(\tau(c))=a\)</span><br>
+即 <span class="math inline">\(\forall a\in A:\exists c\in A:\sigma\tau(c)=a\)</span><br>
+所以 <span class="math inline">\(\sigma\tau\)</span> 是满射<br>
+所以 <span class="math inline">\(\sigma\tau\)</span> 是双射<br>
+Q.E.D.</p>
+<p>事实上，<span class="math inline">\(A\to B\)</span> 的双射和 <span class="math inline">\(C\to A\)</span> 之间做映射乘法总是会得到 <span class="math inline">\(C\to B\)</span> 的双射（使用类似方法自行证明）。这里这个是很显然的，主要是为了带读者先熟悉证明一个映射是双射的证明流程。这种证明流程在后面的内容中非常常见。</p>
+<p>所以我们证明了 <span class="math inline">\(n\)</span> 元置换的乘法的封闭性，其结合律也不难证明。显然置换的单位元 <span class="math inline">\(e\)</span> 就是 <span class="math inline">\(e:A\to A,a\mapsto a\)</span>，而一个置换的逆元就是它的逆映射。因为置换是双射，这种逆映射是必然存在的。</p>
+<p>如上，我们证明了所有 <span class="math inline">\(n\)</span> 元置换关于置换乘法构成了一个群，我们将其记作 <span class="math inline">\(S_n\)</span>，称其为 <span class="math inline">\(n\)</span> 元对称群。这种群是人类（Galois）最早研究的群之一。</p>
+<p>并不是非要所有 <span class="math inline">\(n\)</span> 元置换才能关于置换乘法构成群。我们把所有一个 <span class="math inline">\(n\)</span> 元置换的集合关于置换乘法构成的群都称为置换群。</p>
+      </div>
+      <section class="related">
+        <strong class="related-heading">关联文章</strong>
+        <div class="related-links">
+          <a href="../group-theory-segtree-matmul/index.html"><span class="rel-title">群论，线段树，与广义矩阵乘法</span><span class="rel-label">群论与环论基础</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      window.__techMathDone = false;
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var themeMeta = document.getElementById("themeMeta");
+      var btn = document.getElementById("themeToggleBtn");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+        } else {
+          root.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+        }
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+
+      var KATEX_MACROS = {
+        "\\Complex": "\\mathbb{C}",
+        "\\Rarr": "\\Rightarrow",
+        "\\infin": "\\infty",
+        "\\reals": "\\mathbb{R}",
+        "\\N": "\\mathbb{N}",
+        "\\Z": "\\mathbb{Z}",
+        "\\R": "\\mathbb{R}",
+        "\\Q": "\\mathbb{Q}",
+        "\\C": "\\mathbb{C}"
+      };
+
+      function stripMathDelimiters(raw) {
+        var s = raw.trim();
+        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
+        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
+        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
+        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
+        return s;
+      }
+
+      function enhanceCodeBlocks(container) {
+        var pres = container.querySelectorAll("pre");
+        pres.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
+          var code = pre.querySelector("code");
+          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
+            try { window.hljs.highlightElement(code); } catch (e) {}
+          }
+          var lang = "code";
+          if (code && code.className) {
+            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
+            if (m) lang = m[1].toLowerCase();
+          }
+          var wrapper = document.createElement("div");
+          wrapper.className = "code-block";
+          var header = document.createElement("div");
+          header.className = "code-header";
+          var label = document.createElement("span");
+          label.textContent = lang;
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-code-btn";
+          copyBtn.textContent = "复制代码";
+          copyBtn.addEventListener("click", function () {
+            var text = code ? code.textContent : pre.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                copyBtn.textContent = "已复制";
+                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
+              }).catch(function () {});
+            }
+          });
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function renderMath(container) {
+        if (window.katex && typeof window.katex.render === "function") {
+          var nodes = container.querySelectorAll(".math.inline, .math.display");
+          nodes.forEach(function (el) {
+            var tex = stripMathDelimiters(el.textContent || "");
+            if (!tex) return;
+            var displayMode = el.classList.contains("display");
+            window.katex.render(tex, el, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: "ignore",
+              macros: KATEX_MACROS
+            });
+          });
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+            throwOnError: false,
+            strict: "ignore",
+            macros: KATEX_MACROS
+          });
+        }
+      }
+
+      function runEnhancements() {
+        var container = document.getElementById("postContent");
+        if (container) {
+          renderMath(container);
+          enhanceCodeBlocks(container);
+        }
+        window.__techMathDone = true;
+      }
+
+      if (document.readyState === "complete") {
+        runEnhancements();
+      } else {
+        window.addEventListener("load", runEnhancements);
+      }
+    })();
+  </script>
+</body>
+</html>

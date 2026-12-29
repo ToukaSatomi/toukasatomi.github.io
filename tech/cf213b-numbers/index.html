@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
+  <title>题解：CF213B Numbers | TM_Sharweek</title>
+  <meta name="post-title" content="题解：CF213B Numbers" />
+  <meta name="description" content="使用组合数与计数类 DP 统计满足各数位出现次数下界限制的合法整数个数。" />
+  <meta name="post-date" content="2024-12-25" />
+  <meta name="post-tags" content="动态规划,计数类DP,组合数学,题解" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("tm_tech_theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          var meta = document.getElementById("themeMeta");
+          if (meta) meta.setAttribute("content", "#14151a");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --border-strong: #c5d0e0;
+      --text: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --code-bg: #f1f4f9;
+      --code-header-bg: #e7ecf4;
+      --quote-bg: rgba(91, 91, 214, 0.05);
+      --hljs-comment: #6a737d;
+      --hljs-keyword: #cf222e;
+      --hljs-string: #0a3069;
+      --hljs-number: #0550ae;
+      --hljs-title: #8250df;
+      --hljs-type: #953800;
+      --hljs-meta: #116329;
+      --hljs-operator: #24292f;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --border-strong: #3a3f52;
+      --text: #eceef5;
+      --text-secondary: #c2c8da;
+      --text-muted: #848ba3;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.15);
+      --code-bg: #12141a;
+      --code-header-bg: #1e212b;
+      --quote-bg: rgba(139, 124, 246, 0.09);
+      --hljs-comment: #7f879e;
+      --hljs-keyword: #ff7b72;
+      --hljs-string: #a5d6ff;
+      --hljs-number: #79c0ff;
+      --hljs-title: #d2a8ff;
+      --hljs-type: #ffa657;
+      --hljs-meta: #7ee787;
+      --hljs-operator: #c9d1d9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.78;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 52px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .topbar a:hover, .theme-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 38px 44px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    @media (max-width: 680px) {
+      main { margin: 18px auto 52px; padding: 0 12px; }
+      article { padding: 24px 18px; border-radius: 12px; }
+      .topbar { padding: 0 12px; }
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .group-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+    .source-link {
+      margin-left: auto;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8rem;
+      border-bottom: 1px dashed var(--border-strong);
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    h1 {
+      margin: 0 0 22px;
+      font-size: 1.88rem;
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .post-content {
+      font-size: 0.99rem;
+      color: var(--text-secondary);
+      word-break: break-word;
+    }
+    .post-content h2 {
+      margin: 34px 0 12px;
+      font-size: 1.35rem;
+      line-height: 1.38;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 7px;
+    }
+    .post-content h3 {
+      margin: 26px 0 10px;
+      font-size: 1.14rem;
+      line-height: 1.42;
+      color: var(--text);
+    }
+    .post-content h4, .post-content h5, .post-content h6 {
+      margin: 20px 0 8px;
+      font-size: 1.02rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .post-content p { margin: 0 0 14px; }
+    .post-content ul, .post-content ol {
+      margin: 0 0 16px;
+      padding-left: 24px;
+    }
+    .post-content li { margin-bottom: 7px; }
+    .post-content li > p { margin-bottom: 8px; }
+    .post-content strong { color: var(--text); font-weight: 700; }
+    .post-content s, .post-content del { color: var(--text-muted); }
+    .post-content hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .post-content a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.14s ease;
+    }
+    .post-content a:hover { border-bottom-color: var(--accent); }
+    .post-content blockquote {
+      margin: 16px 0 18px;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      background: var(--accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--text);
+    }
+    .post-content blockquote p:last-child { margin-bottom: 0; }
+    .post-content img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 18px auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .post-content .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .post-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .post-content th, .post-content td {
+      padding: 9px 13px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .post-content tr:last-child td { border-bottom: none; }
+    .post-content th {
+      background: var(--code-bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .post-content code {
+      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+      font-size: 0.87em;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    .code-block {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      overflow: hidden;
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--code-header-bg);
+      border-bottom: 1px solid var(--border);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .copy-code-btn {
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.73rem;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .copy-code-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .post-content pre {
+      margin: 0;
+      padding: 15px 16px;
+      overflow-x: auto;
+      line-height: 1.58;
+      font-size: 0.86rem;
+      background: var(--code-bg);
+    }
+    .code-block > pre { border: none; border-radius: 0; }
+    .post-content > pre {
+      margin: 16px 0 20px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .post-content pre code {
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      font-size: inherit;
+      color: var(--text);
+    }
+    /* Highlight.js token mapping synced with light/dark theme variables */
+    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
+    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
+    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
+    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
+    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
+    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
+    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
+    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
+
+    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
+    .post-content .math.display, .post-content .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      margin: 14px 0;
+    }
+    .post-content .katex {
+      font-size: 1.04em;
+      color: var(--text);
+    }
+    .post-content .katex-display > .katex { font-size: 1.06em; }
+
+    .related {
+      margin-top: 38px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .related-heading {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .related-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .related-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.85rem;
+      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+    }
+    .related-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rel-label {
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2024-12-25</span>
+        <span class="group-pill"><span class="group-dot"></span>题解</span>
+        <span class="tag">动态规划</span>
+        <span class="tag">计数类DP</span>
+        <span class="tag">组合数学</span>
+        <span class="tag">题解</span>
+        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18631650" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+      </div>
+      <h1>题解：CF213B Numbers</h1>
+      <div class="post-content" id="postContent">
+<h3 id="题意简述">题意简述</h3>
+<p>给出一个数字 <span class="math inline">\(n\)</span> 和 <span class="math inline">\(10\)</span> 条限制 <span class="math inline">\(a_0,a_1,a_2,\cdots,a_9\)</span>。求出有多少个数 <span class="math inline">\(x\)</span> 满足：</p>
+<ul>
+<li><span class="math inline">\(x&lt;10^n\)</span>。</li>
+<li><span class="math inline">\(\forall i\in[0,9]\cap\N\)</span>，<span class="math inline">\(x\)</span> 中数位 <span class="math inline">\(i\)</span> 的出现次数 <span class="math inline">\(\ge a_i\)</span>。</li>
+</ul>
+<h3 id="思路分析">思路分析</h3>
+<p>看到奇怪数数题就可以考虑 dp 了。</p>
+<p>首先我们有一个比较显然的 dp 状态设计。即用 <span class="math inline">\(f_{i,b_0,b_1,b_2,\cdots,b_9}\)</span> 表示考虑这个数前 <span class="math inline">\(i\)</span> 位，出现数位 <span class="math inline">\(j\)</span> 的次数为 <span class="math inline">\(b_j\)</span> 的方案数。如此设计状态，状态转移方程为 <span class="math inline">\(f_{i,b_0,b_1,b_2,\cdots,b_9}=\sum_{j=0}^9f_{i,b_0,b_1,b_2,\cdots,b_j-1,\cdots,b_9}\)</span>。这个状态设计下的转移方程是非常复杂的，并且计算的复杂度也相当高，根本不可能通过此题。</p>
+<p>然后我们可以稍微优化一下这个状态设计：用 <span class="math inline">\(f_{i,b_0,b_1,b_2,\cdots,a_j,\cdots,b_9}\)</span> 表示已经满足了数位 <span class="math inline">\(j\)</span> 的状态，删掉 <span class="math inline">\(b_9\)</span> 因为显然它就是 <span class="math inline">\(i-\sum_{i=0}^8b_i\)</span> 等。但一系列优化后，时间复杂度仍然无法接受。必须要设计新的状态。</p>
+<p>我们可以考虑这样一个状态：<span class="math inline">\(f_{i,S}\)</span> 表示考虑前 <span class="math inline">\(i\)</span> 位，<span class="math inline">\(S\)</span> 内的数位限制已经满足的情况。怎么让一个数位限制 <span class="math inline">\(a_j\)</span> 一次就满足呢？直接加入不少于 <span class="math inline">\(a_j\)</span> 个 <span class="math inline">\(j\)</span> 不就行了！但是这样会有一个问题，如果我们在一个已经满足了数位限制 <span class="math inline">\(a_j\)</span> 的状态中再插入若干个 <span class="math inline">\(j\)</span>，那么很有可能会统计到重复的情况。例如，状态 <span class="math inline">\(f_{i,S_1}\)</span> 是在 <span class="math inline">\(f_{i-k_1,S_2}\)</span> 的基础上插入 <span class="math inline">\(k_1\)</span> 个 <span class="math inline">\(j\)</span> 得到的，那么 <span class="math inline">\(f_{i+k_2,S_1}\)</span> 就会算一遍 <span class="math inline">\(f_{i,S_1}\)</span> 中插入 <span class="math inline">\(k_2\)</span> 个 <span class="math inline">\(j\)</span> 的答案，再算一遍 <span class="math inline">\(f_{i-k_1,S_2}\)</span> 中插入 <span class="math inline">\(k_1+k_2\)</span> 个 <span class="math inline">\(j\)</span> 的答案，而这两种情况实际上是相同的，被重复计算了。为了避免这种情况出现，我们再次修改状态的定义，用 <span class="math inline">\(f_{i,S}\)</span> 表示考虑前 <span class="math inline">\(i\)</span> 位，<span class="math inline">\(S\)</span> 内的数位限制已经满足且<strong>以前没添加不在 <span class="math inline">\(S\)</span> 内的数位，以后不再添加 <span class="math inline">\(S\)</span> 内的数位</strong>的情况。当我们在一个长度为 <span class="math inline">\(i\)</span> 的数中插入 <span class="math inline">\(k\)</span> 个数 <span class="math inline">\(j\)</span> 时，就是要在新形成的长度为 <span class="math inline">\(i+k\)</span> 的数中选择 <span class="math inline">\(k\)</span> 个作为 <span class="math inline">\(j\)</span>，剩下的位数和原来的数对应。那么就有 <span class="math inline">\(\binom{i+k}{k}\)</span> 种选择方法。需要注意的是，<span class="math inline">\(0\)</span> 是不能放在首位的。所以当 <span class="math inline">\(j=0\)</span> 时，方案数应该是 <span class="math inline">\(\binom{i+k-1}{k}\)</span>。所以转移方程如下：</p>
+<p></p><div class="math display">\[f_{i,S}=\sum_{j\in S \land j\notin S}\sum_{k=0}^{i-a_j}(f_{k,S/\{j\}}\times\binom{i}{i-k})+[0\in S]\times\sum_{k=1}^{i-a_0}(f_{k,S/\{0\}}\times\binom{i-1}{i-k})
+\]</div><p></p><p>边界状态为 <span class="math inline">\(f_{0,\varnothing}=1\)</span>。</p>
+<p>但是如果读者进行了认真的思考的话，会发现这种做法是<strong>错误</strong>的（当然也有可能是在写完代码测试完样例后）。因为重复计数的问题仍然没有解决。先满足限制 <span class="math inline">\(a_i\)</span> 再满足限制 <span class="math inline">\(a_j\)</span> 的情况与先满足 <span class="math inline">\(a_j\)</span> 再满足 <span class="math inline">\(a_i\)</span> 的情况中显然会有一些重复的方案，而转移方程不会考虑这些重复的方案。并且经过一段时间的思考后，我们发现容斥也难以处理这个问题。于是我们不得不再次更换思路。</p>
+<p>注意上次我们的思路之所以错误，是因为满足 <span class="math inline">\(a_i\)</span> 限制与满足 <span class="math inline">\(a_j\)</span> 限制的先后会导致方案被重复计算。如何避免这个重复计算呢？容易想到给限制的满足规定一个严格的先后顺序可以规避掉这个问题。但这样会不会导致部分方案漏记呢？其实是不会的。因为我们每次转移是在原来的数上插入 <span class="math inline">\(k\)</span> 个 <span class="math inline">\(j\)</span>，先插入和后插入显然是没有什么区别的。所以我们可以要求限制的满足必须符合某个顺序。如果从 <span class="math inline">\(0\)</span> 往大逐个满足，会发现最开始加入的就是 <span class="math inline">\(0\)</span>，没有前导零这个限制完成起来非常麻烦。所以我们选择从 <span class="math inline">\(9\)</span> 往小逐个满足（当然你也可以自己选择一个你喜欢的不先满足 <span class="math inline">\(0\)</span> 的顺序）。基于上述思路，我们如此设计状态：<span class="math inline">\(f_{i,j}\)</span> 表示考虑到前 <span class="math inline">\(i\)</span> 位数，已经满足了 <span class="math inline">\(a_j\)</span> 至 <span class="math inline">\(a_9\)</span>，此后不会再添加数位 <span class="math inline">\(j\)</span> 至 <span class="math inline">\(9\)</span>，没有添加 <span class="math inline">\(0\)</span> 至 <span class="math inline">\(j-1\)</span> 的方案数，并用 <span class="math inline">\(f_{i,10}\)</span> 表示什么都没有加入或满足的方案数。在上一种做法中，我们已经很详尽地讨论了转移需要用到的组合数，现在可以直接用了。转移方程为：<span class="math inline">\(f_{i,j}=\sum_{k=0}^{i-a_j}f_{k,j+1}\times\binom{i}{i-k}(j\neq 0),f_{i,0}=\sum_{k=0}^{i-a_0}f_{k,1}\times\binom{i-1}{i-k}\)</span>。边界条件为 <span class="math inline">\(f_{0,10}=1\)</span>。答案为 <span class="math inline">\(\sum_{i=1}^nf_{i,0}\)</span>。时间复杂度为 <span class="math inline">\(\Theta(|\Sigma|n^2)\)</span>，其中 <span class="math inline">\(|\Sigma|=10\)</span>，可以通过。</p>
+<p>需要注意一些细节：<span class="math inline">\(f_{i,j}\)</span> 可能从 <span class="math inline">\(f_{i,j+1}\)</span> 转移（当且仅当 <span class="math inline">\(a_j=0\)</span> 时出现这种情况），所以第二维需要从大到小计算。</p>
+<h3 id="代码">代码</h3>
+<p>以下是我的 C++ 代码</p>
+<pre><code class="language-cpp">/*********************************************************************
+    程序名:
+    版权:
+    作者: TM_Sharweek
+    日期: 2024-12-22 13:51
+    说明:恭喜《戏游九州》打破中术最速传说记录！
+*********************************************************************/
+#include &lt;bits/stdc++.h&gt;
+
+#define p_b push_back
+#define m_p make_pair
+#define sec second
+#define fst first
+#define p_q priority_queue
+#define u_m unordered_map
+
+using namespace std;
+
+using ll = long long;
+using ull = unsigned long long;
+using i128 = __int114514;
+
+const int N = 150;
+const ll P = 998244353;//1e9+7
+
+ll f[N][15];
+ll c[N][N];
+int a[15];
+
+long long main() {
+	freopen("cf213b.in","r",stdin);
+	freopen("cf213b.out","w",stdout);
+	ios::sync_with_stdio(0);
+	cin.tie(0);
+	cout.tie(0);
+	c[0][0] = 1;
+	int n;
+	cin &gt;&gt; n;
+	for (int i = 0; i &lt; 10; i++) {
+		cin &gt;&gt; a[i];
+	}
+	for (int i = 1; i &lt;= n; i++) {
+		c[0][i] = 1;
+		for (int j = 1; j &lt;= i; j++) {
+			c[j][i] = (c[j - 1][i - 1] + c[j][i - 1]) % P;
+		}
+	}
+	f[0][10] = 1;
+	for (int i = 0; i &lt;= n; i++) {
+		for (int j = 9; j &gt;= 1; j--) {
+			for (int k = 0; k &lt;= i-a[j]; k++) {
+				f[i][j] = (f[i][j] + f[k][j + 1] * c[i-k][i] % P) % P;
+			}
+		}
+		for (int k = 0; k &lt;= i-a[0]; k++) {
+			f[i][0] = (f[i][0] + f[k][1] * c[i-k][i - 1] % P) % P;
+		}
+	}
+	ll ans = 0;
+	for (int i = 1; i &lt;= n; i++) {
+		ans = (ans + f[i][0]) % P;
+	}
+	cout &lt;&lt; ans &lt;&lt; endl;
+
+	return 1007120412;
+}
+
+</code></pre>
+      </div>
+      <section class="related">
+        <strong class="related-heading">关联文章</strong>
+        <div class="related-links">
+          <a href="../reflection-inclusion-exclusion-dp/index.html"><span class="rel-title">反射容斥优化 DP 简介</span><span class="rel-label">组合计数 DP</span></a>
+          <a href="../abc036d-nurie/index.html"><span class="rel-title">题解：AT_abc036_d [ABC036D] 塗り絵</span><span class="rel-label">计数类 DP</span></a>
+        </div>
+      </section>
+    </article>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script>
+    (function () {
+      window.__techMathDone = false;
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var themeMeta = document.getElementById("themeMeta");
+      var btn = document.getElementById("themeToggleBtn");
+
+      function applyTheme(theme) {
+        if (theme === "dark") {
+          root.setAttribute("data-theme", "dark");
+          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
+        } else {
+          root.removeAttribute("data-theme");
+          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
+        }
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      applyTheme(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          applyTheme(next);
+        });
+      }
+
+      var KATEX_MACROS = {
+        "\\Complex": "\\mathbb{C}",
+        "\\Rarr": "\\Rightarrow",
+        "\\infin": "\\infty",
+        "\\reals": "\\mathbb{R}",
+        "\\N": "\\mathbb{N}",
+        "\\Z": "\\mathbb{Z}",
+        "\\R": "\\mathbb{R}",
+        "\\Q": "\\mathbb{Q}",
+        "\\C": "\\mathbb{C}"
+      };
+
+      function stripMathDelimiters(raw) {
+        var s = raw.trim();
+        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
+        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
+        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
+        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
+        return s;
+      }
+
+      function enhanceCodeBlocks(container) {
+        var pres = container.querySelectorAll("pre");
+        pres.forEach(function (pre) {
+          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
+          var code = pre.querySelector("code");
+          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
+            try { window.hljs.highlightElement(code); } catch (e) {}
+          }
+          var lang = "code";
+          if (code && code.className) {
+            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
+            if (m) lang = m[1].toLowerCase();
+          }
+          var wrapper = document.createElement("div");
+          wrapper.className = "code-block";
+          var header = document.createElement("div");
+          header.className = "code-header";
+          var label = document.createElement("span");
+          label.textContent = lang;
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-code-btn";
+          copyBtn.textContent = "复制代码";
+          copyBtn.addEventListener("click", function () {
+            var text = code ? code.textContent : pre.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                copyBtn.textContent = "已复制";
+                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
+              }).catch(function () {});
+            }
+          });
+          header.appendChild(label);
+          header.appendChild(copyBtn);
+          pre.parentNode.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function renderMath(container) {
+        if (window.katex && typeof window.katex.render === "function") {
+          var nodes = container.querySelectorAll(".math.inline, .math.display");
+          nodes.forEach(function (el) {
+            var tex = stripMathDelimiters(el.textContent || "");
+            if (!tex) return;
+            var displayMode = el.classList.contains("display");
+            window.katex.render(tex, el, {
+              displayMode: displayMode,
+              throwOnError: false,
+              strict: "ignore",
+              macros: KATEX_MACROS
+            });
+          });
+        }
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "\\[", right: "\\]", display: true },
+              { left: "$", right: "$", display: false },
+              { left: "\\(", right: "\\)", display: false }
+            ],
+            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
+            throwOnError: false,
+            strict: "ignore",
+            macros: KATEX_MACROS
+          });
+        }
+      }
+
+      function runEnhancements() {
+        var container = document.getElementById("postContent");
+        if (container) {
+          renderMath(container);
+          enhanceCodeBlocks(container);
+        }
+        window.__techMathDone = true;
+      }
+
+      if (document.readyState === "complete") {
+        runEnhancements();
+      } else {
+        window.addEventListener("load", runEnhancements);
+      }
+    })();
+  </script>
+</body>
+</html>

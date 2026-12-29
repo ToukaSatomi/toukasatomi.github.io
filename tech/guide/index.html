@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6fa" />
+  <title>如何使用 /tech 知识图谱 | TM_Sharweek</title>
+  <meta name="post-title" content="如何使用 /tech 知识图谱" />
+  <meta name="description" content="说明 tech/graph.json 的文章清单与连边配置格式，以及如何新增技术文章子页面。" />
+  <meta name="post-date" content="2026-12-29" />
+  <meta name="post-tags" content="使用指南,配置" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --border: #dce3ee;
+      --text: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #5b5bd6;
+      --accent-soft: rgba(91, 91, 214, 0.1);
+      --code-bg: #eef2f7;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #14151a;
+      --surface: #1b1d24;
+      --border: #2a2d3a;
+      --text: #eceef5;
+      --text-secondary: #a6adc2;
+      --text-muted: #767d93;
+      --accent: #8b7cf6;
+      --accent-soft: rgba(139, 124, 246, 0.16);
+      --code-bg: #232632;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.75;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      height: 50px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar a, .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .topbar a:hover, .theme-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .topbar a:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .topbar-right { display: flex; align-items: center; gap: 8px; }
+    main { max-width: 780px; margin: 36px auto 72px; padding: 0 20px; }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 40px;
+    }
+    @media (max-width: 640px) { article { padding: 24px 20px; } }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .tag {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    h1 { margin: 0 0 18px; font-size: 1.85rem; line-height: 1.3; letter-spacing: -0.02em; }
+    h2 { margin: 28px 0 10px; font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    p { margin: 0 0 14px; color: var(--text-secondary); }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; color: var(--text-secondary); }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--code-bg);
+      color: var(--text);
+    }
+    pre {
+      margin: 14px 0 18px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    pre code { padding: 0; background: none; }
+    .related {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .related-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .related-links a {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .related-links a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="../index.html">← 返回 /tech 知识图谱</a>
+    <div class="topbar-right">
+      <a href="../../index.html">主页</a>
+      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+    </div>
+  </header>
+  <main>
+    <article>
+      <div class="meta">
+        <span>2026-12-29</span>
+        <span class="tag">使用指南</span>
+        <span class="tag">配置</span>
+      </div>
+      <h1>如何使用 /tech 知识图谱</h1>
+      <p><code>/tech</code> 页面采用类似 Obsidian Graph View 的静态知识图谱结构，所有文章节点、右侧竖直列表顺序以及文章之间的连边关系，全部由 <code>tech/graph.json</code> 统一驱动。</p>
+
+      <h2>一、新增一篇文章的步骤</h2>
+      <ol>
+        <li>复制 <code>tech/template/index.html</code> 到新目录，例如 <code>tech/dp-notes/index.html</code>。</li>
+        <li>修改新页面里的 <code>&lt;title&gt;</code>、<code>&lt;meta&gt;</code> 与正文内容。</li>
+        <li>打开 <code>tech/graph.json</code>，在 <code>articles</code> 数组按你想展示的顺序追加一条记录。</li>
+        <li>在 <code>edges</code> 数组中添加与其他文章的 <code>source</code> / <code>target</code> 连边关系。</li>
+      </ol>
+
+      <h2>二、graph.json 字段说明</h2>
+      <pre><code>{
+  "groups": {
+    "algorithm": { "label": "算法", "color": "#5b5bd6" }
+  },
+  "articles": [
+    {
+      "id": "dp-notes",
+      "title": "动态规划状态压缩笔记",
+      "url": "./dp-notes/index.html",
+      "date": "2026-12-30",
+      "group": "algorithm",
+      "tags": ["DP", "位运算"],
+      "summary": "整理常见状压 DP 的转移模板与复杂度优化。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "guide",
+      "target": "dp-notes",
+      "label": "延伸阅读"
+    }
+  ]
+}</code></pre>
+      <ul>
+        <li><code>articles</code> 的数组顺序直接决定右侧竖直展示栏的排列顺序。</li>
+        <li><code>group</code> 可随时自定义新分类；未在 <code>groups</code> 中声明颜色时，图谱会自动分配稳定色板。</li>
+        <li><code>edges</code> 中的 <code>label</code> 为可选字段，鼠标悬停节点或连边时会自动显示。</li>
+      </ul>
+
+      <section class="related">
+        <strong>关联文章</strong>
+        <div class="related-links">
+          <a href="../template/index.html">技术文章子页面标准模板</a>
+          <a href="../site-architecture/index.html">本站静态架构与 R2 同源代理笔记</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script>
+    (function () {
+      var KEY = "tm_tech_theme";
+      var root = document.documentElement;
+      var btn = document.getElementById("themeToggleBtn");
+      function apply(theme) {
+        if (theme === "dark") root.setAttribute("data-theme", "dark");
+        else root.removeAttribute("data-theme");
+        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
+      }
+      var saved = "light";
+      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
+      apply(saved);
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          try { localStorage.setItem(KEY, next); } catch (e) {}
+          apply(next);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
