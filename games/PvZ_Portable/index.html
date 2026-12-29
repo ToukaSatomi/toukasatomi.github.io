@@ -1413,7 +1413,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261229a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261229c" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1516,7 +1516,7 @@
         { category: "offense", kind: "plant", name: "仙人掌", meta: "125 阳光 · 7.5s", desc: "高/低姿态均改为发射可穿透的尖刺。" },
         { category: "upgrade", kind: "plant", name: "香蒲（猫尾草）", meta: "300 阳光 · 30s", desc: "发射全屏追踪尖刺，单枚尖刺最多可连续穿透打击 3 个不同僵尸目标，冷却调整为 30s（无开局初冷）。" },
         { category: "offense", kind: "plant", name: "杨桃", meta: "225 阳光 · 7.5s", desc: "五星子弹命中僵尸时减速至低速并持续多段高频切割伤害（对处于卷心菜红光易伤期间的僵尸帧伤 +2 变为 3 点/帧），脱离僵尸未击中时自动恢复原速度。" },
-        { category: "offense", kind: "plant", name: "玉米投手", meta: "150 阳光 · 7.5s", desc: "90% 高概率直接投掷黄油定身僵尸，其余投掷大型玉米炮。" },
+        { category: "offense", kind: "plant", name: "玉米投手", meta: "150 阳光 · 7.5s · 300 炮弹", desc: "90% 高概率直接投掷黄油定身僵尸，其余投掷造成 300 范围伤害的大型玉米炮弹（与玉米加农炮 5000 核爆独立结算）。" },
         { category: "offense", kind: "plant", name: "卷心菜 & 西瓜 & 冰瓜", meta: "100 / 300 / 450 阳光 · 冰瓜冻 2s", desc: "卷心菜攻速提升（1.4s）且命中时为单格僵尸施加 3s 红色滤镜易伤 debuff（期间每次碰到任何子弹额外受到 10 点伤害，且受杨桃切割帧伤从 1 升至 3）；抛射的普通西瓜在基础 80 直伤与标准溅射基础上，对溅射范围内的每只僵尸分别额外造成其各自 (本体血量上限 + 一类防具血量上限) × 2% 伤害（不含双发直弹、冰瓜与报纸/铁门等二类防具）；冰瓜为 10s 紫卡冷却，群体冻结时间调整为 2s。" },
         { category: "upgrade", kind: "plant", name: "Wither_melon（二周目新卡）", meta: "750 阳光 · 60s · 紫卡 · 10% 黑洞秒杀", desc: "位于第二面植物图鉴/选卡对应冰瓜的格子（通关冒险模式自动获得），拥有专属原创「寒渊星蚀」外形与 73 帧骨骼动画；90% 概率投掷兼具冰瓜 2s 冻结与普通西瓜 +2% 百分比溅射伤害的凋零寒瓜弹；10% 概率投掷湮灭黑洞瓜弹，命中时不震屏，直接浮现带空间扭曲涟漪与分层相对论光环的纯黑事件视界黑洞，将 1×1 格内僵尸螺旋吸入坍缩秒杀（对僵王造成 1800 伤害），同时保留 3×3 冰瓜级 2s 冰冻与 +2% 百分比溅射。" },
         { category: "upgrade", kind: "plant", name: "玉米加农炮", meta: "700 阳光 · 10s · 5000 核爆 · 追踪辅炮", desc: "可直接在空置的水平双格地块直接种植（无需前置玉米投手），冷却大幅缩短至 10s；手动发射的大炮弹爆炸伤害提升至 5000；同时额外以 50 帧（0.5s）攻击间隔全图追踪发射 75% 玉米粒 / 25% 定身黄油子弹。" },
@@ -1562,7 +1562,7 @@
         const f = MOD_FEATURES[i];
         f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
       }
-      const CURRENT_WASM_KEY = "wasm_v47";
+      const CURRENT_WASM_KEY = "wasm_v49";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
       window._pvzCurrentWasmKey = CURRENT_WASM_KEY;
@@ -2619,11 +2619,11 @@
           const wasmBytes = await fetchBinaryWithIdbCache(
             assetDb,
             CURRENT_WASM_KEY,
-            "./pvz-portable.wasm?v=20261229a",
+            "./pvz-portable.wasm?v=20261229c",
             "WASM 核心",
             5,
             18,
-            8246277,
+            8265987,
             [0x00, 0x61, 0x73, 0x6d]
           );
           window._resolveWasmBytes(wasmBytes);
