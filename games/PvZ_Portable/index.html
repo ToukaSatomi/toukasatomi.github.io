@@ -1127,7 +1127,7 @@
 
       <div class="trainer-section">
         <div class="trainer-section-title">
-          <span>实时开关（11 项 · 默认仅自动收集开启）</span>
+          <span>实时开关（12 项 · 默认仅自动收集开启）</span>
         </div>
         <div class="trainer-toggle-grid" id="trainerToggleGrid">
           <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="0">
@@ -1207,6 +1207,13 @@
             </span>
             <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
           </button>
+          <button type="button" class="trainer-toggle-btn" role="switch" aria-checked="false" data-flag-bit="11">
+            <span class="trainer-toggle-text">
+              <strong>🧪 解锁调试植物</strong>
+              <span>在选卡与图鉴第 4 页解锁调试植物（0 阳光 0 冷却，无职业；含魅惑豆）</span>
+            </span>
+            <span class="trainer-switch-pill" aria-hidden="true"><span class="trainer-switch-thumb"></span></span>
+          </button>
         </div>
       </div>
 
@@ -1254,6 +1261,7 @@
             <option value="30">窝瓜僵尸</option>
             <option value="31">高坚果僵尸</option>
             <option value="32">红眼巨人僵尸</option>
+            <option value="33">寒冰射手僵尸</option>
           </select>
           <select id="trainerRowSelect" class="trainer-select" aria-label="选择出怪行">
             <option value="0">随机行</option>
@@ -1405,7 +1413,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261227c" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261229a" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1485,7 +1493,9 @@
       const MOD_FEATURES = [
         { category: "zombie", kind: "system", name: "全局机制 · 紫卡直接种植与快速冷却", meta: "香蒲 30s · Wither_melon 60s · 其余 10s", desc: "移除全部紫卡的前置植物依赖（玉米加农炮保留双格条件）与开局初冷封印；香蒲为 30s 冷却，二周目紫卡 Wither_melon 为 60s 冷却，其余 7 张紫卡统一为 10s 冷却，图鉴同步显示对应冷却。" },
         { category: "zombie", kind: "system", name: "全局材质 · 江南游戏 PVZ2PAK 完结版", meta: "PvZ2 风格高清贴图 & 粒子音效", desc: "整包替换为江南游戏 PVZ2PAK 完结版（2020.7）材质、字体、动画粒子与音效资源，并补全 GOTY 兼容资源清单。" },
-        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档、伤害跳字、二倍速与修改器", meta: "小25 / 普50 / 大75 · 加大号伤害数字 · DEBUG 标记", desc: "调整阳光面值与掉落体系；植物命中僵尸时弹出更大更清晰的 5 档分级描边泰拉瑞亚风格伤害数字（最高 28px，杨桃高频伤害单阴影优化，环形缓冲池上限 408，可在修改器中隐藏）；网页顶部支持二倍速、特性表与 11 项测试修改器（默认开启自动收集，不触发标记）；本关内若启用或触发任何影响平衡性的修改功能，左下角会持续显示三组不同步大范围缓动、带动态拖尾与纯彩呼吸光效的无描边 DEBUG 字样。" },
+        { category: "zombie", kind: "system", name: "植物减速与魅惑状态 · 调试植物魅惑豆（第 4 页）", meta: "植物减速 50% · 魅惑不可铲可被击杀 · 修改器专属解锁", desc: "新增植物减速（寒冰射手僵尸冰豌豆与魅惑寒冰弹触发，4s 攻速/产能/动画减半，蓝滤镜）与魅惑状态（紫色脉动反色反转朝向、不可铲除但仍占位、敌方僵尸无视、我方植物与魅惑僵尸可攻击击杀，且魅惑向日葵/双子/阳光菇/路灯花吸阳光、金盏花扣金币、磁力菇与吸金磁为周围僵尸补戴铁桶/梯子/小丑盒/铁门/橄榄盔/稿子/跳跳杆，其余功能与攻击植物均倒戈）。新增第 4 页调试植物区（0 阳光 0 冷却，无职业，仅修改器开启解锁），首批收录魅惑豆（沿用咖啡豆贴图，种下后魅惑同格全部非飞行植物）。" },
+        { category: "zombie", kind: "zombie", name: "寒冰射手僵尸（僵尸图鉴第 2 页）", meta: "Zombotany 新增 · 发射减速冰豌豆", desc: "参考豌豆僵尸新增寒冰射手僵尸（头部为寒冰射手骨骼，已录入僵尸图鉴第 2 页与修改器召唤菜单），发射冰豌豆命中我方植物造成 4s 50% 减速，命中魅惑僵尸造成冰冻减速；被魅惑后改向右发射友方冰豌豆。" },
+        { category: "zombie", kind: "system", name: "全局机制 · 阳光分档、伤害跳字、二倍速与修改器", meta: "小25 / 普50 / 大75 · 加大号伤害数字 · DEBUG 标记", desc: "调整阳光面值与掉落体系；植物命中僵尸时弹出更大更清晰的 5 档分级描边泰拉瑞亚风格伤害数字（最高 28px，杨桃高频伤害单阴影优化，环形缓冲池上限 408，可在修改器中隐藏）；网页顶部支持二倍速、特性表与 12 项测试修改器（默认开启自动收集，不触发标记）；本关内若启用或触发任何影响平衡性的修改功能，左下角会持续显示三组不同步大范围缓动、带动态拖尾与纯彩呼吸光效的无描边 DEBUG 字样。" },
         { category: "zombie", kind: "system", name: "全图鉴解锁 · 墓碑最后一波停刷", meta: "全植物 / 无尽续波恢复", desc: "全植物（49种）、全模式及商店（除钉耙外）开局解锁；墓碑在最后一波僵尸刷新后停止冒怪，无尽/生存进入下一轮两波后恢复刷新。" },
         { category: "zombie", kind: "system", name: "多页植物图鉴 / 僵尸图鉴 / 选卡 & 模仿者全植物翻页", meta: "支持 2 面及以上动态扩展 · 模仿者支持紫卡与新卡", desc: "为植物图鉴、僵尸图鉴、选卡界面与模仿者弹窗新增多页翻页控制（不遮挡标题，清晰显示 PREV PAGE / NEXT PAGE 与页码，支持方向键翻页）；通关冒险模式后解锁第二面新植物（Explode-o-nut 爆炸坚果、Giant Wall-nut 大坚果、Reverse Repeater 倒双发、Sprout 发芽、Wither_melon 凋零瓜）；模仿者可模仿包括紫卡升级植物与二周目新卡在内的全部植物。" },
         { category: "zombie", kind: "system", name: "Beta 级波次出怪密度 & 稀疏关卡增援", meta: "低波次/稀疏小游戏加量 · 保龄球独立血量", desc: "回调至 Beta 版密集出怪预算（突破单波 50 上限，第一小波 4.5s 来袭）；第一大关、第二大关每一关的第一大波及以前（含 2-5）与 5-5 保持上一版出怪节奏，第二大关第一大波之后及第三～五大关低波次抬底，为植物僵尸 1/2、空袭、冰车雪橇、重力/星光/种子雨/老虎机/墓碑危机、黑夜暴风雨小游戏、坚不可摧、锤僵尸小游戏（含终波 2 倍墓碑出怪）、跳跳/快跑/宝石迷阵及普通生存补足偏少出怪；坚果保龄球模式内读报（270+150）、橄榄（270+1400）、铁门（270+1100，移除铁桶）、舞王（500）采用保龄球专用低血量，仅对保龄球生效。" },
@@ -1552,7 +1562,7 @@
         const f = MOD_FEATURES[i];
         f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
       }
-      const CURRENT_WASM_KEY = "wasm_v46";
+      const CURRENT_WASM_KEY = "wasm_v47";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
       window._pvzCurrentWasmKey = CURRENT_WASM_KEY;
@@ -2609,11 +2619,11 @@
           const wasmBytes = await fetchBinaryWithIdbCache(
             assetDb,
             CURRENT_WASM_KEY,
-            "./pvz-portable.wasm?v=20261227c",
+            "./pvz-portable.wasm?v=20261229a",
             "WASM 核心",
             5,
             18,
-            8221863,
+            8246277,
             [0x00, 0x61, 0x73, 0x6d]
           );
           window._resolveWasmBytes(wasmBytes);
@@ -3114,7 +3124,7 @@
       applySpeedMultiplier(loadSpeedPreference(), false);
 
       const DEFAULT_TRAINER_FLAGS = (1 << 4);
-      const BALANCE_TRAINER_MASK = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8);
+      const BALANCE_TRAINER_MASK = (1 << 2) | (1 << 3) | (1 << 5) | (1 << 6) | (1 << 7) | (1 << 8) | (1 << 11);
       window._pvzTrainerFlags = DEFAULT_TRAINER_FLAGS;
       window._pvzTrainerCmdQueue = [];
       const trainerToggleBtns = trainerToggleGrid ? trainerToggleGrid.querySelectorAll(".trainer-toggle-btn") : [];
