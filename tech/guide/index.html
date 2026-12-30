@@ -1,160 +1,129 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="astra-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f6fa" />
-  <title>如何使用 /tech 知识图谱 | TM_Sharweek</title>
+  <meta name="theme-color" content="#060913" id="themeMeta" />
+  <title>如何使用 /tech 知识图谱 | Astra Brain</title>
   <meta name="post-title" content="如何使用 /tech 知识图谱" />
   <meta name="description" content="说明 tech/graph.json 的文章清单与连边配置格式，以及如何新增技术文章子页面。" />
   <meta name="post-date" content="2026-12-29" />
   <meta name="post-tags" content="使用指南,配置" />
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --border: #dce3ee;
-      --text: #111827;
-      --text-secondary: #4b5563;
-      --text-muted: #6b7280;
-      --accent: #5b5bd6;
-      --accent-soft: rgba(91, 91, 214, 0.1);
-      --code-bg: #eef2f7;
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #14151a;
-      --surface: #1b1d24;
-      --border: #2a2d3a;
-      --text: #eceef5;
-      --text-secondary: #a6adc2;
-      --text-muted: #767d93;
-      --accent: #8b7cf6;
-      --accent-soft: rgba(139, 124, 246, 0.16);
-      --code-bg: #232632;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.75;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      height: 50px;
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar a, .theme-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 500;
-      text-decoration: none;
-      cursor: pointer;
-    }
-    .topbar a:hover, .theme-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .topbar a:focus-visible, .theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
-    main { max-width: 780px; margin: 36px auto 72px; padding: 0 20px; }
-    article {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 36px 40px;
-    }
-    @media (max-width: 640px) { article { padding: 24px 20px; } }
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-    .tag {
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    h1 { margin: 0 0 18px; font-size: 1.85rem; line-height: 1.3; letter-spacing: -0.02em; }
-    h2 { margin: 28px 0 10px; font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-    p { margin: 0 0 14px; color: var(--text-secondary); }
-    ul, ol { margin: 0 0 16px; padding-left: 22px; color: var(--text-secondary); }
-    li { margin-bottom: 6px; }
-    code {
-      font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
-      font-size: 0.88em;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--code-bg);
-      color: var(--text);
-    }
-    pre {
-      margin: 14px 0 18px;
-      padding: 16px;
-      border-radius: 10px;
-      background: var(--code-bg);
-      border: 1px solid var(--border);
-      overflow-x: auto;
-      line-height: 1.55;
-    }
-    pre code { padding: 0; background: none; }
-    .related {
-      margin-top: 32px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-    }
-    .related-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-    .related-links a {
-      padding: 7px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.88rem;
-    }
-    .related-links a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("tm_tech_theme");
+        var t = (s === "astra-light" || s === "light") ? "astra-light" : "astra-dark";
+        document.documentElement.setAttribute("data-theme", t);
+        var m = document.getElementById("themeMeta");
+        if (m) m.setAttribute("content", t === "astra-light" ? "#f4f7fb" : "#060913");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="../astra-theme.css" />
 </head>
-<body>
-  <header class="topbar">
-    <a href="../index.html">← 返回 /tech 知识图谱</a>
+<body data-page="article" data-slug="guide">
+  <header class="astra-topbar">
+    <div class="topbar-left">
+      <button type="button" class="chrome-btn mobile-only" id="navDrawerBtn" aria-label="打开目录星簇">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a class="chrome-btn" href="../index.html" aria-label="返回 Astra Brain 全局星图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="desktop-only">全局星图</span>
+      </a>
+      <span class="topbar-divider desktop-only" aria-hidden="true"></span>
+      <a class="brand-mark" href="../index.html">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="brand-title">Astra Brain</span>
+      </a>
+    </div>
+
     <div class="topbar-right">
-      <a href="../../index.html">主页</a>
-      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+      <button type="button" class="chrome-btn" data-open-cmdk aria-label="打开命令搜索面板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <span class="desktop-only">搜索</span>
+        <span class="kbd-badge desktop-only">Ctrl K</span>
+      </button>
+      <button type="button" class="chrome-btn desktop-only" data-stacked-toggle aria-pressed="true" aria-label="切换堆叠分栏与单页模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="7" height="16" rx="1"></rect>
+          <rect x="13" y="4" width="8" height="16" rx="1"></rect>
+        </svg>
+        <span class="stacked-label">堆叠分栏</span>
+      </button>
+      <button type="button" class="chrome-btn" data-theme-toggle aria-label="切换浅色模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="theme-label desktop-only">浅色模式</span>
+      </button>
+      <button type="button" class="chrome-btn mobile-only" id="synapseDrawerBtn" aria-label="打开局部星图与反向链接">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="6" cy="12" r="2.5"></circle>
+          <circle cx="18" cy="6" r="2.5"></circle>
+          <circle cx="18" cy="18" r="2.5"></circle>
+          <line x1="8.3" y1="10.8" x2="15.7" y2="7.2"></line>
+          <line x1="8.3" y1="13.2" x2="15.7" y2="16.8"></line>
+        </svg>
+      </button>
+      <a class="chrome-btn desktop-only" href="../../index.html">主页</a>
     </div>
   </header>
-  <main>
-    <article>
-      <div class="meta">
-        <span>2026-12-29</span>
-        <span class="tag">使用指南</span>
-        <span class="tag">配置</span>
+
+  <div class="astra-shell">
+    <aside class="nav-pane" id="navPane" aria-label="知识星簇导航">
+      <button type="button" class="nav-search-trigger" data-open-cmdk>
+        <span class="nav-search-trigger-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <span>快速检索笔记…</span>
+        </span>
+        <span class="kbd-badge">Ctrl K</span>
+      </button>
+
+      <div>
+        <div class="pane-section-label"><span>星簇目录</span></div>
+        <nav class="cluster-tree" id="clusterTree" aria-label="分类目录树"></nav>
       </div>
-      <h1>如何使用 /tech 知识图谱</h1>
-      <p><code>/tech</code> 页面采用类似 Obsidian Graph View 的静态知识图谱结构，所有文章节点、右侧竖直列表顺序以及文章之间的连边关系，全部由 <code>tech/graph.json</code> 统一驱动。</p>
+
+      <div>
+        <div class="pane-section-label"><span>标签星云</span></div>
+        <div class="tag-nebula" id="navTagNebula" style="max-height: none;"></div>
+      </div>
+    </aside>
+
+    <main class="reading-stage is-stacked" id="readingStage">
+      <div class="stacked-panes-track" id="stackedTrack">
+        <section class="note-pane" data-pane-slug="guide">
+          <div class="pane-spine">
+            <span class="pane-spine-title">如何使用 /tech 知识图谱</span>
+            <span class="pane-spine-index">01</span>
+          </div>
+          <div class="pane-scroll">
+            <article class="astra-article">
+              <div class="article-meta">
+                <span>2026-12-29</span>
+                <span class="group-pill"><span class="preview-group-dot" style="background:#f472b6"></span>指南</span>
+                <span class="tag-chip is-cyan">使用指南</span>
+              <span class="tag-chip is-cyan">配置</span>
+                
+              </div>
+              <h1>如何使用 /tech 知识图谱</h1>
+              <div class="post-content" id="postContent">
+<p><code>/tech</code> 页面采用类似 Obsidian Graph View 的静态知识图谱结构，所有文章节点、右侧竖直列表顺序以及文章之间的连边关系，全部由 <code>tech/graph.json</code> 统一驱动。</p>
 
       <h2>一、新增一篇文章的步骤</h2>
       <ol>
@@ -193,37 +162,48 @@
         <li><code>group</code> 可随时自定义新分类；未在 <code>groups</code> 中声明颜色时，图谱会自动分配稳定色板。</li>
         <li><code>edges</code> 中的 <code>label</code> 为可选字段，鼠标悬停节点或连边时会自动显示。</li>
       </ul>
+              </div>
+              <section class="related">
+                <strong class="related-heading">星图关联节点</strong>
+                <div class="related-links">
+                  <a href="../site-architecture/index.html" data-astra-note="site-architecture" class="is-mutual"><span>本站静态架构与 R2 同源代理笔记</span><span class="rel-label">规范与架构互参</span></a>
+                <a href="../template/index.html" data-astra-note="template"><span>技术文章子页面标准模板</span><span class="rel-label">模板嵌入规范</span></a>
+                </div>
+              </section>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
 
-      <section class="related">
-        <strong>关联文章</strong>
-        <div class="related-links">
-          <a href="../template/index.html">技术文章子页面标准模板</a>
-          <a href="../site-architecture/index.html">本站静态架构与 R2 同源代理笔记</a>
+    <aside class="synapse-pane" id="synapsePane" aria-label="局部星图与反向链接">
+      <div class="local-graph-card">
+        <div class="local-graph-head">
+          <span class="local-graph-title">Local Synapse</span>
+          <div class="local-graph-actions">
+            <button type="button" class="mini-btn" id="hopToggleBtn" aria-pressed="false" aria-label="切换一跳或二跳邻域">1-hop</button>
+            <button type="button" class="mini-btn" id="expandGraphBtn" aria-label="展开全屏全局星图">展开</button>
+          </div>
         </div>
-      </section>
-    </article>
-  </main>
-  <script>
-    (function () {
-      var KEY = "tm_tech_theme";
-      var root = document.documentElement;
-      var btn = document.getElementById("themeToggleBtn");
-      function apply(theme) {
-        if (theme === "dark") root.setAttribute("data-theme", "dark");
-        else root.removeAttribute("data-theme");
-        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
-      }
-      var saved = "light";
-      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
-      apply(saved);
-      if (btn) {
-        btn.addEventListener("click", function () {
-          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-          try { localStorage.setItem(KEY, next); } catch (e) {}
-          apply(next);
-        });
-      }
-    })();
-  </script>
+        <div class="local-graph-box">
+          <canvas id="localGraphCanvas" class="astra-canvas" role="img" aria-label="当前笔记的局部关联星图"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div class="pane-section-label"><span>上下文反向链接</span></div>
+        <div class="backlinks-list" id="backlinksList"></div>
+      </div>
+    </aside>
+
+    <div class="drawer-scrim" id="drawerScrim"></div>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
+  <script defer src="../astra-graph.js"></script>
+  <script defer src="../astra-app.js"></script>
 </body>
 </html>

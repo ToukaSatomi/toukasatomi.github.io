@@ -1,26 +1,27 @@
 {
-  "title": "技术博客 · 知识图谱",
-  "description": "按文章顺序与知识关联组织的静态技术笔记索引",
+  "title": "Astra Brain · 技术博客星图",
+  "description": "融合双向链接、四类语义连边、暗星概念节点与快速检索的静态知识图谱",
+  "themeDefault": "astra-dark",
   "groups": {
     "algorithm": {
       "label": "算法",
-      "color": "#5b5bd6"
+      "color": "#38bdf8"
     },
     "math": {
       "label": "数学",
-      "color": "#d97706"
+      "color": "#a78bfa"
     },
     "solution": {
       "label": "题解",
-      "color": "#059669"
+      "color": "#34d399"
     },
     "architecture": {
       "label": "架构",
-      "color": "#2563eb"
+      "color": "#60a5fa"
     },
     "guide": {
       "label": "指南",
-      "color": "#0d9488"
+      "color": "#f472b6"
     }
   },
   "articles": [
@@ -35,7 +36,17 @@
         "分治",
         "数据结构"
       ],
-      "summary": "从 Luogu P4755 切入介绍最值分治思想、启发式枚举小区间与复杂度分析。"
+      "summary": "从 Luogu P4755 切入介绍最值分治思想、启发式枚举小区间与复杂度分析。",
+      "excerpt": "给出一个序列，对这样的长度不为 [公式] 的区间计数：",
+      "headings": [
+        "直接从题开始吧",
+        "Luogu P4755",
+        "模拟赛题"
+      ],
+      "degree": 1,
+      "magnitude": 2,
+      "x": -37.5,
+      "y": -122.2
     },
     {
       "id": "luogu-p14307-mx-j27-t4",
@@ -49,7 +60,13 @@
         "异或",
         "题解"
       ],
-      "summary": "分析奇偶性步数与状态转移，利用图论建模求解 P14307 点灯问题。"
+      "summary": "分析奇偶性步数与状态转移，利用图论建模求解 P14307 点灯问题。",
+      "excerpt": "除非特别声明，以下讨论中默认 [公式] 不为源点（ [公式] 号点）且有解，默认边 [公式] 中 [公式] 交换后等价。 [公式] 为异或。",
+      "headings": [],
+      "degree": 2,
+      "magnitude": 2,
+      "x": 206.7,
+      "y": 76.3
     },
     {
       "id": "abstract-algebra-notes",
@@ -63,7 +80,17 @@
         "环论",
         "数论"
       ],
-      "summary": "系统梳理群论与环论的基本定义、子群、陪集、同态与核心定理证明。"
+      "summary": "系统梳理群论与环论的基本定义、子群、陪集、同态与核心定理证明。",
+      "excerpt": "本博客基于《抽象代数基础（第二版）》（丘维声）和《代数学方法一：基础架构》所作。基本只有定义和定理，以及定理的证明， 不推荐 通过本博客学习抽象代数。",
+      "headings": [
+        "群论",
+        "基本定义",
+        "二面体群、循环群、置换群"
+      ],
+      "degree": 2,
+      "magnitude": 2,
+      "x": -86,
+      "y": 281.4
     },
     {
       "id": "reflection-inclusion-exclusion-dp",
@@ -77,7 +104,16 @@
         "组合数学",
         "容斥定理"
       ],
-      "summary": "以 SCOI2010 生成字符串等经典计数题为例，详解格路反射容斥原理与双线容斥优化。"
+      "summary": "以 SCOI2010 生成字符串等经典计数题为例，详解格路反射容斥原理与双线容斥优化。",
+      "excerpt": "对于一个数列 [公式] ，若 [公式] ，且 [公式] ，则称 [公式] 是一个数列。给出 [公式] ，求合法数列数量。保证 [公式] 。",
+      "headings": [
+        "P1641 [SCOI2010]生成字符串",
+        "P3266 [JLOI2015] 骗我呢"
+      ],
+      "degree": 5,
+      "magnitude": 4,
+      "x": 110.3,
+      "y": -17.3
     },
     {
       "id": "segment-tree-merge-dp",
@@ -91,7 +127,19 @@
         "权值线段树",
         "线段树合并"
       ],
-      "summary": "从权值线段树合并模板出发，结合树形计数 DP 例题讲解整体 DP 转移与标记维护。"
+      "summary": "从权值线段树合并模板出发，结合树形计数 DP 例题讲解整体 DP 转移与标记维护。",
+      "excerpt": "既然是线段树合并优化 DP 的简介，那就一定要会线段树合并。",
+      "headings": [
+        "前置知识",
+        "P4556 雨天的尾巴",
+        "再度推歌",
+        "正式内容",
+        "P6773 [NOI2020D1T2]命运"
+      ],
+      "degree": 5,
+      "magnitude": 4,
+      "x": 225,
+      "y": -112.7
     },
     {
       "id": "cf213b-numbers",
@@ -105,7 +153,17 @@
         "组合数学",
         "题解"
       ],
-      "summary": "使用组合数与计数类 DP 统计满足各数位出现次数下界限制的合法整数个数。"
+      "summary": "使用组合数与计数类 DP 统计满足各数位出现次数下界限制的合法整数个数。",
+      "excerpt": "给出一个数字 [公式] 和 [公式] 条限制 [公式] 。求出有多少个数 [公式] 满足：",
+      "headings": [
+        "题意简述",
+        "思路分析",
+        "代码"
+      ],
+      "degree": 5,
+      "magnitude": 4,
+      "x": 379.1,
+      "y": 13
     },
     {
       "id": "group-theory-segtree-matmul",
@@ -120,7 +178,17 @@
         "线性代数",
         "动态规划"
       ],
-      "summary": "从半群、幺半群与环结构切入，探讨线段树维护广义矩阵乘法与动态 DP 的代数基础。"
+      "summary": "从半群、幺半群与环结构切入，探讨线段树维护广义矩阵乘法与动态 DP 的代数基础。",
+      "excerpt": "给出一个集合 [公式] 和定义在集合 [公式] 上的一个运算 [公式] 。如果 [公式] 与 [公式] 满足以下定律：",
+      "headings": [
+        "代数基础知识",
+        "群论",
+        "线性代数与矩阵"
+      ],
+      "degree": 2,
+      "magnitude": 2,
+      "x": -84.3,
+      "y": 48.9
     },
     {
       "id": "abc036d-nurie",
@@ -134,7 +202,17 @@
         "树形DP",
         "题解"
       ],
-      "summary": "无根树上相邻节点不同时染色的方案计数，经典树形计数 DP 入门题解。"
+      "summary": "无根树上相邻节点不同时染色的方案计数，经典树形计数 DP 入门题解。",
+      "excerpt": "到底是谁在做这些题的翻译怎么输入输出格式都不给一下。",
+      "headings": [
+        "题意简述",
+        "思路分析",
+        "代码"
+      ],
+      "degree": 5,
+      "magnitude": 4,
+      "x": 316,
+      "y": 210.4
     },
     {
       "id": "p3974-tjoi2015-combinatorics",
@@ -149,7 +227,17 @@
         "图论",
         "题解"
       ],
-      "summary": "借助偏序集与 Dilworth 定理将网格最小链覆盖转化为最长反链并做网格 DP 求解。"
+      "summary": "借助偏序集与 Dilworth 定理将网格最小链覆盖转化为最长反链并做网格 DP 求解。",
+      "excerpt": "给出一个 [公式] 的网格图，网格图上第 [公式] 行第 [公式] 列的权值为 [公式] 。每次行动从左上角开始走，只能向右或下走。求最小的行动次数使得点 [公式] 至少被经过 [公式] 次。",
+      "headings": [
+        "题目大意",
+        "题目分析",
+        "参考代码"
+      ],
+      "degree": 5,
+      "magnitude": 4,
+      "x": 36.9,
+      "y": 202.5
     },
     {
       "id": "site-architecture",
@@ -162,7 +250,15 @@
         "R2",
         "Workers"
       ],
-      "summary": "记录站点如何通过 GitHub + Cloudflare Pages + R2 + 同源 Worker /r/* 实现轻量化静态部署。"
+      "summary": "记录站点如何通过 GitHub + Cloudflare Pages + R2 + 同源 Worker /r/* 实现轻量化静态部署。",
+      "excerpt": "为了在保持 GitHub 仓库轻量化的同时让站点资源稳定加载，本站将页面代码与大体积二进制资源解耦，分别托管在 Cloudflare Pages 与 R2 对象存储中。",
+      "headings": [
+        "核心分层"
+      ],
+      "degree": 2,
+      "magnitude": 2,
+      "x": -277.5,
+      "y": -90.5
     },
     {
       "id": "guide",
@@ -174,7 +270,16 @@
         "使用指南",
         "配置"
       ],
-      "summary": "说明 tech/graph.json 的文章清单与连边配置格式，以及如何新增技术文章子页面。"
+      "summary": "说明 tech/graph.json 的文章清单与连边配置格式，以及如何新增技术文章子页面。",
+      "excerpt": "/tech 页面采用类似 Obsidian Graph View 的静态知识图谱结构，所有文章节点、右侧竖直列表顺序以及文章之间的连边关系，全部由 tech/graph.json 统一驱动。",
+      "headings": [
+        "一、新增一篇文章的步骤",
+        "二、graph.json 字段说明"
+      ],
+      "degree": 2,
+      "magnitude": 2,
+      "x": -379.1,
+      "y": -247
     },
     {
       "id": "template",
@@ -186,69 +291,463 @@
         "模板",
         "排版"
       ],
-      "summary": "可直接复制使用的静态技术文章 HTML 模板，支持 Markdown 排版、KaTeX 公式与代码高亮。"
+      "summary": "可直接复制使用的静态技术文章 HTML 模板，支持 Markdown 排版、KaTeX 公式与代码高亮。",
+      "excerpt": "这是一份支持 Markdown 排版、 KaTeX LaTeX 公式 与 Highlight.js 代码高亮 的静态技术文章模板，直接复制整个 tech/template/ 文件夹并重命名即可使用。页面会自动与 /tech 图谱同步浅色/深色主题设置（ l…",
+      "headings": [
+        "一、LaTeX 公式示例",
+        "二、代码示例区块"
+      ],
+      "degree": 2,
+      "magnitude": 2,
+      "x": -192.4,
+      "y": -281.4
+    }
+  ],
+  "unresolved": [
+    {
+      "id": "dynamic-dp",
+      "title": "动态 DP 与 DDP",
+      "group": "algorithm",
+      "kind": "unresolved",
+      "tags": [
+        "动态规划",
+        "矩阵乘法",
+        "树链剖分"
+      ],
+      "summary": "待补全暗星概念节点：被《群论，线段树，与广义矩阵乘法》与《线段树合并优化 DP 简介》提及。",
+      "degree": 2,
+      "magnitude": 1,
+      "x": 29.8,
+      "y": -244.8
+    },
+    {
+      "id": "mobius-inversion",
+      "title": "莫比乌斯反演与狄利克雷卷积",
+      "group": "math",
+      "kind": "unresolved",
+      "tags": [
+        "数论",
+        "容斥定理",
+        "代数结构"
+      ],
+      "summary": "待补全暗星概念节点：连接抽象代数与组合计数反演的后续计划笔记。",
+      "degree": 2,
+      "magnitude": 1,
+      "x": -248.1,
+      "y": 169.9
+    },
+    {
+      "id": "polynomial-ntt",
+      "title": "多项式与 NTT",
+      "group": "algorithm",
+      "kind": "unresolved",
+      "tags": [
+        "组合数学",
+        "生成函数",
+        "FFT/NTT"
+      ],
+      "summary": "待补全暗星概念节点：计数类 DP 与生成函数卷积加速方向的计划专题。",
+      "degree": 2,
+      "magnitude": 1,
+      "x": 309.2,
+      "y": -225.3
     }
   ],
   "edges": [
     {
       "source": "abstract-algebra-notes",
       "target": "group-theory-segtree-matmul",
-      "label": "群论与环论基础"
-    },
-    {
-      "source": "group-theory-segtree-matmul",
-      "target": "segment-tree-merge-dp",
-      "label": "线段树维护 DP"
-    },
-    {
-      "source": "segment-tree-merge-dp",
-      "target": "abc036d-nurie",
-      "label": "树形计数 DP"
+      "type": "mutual",
+      "label": "群论与环论基础",
+      "weight": 1
     },
     {
       "source": "segment-tree-merge-dp",
       "target": "reflection-inclusion-exclusion-dp",
-      "label": "计数 DP 优化"
-    },
-    {
-      "source": "reflection-inclusion-exclusion-dp",
-      "target": "cf213b-numbers",
-      "label": "组合计数 DP"
-    },
-    {
-      "source": "reflection-inclusion-exclusion-dp",
-      "target": "p3974-tjoi2015-combinatorics",
-      "label": "组合数学与 DP"
-    },
-    {
-      "source": "cf213b-numbers",
-      "target": "abc036d-nurie",
-      "label": "计数类 DP"
-    },
-    {
-      "source": "max-value-divide-and-conquer",
-      "target": "segment-tree-merge-dp",
-      "label": "数据结构优化"
-    },
-    {
-      "source": "p3974-tjoi2015-combinatorics",
-      "target": "luogu-p14307-mx-j27-t4",
-      "label": "图论建模"
-    },
-    {
-      "source": "guide",
-      "target": "template",
-      "label": "新建文章"
+      "type": "mutual",
+      "label": "计数 DP 优化",
+      "weight": 0.95
     },
     {
       "source": "guide",
       "target": "site-architecture",
-      "label": "架构参考"
+      "type": "mutual",
+      "label": "规范与架构互参",
+      "weight": 0.9
+    },
+    {
+      "source": "segment-tree-merge-dp",
+      "target": "abc036d-nurie",
+      "type": "explicit",
+      "label": "树形计数 DP",
+      "weight": 0.8
+    },
+    {
+      "source": "reflection-inclusion-exclusion-dp",
+      "target": "cf213b-numbers",
+      "type": "explicit",
+      "label": "组合计数 DP",
+      "weight": 0.8
+    },
+    {
+      "source": "reflection-inclusion-exclusion-dp",
+      "target": "p3974-tjoi2015-combinatorics",
+      "type": "explicit",
+      "label": "组合数学与 DP",
+      "weight": 0.78
+    },
+    {
+      "source": "cf213b-numbers",
+      "target": "abc036d-nurie",
+      "type": "explicit",
+      "label": "计数类 DP",
+      "weight": 0.72
+    },
+    {
+      "source": "max-value-divide-and-conquer",
+      "target": "segment-tree-merge-dp",
+      "type": "explicit",
+      "label": "数据结构优化",
+      "weight": 0.78
+    },
+    {
+      "source": "p3974-tjoi2015-combinatorics",
+      "target": "luogu-p14307-mx-j27-t4",
+      "type": "explicit",
+      "label": "图论建模",
+      "weight": 0.7
+    },
+    {
+      "source": "guide",
+      "target": "template",
+      "type": "embed",
+      "label": "模板嵌入规范",
+      "weight": 0.92
     },
     {
       "source": "site-architecture",
       "target": "template",
-      "label": "页面规范"
+      "type": "embed",
+      "label": "页面结构复用",
+      "weight": 0.88
+    },
+    {
+      "source": "group-theory-segtree-matmul",
+      "target": "dynamic-dp",
+      "type": "explicit",
+      "label": "广义矩阵迁移",
+      "weight": 0.65
+    },
+    {
+      "source": "segment-tree-merge-dp",
+      "target": "dynamic-dp",
+      "type": "explicit",
+      "label": "动态树形维护",
+      "weight": 0.62
+    },
+    {
+      "source": "abstract-algebra-notes",
+      "target": "mobius-inversion",
+      "type": "explicit",
+      "label": "环论与卷积",
+      "weight": 0.6
+    },
+    {
+      "source": "p3974-tjoi2015-combinatorics",
+      "target": "mobius-inversion",
+      "type": "explicit",
+      "label": "偏序反演",
+      "weight": 0.56
+    },
+    {
+      "source": "reflection-inclusion-exclusion-dp",
+      "target": "polynomial-ntt",
+      "type": "explicit",
+      "label": "生成函数进阶",
+      "weight": 0.6
+    },
+    {
+      "source": "cf213b-numbers",
+      "target": "polynomial-ntt",
+      "type": "explicit",
+      "label": "EGF 卷积思路",
+      "weight": 0.55
+    },
+    {
+      "source": "abc036d-nurie",
+      "target": "p3974-tjoi2015-combinatorics",
+      "type": "semantic",
+      "label": "隐式语义 (40%)",
+      "weight": 0.4
+    },
+    {
+      "source": "cf213b-numbers",
+      "target": "p3974-tjoi2015-combinatorics",
+      "type": "semantic",
+      "label": "隐式语义 (37%)",
+      "weight": 0.37
+    },
+    {
+      "source": "reflection-inclusion-exclusion-dp",
+      "target": "abc036d-nurie",
+      "type": "semantic",
+      "label": "隐式语义 (36%)",
+      "weight": 0.36
+    },
+    {
+      "source": "segment-tree-merge-dp",
+      "target": "cf213b-numbers",
+      "type": "semantic",
+      "label": "隐式语义 (35%)",
+      "weight": 0.35
+    },
+    {
+      "source": "luogu-p14307-mx-j27-t4",
+      "target": "abc036d-nurie",
+      "type": "semantic",
+      "label": "隐式语义 (26%)",
+      "weight": 0.26
     }
-  ]
+  ],
+  "backlinksBySlug": {
+    "max-value-divide-and-conquer": [],
+    "luogu-p14307-mx-j27-t4": [
+      {
+        "sourceId": "p3974-tjoi2015-combinatorics",
+        "sourceTitle": "题解：P3974 [TJOI2015] 组合数学",
+        "sourceUrl": "./p3974-tjoi2015-combinatorics/index.html",
+        "edgeType": "explicit",
+        "label": "图论建模",
+        "excerpt": "给出一个 [公式] 的网格图，网格图上第 [公式] 行第 [公式] 列的权值为 [公式] 。每次行动从左上角开始走，只能向右或下走。求最小的行动次数使得点 [公式] 至少被经过 [公式] 次。",
+        "heading": "题目大意"
+      },
+      {
+        "sourceId": "abc036d-nurie",
+        "sourceTitle": "题解：AT_abc036_d [ABC036D] 塗り絵",
+        "sourceUrl": "./abc036d-nurie/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (26%)",
+        "excerpt": "到底是谁在做这些题的翻译怎么输入输出格式都不给一下。",
+        "heading": "题意简述"
+      }
+    ],
+    "abstract-algebra-notes": [
+      {
+        "sourceId": "group-theory-segtree-matmul",
+        "sourceTitle": "群论，线段树，与广义矩阵乘法",
+        "sourceUrl": "./group-theory-segtree-matmul/index.html",
+        "edgeType": "mutual",
+        "label": "群论与环论基础",
+        "excerpt": "给出一个集合 [公式] 和定义在集合 [公式] 上的一个运算 [公式] 。如果 [公式] 与 [公式] 满足以下定律：",
+        "heading": "代数基础知识"
+      }
+    ],
+    "reflection-inclusion-exclusion-dp": [
+      {
+        "sourceId": "segment-tree-merge-dp",
+        "sourceTitle": "线段树合并优化 DP 简介",
+        "sourceUrl": "./segment-tree-merge-dp/index.html",
+        "edgeType": "mutual",
+        "label": "计数 DP 优化",
+        "excerpt": "既然是线段树合并优化 DP 的简介，那就一定要会线段树合并。",
+        "heading": "前置知识"
+      },
+      {
+        "sourceId": "abc036d-nurie",
+        "sourceTitle": "题解：AT_abc036_d [ABC036D] 塗り絵",
+        "sourceUrl": "./abc036d-nurie/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (36%)",
+        "excerpt": "到底是谁在做这些题的翻译怎么输入输出格式都不给一下。",
+        "heading": "题意简述"
+      }
+    ],
+    "segment-tree-merge-dp": [
+      {
+        "sourceId": "reflection-inclusion-exclusion-dp",
+        "sourceTitle": "反射容斥优化 DP 简介",
+        "sourceUrl": "./reflection-inclusion-exclusion-dp/index.html",
+        "edgeType": "mutual",
+        "label": "计数 DP 优化",
+        "excerpt": "对于一个数列 [公式] ，若 [公式] ，且 [公式] ，则称 [公式] 是一个数列。给出 [公式] ，求合法数列数量。保证 [公式] 。",
+        "heading": "P1641 [SCOI2010]生成字符串"
+      },
+      {
+        "sourceId": "max-value-divide-and-conquer",
+        "sourceTitle": "最值分治简介",
+        "sourceUrl": "./max-value-divide-and-conquer/index.html",
+        "edgeType": "explicit",
+        "label": "数据结构优化",
+        "excerpt": "给出一个序列，对这样的长度不为 [公式] 的区间计数：",
+        "heading": "直接从题开始吧"
+      },
+      {
+        "sourceId": "cf213b-numbers",
+        "sourceTitle": "题解：CF213B Numbers",
+        "sourceUrl": "./cf213b-numbers/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (35%)",
+        "excerpt": "给出一个数字 [公式] 和 [公式] 条限制 [公式] 。求出有多少个数 [公式] 满足：",
+        "heading": "题意简述"
+      }
+    ],
+    "cf213b-numbers": [
+      {
+        "sourceId": "reflection-inclusion-exclusion-dp",
+        "sourceTitle": "反射容斥优化 DP 简介",
+        "sourceUrl": "./reflection-inclusion-exclusion-dp/index.html",
+        "edgeType": "explicit",
+        "label": "组合计数 DP",
+        "excerpt": "对于一个数列 [公式] ，若 [公式] ，且 [公式] ，则称 [公式] 是一个数列。给出 [公式] ，求合法数列数量。保证 [公式] 。",
+        "heading": "P1641 [SCOI2010]生成字符串"
+      },
+      {
+        "sourceId": "p3974-tjoi2015-combinatorics",
+        "sourceTitle": "题解：P3974 [TJOI2015] 组合数学",
+        "sourceUrl": "./p3974-tjoi2015-combinatorics/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (37%)",
+        "excerpt": "给出一个 [公式] 的网格图，网格图上第 [公式] 行第 [公式] 列的权值为 [公式] 。每次行动从左上角开始走，只能向右或下走。求最小的行动次数使得点 [公式] 至少被经过 [公式] 次。",
+        "heading": "题目大意"
+      },
+      {
+        "sourceId": "segment-tree-merge-dp",
+        "sourceTitle": "线段树合并优化 DP 简介",
+        "sourceUrl": "./segment-tree-merge-dp/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (35%)",
+        "excerpt": "既然是线段树合并优化 DP 的简介，那就一定要会线段树合并。",
+        "heading": "前置知识"
+      }
+    ],
+    "group-theory-segtree-matmul": [
+      {
+        "sourceId": "abstract-algebra-notes",
+        "sourceTitle": "抽象代数入门笔记",
+        "sourceUrl": "./abstract-algebra-notes/index.html",
+        "edgeType": "mutual",
+        "label": "群论与环论基础",
+        "excerpt": "本博客基于《抽象代数基础（第二版）》（丘维声）和《代数学方法一：基础架构》所作。基本只有定义和定理，以及定理的证明， 不推荐 通过本博客学习抽象代数。",
+        "heading": "群论"
+      }
+    ],
+    "abc036d-nurie": [
+      {
+        "sourceId": "segment-tree-merge-dp",
+        "sourceTitle": "线段树合并优化 DP 简介",
+        "sourceUrl": "./segment-tree-merge-dp/index.html",
+        "edgeType": "explicit",
+        "label": "树形计数 DP",
+        "excerpt": "既然是线段树合并优化 DP 的简介，那就一定要会线段树合并。",
+        "heading": "前置知识"
+      },
+      {
+        "sourceId": "cf213b-numbers",
+        "sourceTitle": "题解：CF213B Numbers",
+        "sourceUrl": "./cf213b-numbers/index.html",
+        "edgeType": "explicit",
+        "label": "计数类 DP",
+        "excerpt": "给出一个数字 [公式] 和 [公式] 条限制 [公式] 。求出有多少个数 [公式] 满足：",
+        "heading": "题意简述"
+      },
+      {
+        "sourceId": "p3974-tjoi2015-combinatorics",
+        "sourceTitle": "题解：P3974 [TJOI2015] 组合数学",
+        "sourceUrl": "./p3974-tjoi2015-combinatorics/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (40%)",
+        "excerpt": "给出一个 [公式] 的网格图，网格图上第 [公式] 行第 [公式] 列的权值为 [公式] 。每次行动从左上角开始走，只能向右或下走。求最小的行动次数使得点 [公式] 至少被经过 [公式] 次。",
+        "heading": "题目大意"
+      },
+      {
+        "sourceId": "reflection-inclusion-exclusion-dp",
+        "sourceTitle": "反射容斥优化 DP 简介",
+        "sourceUrl": "./reflection-inclusion-exclusion-dp/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (36%)",
+        "excerpt": "对于一个数列 [公式] ，若 [公式] ，且 [公式] ，则称 [公式] 是一个数列。给出 [公式] ，求合法数列数量。保证 [公式] 。",
+        "heading": "P1641 [SCOI2010]生成字符串"
+      },
+      {
+        "sourceId": "luogu-p14307-mx-j27-t4",
+        "sourceTitle": "题解：P14307 【MX-J27-T4】点灯",
+        "sourceUrl": "./luogu-p14307-mx-j27-t4/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (26%)",
+        "excerpt": "除非特别声明，以下讨论中默认 [公式] 不为源点（ [公式] 号点）且有解，默认边 [公式] 中 [公式] 交换后等价。 [公式] 为异或。",
+        "heading": ""
+      }
+    ],
+    "p3974-tjoi2015-combinatorics": [
+      {
+        "sourceId": "reflection-inclusion-exclusion-dp",
+        "sourceTitle": "反射容斥优化 DP 简介",
+        "sourceUrl": "./reflection-inclusion-exclusion-dp/index.html",
+        "edgeType": "explicit",
+        "label": "组合数学与 DP",
+        "excerpt": "对于一个数列 [公式] ，若 [公式] ，且 [公式] ，则称 [公式] 是一个数列。给出 [公式] ，求合法数列数量。保证 [公式] 。",
+        "heading": "P1641 [SCOI2010]生成字符串"
+      },
+      {
+        "sourceId": "abc036d-nurie",
+        "sourceTitle": "题解：AT_abc036_d [ABC036D] 塗り絵",
+        "sourceUrl": "./abc036d-nurie/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (40%)",
+        "excerpt": "到底是谁在做这些题的翻译怎么输入输出格式都不给一下。",
+        "heading": "题意简述"
+      },
+      {
+        "sourceId": "cf213b-numbers",
+        "sourceTitle": "题解：CF213B Numbers",
+        "sourceUrl": "./cf213b-numbers/index.html",
+        "edgeType": "semantic",
+        "label": "隐式语义 (37%)",
+        "excerpt": "给出一个数字 [公式] 和 [公式] 条限制 [公式] 。求出有多少个数 [公式] 满足：",
+        "heading": "题意简述"
+      }
+    ],
+    "site-architecture": [
+      {
+        "sourceId": "guide",
+        "sourceTitle": "如何使用 /tech 知识图谱",
+        "sourceUrl": "./guide/index.html",
+        "edgeType": "mutual",
+        "label": "规范与架构互参",
+        "excerpt": "/tech 页面采用类似 Obsidian Graph View 的静态知识图谱结构，所有文章节点、右侧竖直列表顺序以及文章之间的连边关系，全部由 tech/graph.json 统一驱动。",
+        "heading": "一、新增一篇文章的步骤"
+      }
+    ],
+    "guide": [
+      {
+        "sourceId": "site-architecture",
+        "sourceTitle": "本站静态架构与 R2 同源代理笔记",
+        "sourceUrl": "./site-architecture/index.html",
+        "edgeType": "mutual",
+        "label": "规范与架构互参",
+        "excerpt": "为了在保持 GitHub 仓库轻量化的同时让站点资源稳定加载，本站将页面代码与大体积二进制资源解耦，分别托管在 Cloudflare Pages 与 R2 对象存储中。",
+        "heading": "核心分层"
+      }
+    ],
+    "template": [
+      {
+        "sourceId": "guide",
+        "sourceTitle": "如何使用 /tech 知识图谱",
+        "sourceUrl": "./guide/index.html",
+        "edgeType": "embed",
+        "label": "模板嵌入规范",
+        "excerpt": "/tech 页面采用类似 Obsidian Graph View 的静态知识图谱结构，所有文章节点、右侧竖直列表顺序以及文章之间的连边关系，全部由 tech/graph.json 统一驱动。",
+        "heading": "一、新增一篇文章的步骤"
+      },
+      {
+        "sourceId": "site-architecture",
+        "sourceTitle": "本站静态架构与 R2 同源代理笔记",
+        "sourceUrl": "./site-architecture/index.html",
+        "edgeType": "embed",
+        "label": "页面结构复用",
+        "excerpt": "为了在保持 GitHub 仓库轻量化的同时让站点资源稳定加载，本站将页面代码与大体积二进制资源解耦，分别托管在 Cloudflare Pages 与 R2 对象存储中。",
+        "heading": "核心分层"
+      }
+    ]
+  }
 }

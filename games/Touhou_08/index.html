@@ -717,9 +717,14 @@
             首次加载仅下载约 56 MB 核心与剧情资源（永久缓存于 IndexedDB），429 MB 音轨库将随关卡与音乐室按需分段加载。
           </p>
           <div class="th08-boot-error" id="bootErrorBox"></div>
-          <button type="button" id="retryBootBtn" class="back-home-btn is-primary" style="display: none;">
-            ↻ 立即重试
-          </button>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+            <button type="button" id="retryBootBtn" class="back-home-btn is-primary" style="display: none;">
+              ↻ 立即重试
+            </button>
+            <button type="button" id="clearCacheRetryBtn" class="back-home-btn" style="display: none;">
+              🗑 清理缓存并重试
+            </button>
+          </div>
         </div>
       </section>
       <p style="margin: 0; padding: 4px 8px 0; font-size: 0.72rem; line-height: 1.5; color: #64748b; text-align: center; opacity: 0.85;">
@@ -959,6 +964,7 @@
     const closeHelpModalBtn = document.getElementById("closeHelpModalBtn");
     const doneHelpModalBtn = document.getElementById("doneHelpModalBtn");
     const clearCacheBtn = document.getElementById("clearCacheBtn");
+    const clearCacheRetryBtn = document.getElementById("clearCacheRetryBtn");
     const helpStorageSummary = document.getElementById("helpStorageSummary");
 
     let toastTimer = null;
@@ -1107,6 +1113,28 @@
       });
     }
 
+    function idbDelete(db, key) {
+      return new Promise((resolve) => {
+        if (!db) return resolve(false);
+        try {
+          const tx = db.transaction(ASSET_STORE_NAME, "readwrite");
+          tx.objectStore(ASSET_STORE_NAME).delete(key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    function hasMagicPrefix(u8, magic) {
+      if (!u8 || !magic || u8.byteLength < magic.length) return false;
+      for (let i = 0; i < magic.length; i++) {
+        if (u8[i] !== magic[i]) return false;
+      }
+      return true;
+    }
+
     function idbClearAll(db) {
       return new Promise((resolve) => {
         if (!db) return resolve(false);
@@ -1121,11 +1149,22 @@
       });
     }
 
-    async function fetchBytesWithProgress(url, onProgress) {
-      const resp = await fetch(url);
+    async function fetchBytesWithProgress(url, onProgress, forceFresh) {
+      const absUrl = new URL(url, window.location.href).href;
+      let resp;
+      try {
+        resp = await fetch(absUrl, { cache: forceFresh ? "no-store" : "default" });
+      } catch (err) {
+        await new Promise((r) => window.setTimeout(r, 500));
+        try {
+          resp = await fetch(absUrl, { cache: "no-store" });
+        } catch (err2) {
+          throw new Error(`网络请求失败 (${absUrl}): ${err2 && err2.message ? err2.message : String(err2)}`);
+        }
+      }
       if (!resp.ok) throw new Error(`HTTP ${resp.status} 下载失败: ${url}`);
       const ct = (resp.headers.get("content-type") || "").toLowerCase();
-      if (ct.includes("text/html")) throw new Error(`资源返回了异常 HTML 页面: ${url}`);
+      if (ct.includes("text/html")) throw new Error(`资源返回了异常 HTML 页面（可能是旧缓存或路径失效）：${url}`);
       const contentLength = Number(resp.headers.get("content-length")) || 0;
       if (!resp.body || typeof resp.body.getReader !== "function") {
         const ab = await resp.arrayBuffer();
@@ -1154,11 +1193,20 @@
       return merged;
     }
 
-    async function fetchBinaryWithIdbCache(db, cacheKey, urls, label, basePct, spanPct, expectedTotalBytes) {
+    async function fetchBinaryWithIdbCache(db, cacheKey, urls, label, basePct, spanPct, expectedTotalBytes, magicBytes) {
       const cached = await idbGet(db, cacheKey);
-      if (cached && cached.byteLength > 0 && (!expectedTotalBytes || cached.byteLength === expectedTotalBytes)) {
-        setBootState("从本地缓存装载 " + label + "…", (cached.byteLength / 1048576).toFixed(1) + " MB 就绪", basePct + spanPct);
-        return new Uint8Array(cached);
+      let forceFresh = false;
+      if (cached && cached.byteLength > 0) {
+        const cachedU8 = cached instanceof Uint8Array ? cached : new Uint8Array(cached);
+        const sizeOk = !expectedTotalBytes || cachedU8.byteLength === expectedTotalBytes;
+        const magicOk = !magicBytes || hasMagicPrefix(cachedU8, magicBytes);
+        if (sizeOk && magicOk) {
+          setBootState("从本地缓存装载 " + label + "…", (cachedU8.byteLength / 1048576).toFixed(1) + " MB 就绪", basePct + spanPct);
+          return cachedU8;
+        }
+        console.warn("[TH08] Evicting invalid cached asset:", cacheKey, cachedU8.byteLength, "sizeOk=", sizeOk, "magicOk=", magicOk);
+        await idbDelete(db, cacheKey);
+        forceFresh = true;
       }
 
       const list = Array.isArray(urls) ? urls : [urls];
@@ -1167,16 +1215,20 @@
 
       const buffers = await Promise.all(
         list.map((u, idx) =>
-          fetchBytesWithProgress(u, (loaded, total) => {
-            partLoaded[idx] = loaded;
-            if (total > 0) partTotals[idx] = total;
-            const loadedSum = partLoaded.reduce((a, b) => a + b, 0);
-            const knownTotal = expectedTotalBytes || (partTotals.every((t) => t > 0) ? partTotals.reduce((a, b) => a + b, 0) : 0);
-            const frac = knownTotal > 0 ? Math.min(1, loadedSum / knownTotal) : 0.5;
-            const mbDone = (loadedSum / 1048576).toFixed(1);
-            const mbTotal = knownTotal > 0 ? " / " + (knownTotal / 1048576).toFixed(1) + " MB" : " MB";
-            setBootState("首次下载 " + label + "…", mbDone + mbTotal + "（完成后永久缓存到本地）", basePct + spanPct * frac);
-          })
+          fetchBytesWithProgress(
+            u,
+            (loaded, total) => {
+              partLoaded[idx] = loaded;
+              if (total > 0) partTotals[idx] = total;
+              const loadedSum = partLoaded.reduce((a, b) => a + b, 0);
+              const knownTotal = expectedTotalBytes || (partTotals.every((t) => t > 0) ? partTotals.reduce((a, b) => a + b, 0) : 0);
+              const frac = knownTotal > 0 ? Math.min(1, loadedSum / knownTotal) : 0.5;
+              const mbDone = (loadedSum / 1048576).toFixed(1);
+              const mbTotal = knownTotal > 0 ? " / " + (knownTotal / 1048576).toFixed(1) + " MB" : " MB";
+              setBootState("首次下载 " + label + "…", mbDone + mbTotal + "（完成后永久缓存到本地）", basePct + spanPct * frac);
+            },
+            forceFresh
+          )
         )
       );
 
@@ -1191,6 +1243,9 @@
       for (const b of buffers) {
         assembled.set(b, off);
         off += b.byteLength;
+      }
+      if (magicBytes && !hasMagicPrefix(assembled, magicBytes)) {
+        throw new Error(`${label} 文件头校验失败（可能下载损坏或返回了错误响应）`);
       }
 
       const rawBuf =
@@ -1237,6 +1292,7 @@
           const idbKey = `thbgm_${this.#version}_p${chunkIdx}`;
           const fromIdb = await idbGet(this.#db, idbKey);
           const partMeta = this.#manifest.parts[chunkIdx];
+          let forceFresh = false;
           if (fromIdb && fromIdb.byteLength === partMeta.size) {
             const u8 = new Uint8Array(fromIdb);
             this.#storeMem(chunkIdx, u8);
@@ -1247,6 +1303,10 @@
             }
             return u8;
           }
+          if (fromIdb) {
+            await idbDelete(this.#db, idbKey);
+            forceFresh = true;
+          }
 
           if (bgmStatusPill) {
             bgmStatusPill.textContent = `🎵 BGM 分片 ${chunkIdx + 1}/${this.#manifest.parts.length} 加载中…`;
@@ -1254,10 +1314,11 @@
           }
 
           const url = resolveTh08AssetUrl(partMeta.name, this.#version);
+          const absUrl = new URL(url, window.location.href).href;
           let lastErr = null;
           for (let attempt = 1; attempt <= 3; attempt++) {
             try {
-              const resp = await fetch(url);
+              const resp = await fetch(absUrl, { cache: forceFresh || attempt > 1 ? "no-store" : "default" });
               if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
               const ct = (resp.headers.get("content-type") || "").toLowerCase();
               if (ct.includes("text/html")) throw new Error(`资源返回了异常 HTML 页面: ${url}`);
@@ -2038,6 +2099,18 @@
       refreshStorageSummary();
     });
 
+    if (clearCacheRetryBtn) {
+      clearCacheRetryBtn.addEventListener("click", async () => {
+        clearCacheRetryBtn.disabled = true;
+        clearCacheRetryBtn.textContent = "清理中…";
+        try {
+          const db = await openAssetDb();
+          await idbClearAll(db);
+        } catch {}
+        window.location.reload();
+      });
+    }
+
     syncControlUi();
 
     // ---------- Engine Boot + 5s Auto-Retry ----------
@@ -2088,6 +2161,7 @@
       clearAutoRetryTimer();
       bootErrorBox.classList.remove("is-visible");
       retryBootBtn.style.display = "none";
+      if (clearCacheRetryBtn) clearCacheRetryBtn.style.display = "none";
       bootOverlay.classList.remove("is-hidden");
       setBootState("正在读取资源清单…", "检查本地 IndexedDB 缓存", 4);
 
@@ -2108,7 +2182,8 @@
           "永夜抄 WASM 核心",
           6,
           24,
-          manifest.wasmSize
+          manifest.wasmSize,
+          [0x00, 0x61, 0x73, 0x6d]
         );
 
         const cnPackBytes = await fetchBinaryWithIdbCache(
@@ -2118,7 +2193,8 @@
           "简体中文汉化包",
           30,
           6,
-          manifest.cnPack.size
+          manifest.cnPack.size,
+          [0x50, 0x4b, 0x03, 0x04]
         );
 
         setBootState("正在挂载简体中文语言包…", "写入浏览器 OPFS 存储", 38);
@@ -2132,7 +2208,8 @@
           "永夜抄核心资源包 (th08.dat)",
           40,
           50,
-          manifest.dat.totalSize
+          manifest.dat.totalSize,
+          [0x50, 0x42, 0x47, 0x5a]
         );
 
         setBootState("正在初始化 WebAssembly 运行时…", "配置声轨按需流式读取与画布环境", 93);
@@ -2164,6 +2241,7 @@
         bootErrorBox.textContent = "加载错误：" + (msg || "未知错误");
         bootErrorBox.classList.add("is-visible");
         retryBootBtn.style.display = "inline-flex";
+        if (clearCacheRetryBtn) clearCacheRetryBtn.style.display = "inline-flex";
         scheduleAutoRetry();
       } finally {
         bootInFlight = false;

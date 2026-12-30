@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="astra-dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f4f6fa" id="themeMeta" />
-  <title>线段树合并优化 DP 简介 | TM_Sharweek</title>
+  <meta name="theme-color" content="#060913" id="themeMeta" />
+  <title>线段树合并优化 DP 简介 | Astra Brain</title>
   <meta name="post-title" content="线段树合并优化 DP 简介" />
   <meta name="description" content="从权值线段树合并模板出发，结合树形计数 DP 例题讲解整体 DP 转移与标记维护。" />
   <meta name="post-date" content="2025-02-18" />
@@ -13,409 +13,118 @@
   <script>
     (function () {
       try {
-        if (localStorage.getItem("tm_tech_theme") === "dark") {
-          document.documentElement.setAttribute("data-theme", "dark");
-          var meta = document.getElementById("themeMeta");
-          if (meta) meta.setAttribute("content", "#14151a");
-        }
+        var s = localStorage.getItem("tm_tech_theme");
+        var t = (s === "astra-light" || s === "light") ? "astra-light" : "astra-dark";
+        document.documentElement.setAttribute("data-theme", t);
+        var m = document.getElementById("themeMeta");
+        if (m) m.setAttribute("content", t === "astra-light" ? "#f4f7fb" : "#060913");
       } catch (e) {}
     })();
   </script>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f4f6fa;
-      --surface: #ffffff;
-      --border: #dce3ee;
-      --border-strong: #c5d0e0;
-      --text: #111827;
-      --text-secondary: #374151;
-      --text-muted: #6b7280;
-      --accent: #5b5bd6;
-      --accent-soft: rgba(91, 91, 214, 0.1);
-      --code-bg: #f1f4f9;
-      --code-header-bg: #e7ecf4;
-      --quote-bg: rgba(91, 91, 214, 0.05);
-      --hljs-comment: #6a737d;
-      --hljs-keyword: #cf222e;
-      --hljs-string: #0a3069;
-      --hljs-number: #0550ae;
-      --hljs-title: #8250df;
-      --hljs-type: #953800;
-      --hljs-meta: #116329;
-      --hljs-operator: #24292f;
-    }
-    html[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #14151a;
-      --surface: #1b1d24;
-      --border: #2a2d3a;
-      --border-strong: #3a3f52;
-      --text: #eceef5;
-      --text-secondary: #c2c8da;
-      --text-muted: #848ba3;
-      --accent: #8b7cf6;
-      --accent-soft: rgba(139, 124, 246, 0.15);
-      --code-bg: #12141a;
-      --code-header-bg: #1e212b;
-      --quote-bg: rgba(139, 124, 246, 0.09);
-      --hljs-comment: #7f879e;
-      --hljs-keyword: #ff7b72;
-      --hljs-string: #a5d6ff;
-      --hljs-number: #79c0ff;
-      --hljs-title: #d2a8ff;
-      --hljs-type: #ffa657;
-      --hljs-meta: #7ee787;
-      --hljs-operator: #c9d1d9;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-      line-height: 1.78;
-      -webkit-font-smoothing: antialiased;
-    }
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      height: 52px;
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-    .topbar a, .theme-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 500;
-      text-decoration: none;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-    }
-    .topbar a:hover, .theme-btn:hover {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .topbar a:focus-visible, .theme-btn:focus-visible, .copy-code-btn:focus-visible, .related-links a:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .topbar-right { display: flex; align-items: center; gap: 8px; }
-    main { max-width: 840px; margin: 32px auto 76px; padding: 0 20px; }
-    article {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 38px 44px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-    @media (max-width: 680px) {
-      main { margin: 18px auto 52px; padding: 0 12px; }
-      article { padding: 24px 18px; border-radius: 12px; }
-      .topbar { padding: 0 12px; }
-    }
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.83rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
-    }
-    .group-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      font-size: 0.77rem;
-      font-weight: 600;
-    }
-    .group-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    .tag {
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.77rem;
-      font-weight: 600;
-    }
-    .source-link {
-      margin-left: auto;
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 0.8rem;
-      border-bottom: 1px dashed var(--border-strong);
-      transition: color 0.14s ease, border-color 0.14s ease;
-    }
-    .source-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
-    h1 {
-      margin: 0 0 22px;
-      font-size: 1.88rem;
-      line-height: 1.32;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-    .post-content {
-      font-size: 0.99rem;
-      color: var(--text-secondary);
-      word-break: break-word;
-    }
-    .post-content h2 {
-      margin: 34px 0 12px;
-      font-size: 1.35rem;
-      line-height: 1.38;
-      color: var(--text);
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 7px;
-    }
-    .post-content h3 {
-      margin: 26px 0 10px;
-      font-size: 1.14rem;
-      line-height: 1.42;
-      color: var(--text);
-    }
-    .post-content h4, .post-content h5, .post-content h6 {
-      margin: 20px 0 8px;
-      font-size: 1.02rem;
-      line-height: 1.45;
-      color: var(--text);
-    }
-    .post-content p { margin: 0 0 14px; }
-    .post-content ul, .post-content ol {
-      margin: 0 0 16px;
-      padding-left: 24px;
-    }
-    .post-content li { margin-bottom: 7px; }
-    .post-content li > p { margin-bottom: 8px; }
-    .post-content strong { color: var(--text); font-weight: 700; }
-    .post-content s, .post-content del { color: var(--text-muted); }
-    .post-content hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 28px 0;
-    }
-    .post-content a {
-      color: var(--accent);
-      text-decoration: none;
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.14s ease;
-    }
-    .post-content a:hover { border-bottom-color: var(--accent); }
-    .post-content blockquote {
-      margin: 16px 0 18px;
-      padding: 12px 16px;
-      border-left: 3px solid var(--accent);
-      background: var(--accent-soft);
-      border-radius: 0 8px 8px 0;
-      color: var(--text);
-    }
-    .post-content blockquote p:last-child { margin-bottom: 0; }
-    .post-content img {
-      display: block;
-      max-width: 100%;
-      height: auto;
-      margin: 18px auto;
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #ffffff;
-    }
-    .post-content .table-wrap {
-      overflow-x: auto;
-      margin: 16px 0 20px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .post-content table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.92rem;
-    }
-    .post-content th, .post-content td {
-      padding: 9px 13px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    .post-content tr:last-child td { border-bottom: none; }
-    .post-content th {
-      background: var(--code-bg);
-      color: var(--text);
-      font-weight: 600;
-    }
-    .post-content code {
-      font-family: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
-      font-size: 0.87em;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: var(--code-bg);
-      color: var(--text);
-    }
-    .code-block {
-      margin: 16px 0 20px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--code-bg);
-      overflow: hidden;
-    }
-    .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 6px 12px;
-      background: var(--code-header-bg);
-      border-bottom: 1px solid var(--border);
-      font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 0.74rem;
-      color: var(--text-muted);
-    }
-    .copy-code-btn {
-      padding: 3px 9px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--text-secondary);
-      font-size: 0.73rem;
-      cursor: pointer;
-      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
-    }
-    .copy-code-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .post-content pre {
-      margin: 0;
-      padding: 15px 16px;
-      overflow-x: auto;
-      line-height: 1.58;
-      font-size: 0.86rem;
-      background: var(--code-bg);
-    }
-    .code-block > pre { border: none; border-radius: 0; }
-    .post-content > pre {
-      margin: 16px 0 20px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .post-content pre code {
-      padding: 0;
-      border-radius: 0;
-      background: none;
-      font-size: inherit;
-      color: var(--text);
-    }
-    /* Highlight.js token mapping synced with light/dark theme variables */
-    .hljs-comment, .hljs-quote { color: var(--hljs-comment); font-style: italic; }
-    .hljs-keyword, .hljs-selector-tag, .hljs-subst { color: var(--hljs-keyword); font-weight: 600; }
-    .hljs-string, .hljs-doctag, .hljs-regexp { color: var(--hljs-string); }
-    .hljs-number, .hljs-literal, .hljs-variable.constant_ { color: var(--hljs-number); }
-    .hljs-title, .hljs-title.function_, .hljs-section { color: var(--hljs-title); font-weight: 600; }
-    .hljs-type, .hljs-title.class_, .hljs-built_in { color: var(--hljs-type); }
-    .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--hljs-meta); }
-    .hljs-operator, .hljs-punctuation { color: var(--hljs-operator); }
-
-    /* Math / KaTeX spacing & horizontal scroll on narrow screens */
-    .post-content .math.display, .post-content .katex-display {
-      overflow-x: auto;
-      overflow-y: hidden;
-      padding: 6px 2px;
-      margin: 14px 0;
-    }
-    .post-content .katex {
-      font-size: 1.04em;
-      color: var(--text);
-    }
-    .post-content .katex-display > .katex { font-size: 1.06em; }
-
-    .related {
-      margin-top: 38px;
-      padding-top: 22px;
-      border-top: 1px solid var(--border);
-    }
-    .related-heading {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--text);
-      margin-bottom: 12px;
-    }
-    .related-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .related-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.85rem;
-      transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
-    }
-    .related-links a:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-    .rel-label {
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 0.72rem;
-    }
-  </style>
+  <link rel="stylesheet" href="../astra-theme.css" />
 </head>
-<body>
-  <header class="topbar">
-    <a href="../index.html">← 返回 /tech 知识图谱</a>
+<body data-page="article" data-slug="segment-tree-merge-dp">
+  <header class="astra-topbar">
+    <div class="topbar-left">
+      <button type="button" class="chrome-btn mobile-only" id="navDrawerBtn" aria-label="打开目录星簇">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a class="chrome-btn" href="../index.html" aria-label="返回 Astra Brain 全局星图">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span class="desktop-only">全局星图</span>
+      </a>
+      <span class="topbar-divider desktop-only" aria-hidden="true"></span>
+      <a class="brand-mark" href="../index.html">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="brand-title">Astra Brain</span>
+      </a>
+    </div>
+
     <div class="topbar-right">
-      <a href="../../index.html">主页</a>
-      <button type="button" class="theme-btn" id="themeToggleBtn">切换主题</button>
+      <button type="button" class="chrome-btn" data-open-cmdk aria-label="打开命令搜索面板">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <span class="desktop-only">搜索</span>
+        <span class="kbd-badge desktop-only">Ctrl K</span>
+      </button>
+      <button type="button" class="chrome-btn desktop-only" data-stacked-toggle aria-pressed="true" aria-label="切换堆叠分栏与单页模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="3" y="4" width="7" height="16" rx="1"></rect>
+          <rect x="13" y="4" width="8" height="16" rx="1"></rect>
+        </svg>
+        <span class="stacked-label">堆叠分栏</span>
+      </button>
+      <button type="button" class="chrome-btn" data-theme-toggle aria-label="切换浅色模式">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <span class="theme-label desktop-only">浅色模式</span>
+      </button>
+      <button type="button" class="chrome-btn mobile-only" id="synapseDrawerBtn" aria-label="打开局部星图与反向链接">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="6" cy="12" r="2.5"></circle>
+          <circle cx="18" cy="6" r="2.5"></circle>
+          <circle cx="18" cy="18" r="2.5"></circle>
+          <line x1="8.3" y1="10.8" x2="15.7" y2="7.2"></line>
+          <line x1="8.3" y1="13.2" x2="15.7" y2="16.8"></line>
+        </svg>
+      </button>
+      <a class="chrome-btn desktop-only" href="../../index.html">主页</a>
     </div>
   </header>
-  <main>
-    <article>
-      <div class="meta">
-        <span>2025-02-18</span>
-        <span class="group-pill"><span class="group-dot"></span>算法</span>
-        <span class="tag">动态规划</span>
-        <span class="tag">计数类DP</span>
-        <span class="tag">权值线段树</span>
-        <span class="tag">线段树合并</span>
-        <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18722049" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+
+  <div class="astra-shell">
+    <aside class="nav-pane" id="navPane" aria-label="知识星簇导航">
+      <button type="button" class="nav-search-trigger" data-open-cmdk>
+        <span class="nav-search-trigger-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+          <span>快速检索笔记…</span>
+        </span>
+        <span class="kbd-badge">Ctrl K</span>
+      </button>
+
+      <div>
+        <div class="pane-section-label"><span>星簇目录</span></div>
+        <nav class="cluster-tree" id="clusterTree" aria-label="分类目录树"></nav>
       </div>
-      <h1>线段树合并优化 DP 简介</h1>
-      <div class="post-content" id="postContent">
+
+      <div>
+        <div class="pane-section-label"><span>标签星云</span></div>
+        <div class="tag-nebula" id="navTagNebula" style="max-height: none;"></div>
+      </div>
+    </aside>
+
+    <main class="reading-stage is-stacked" id="readingStage">
+      <div class="stacked-panes-track" id="stackedTrack">
+        <section class="note-pane" data-pane-slug="segment-tree-merge-dp">
+          <div class="pane-spine">
+            <span class="pane-spine-title">线段树合并优化 DP 简介</span>
+            <span class="pane-spine-index">01</span>
+          </div>
+          <div class="pane-scroll">
+            <article class="astra-article">
+              <div class="article-meta">
+                <span>2025-02-18</span>
+                <span class="group-pill"><span class="preview-group-dot" style="background:#38bdf8"></span>算法</span>
+                <span class="tag-chip is-cyan">动态规划</span>
+              <span class="tag-chip is-cyan">计数类DP</span>
+              <span class="tag-chip is-cyan">权值线段树</span>
+              <span class="tag-chip is-cyan">线段树合并</span>
+                <a class="source-link" href="https://www.cnblogs.com/sharweek/articles/18722049" target="_blank" rel="noopener noreferrer">博客园原文 ↗</a>
+              </div>
+              <h1>线段树合并优化 DP 简介</h1>
+              <div class="post-content" id="postContent">
 <h2 id="推歌">推歌</h2>
 <p>《迂回步》</p>
 <p>作者：雨狸，星辉 p</p>
@@ -814,160 +523,51 @@ int main() {
 }
 </code></pre>
 <p>这里，我们并没有写常规意义上的线段树合并，而是写了一个形式相似的。线段树合并优化 DP 实际上利用了线段树合并的思想：跳过全是幺元或全是零元的区间，因为我们并不需要进行计算就能得到答案：如果是幺元，那就直接把区间复制过来；如果是零元，那就放个都是零元的区间。为了方便跳过这些运算区间，我们使用了线段树来维护。为了方便区间复制，我们使用了类似主席树的思想。这种做法显然幺元和零元越多越快。如果没有幺元和零元，会被卡至 <span class="math inline">\(\Theta(n^2\log n)\)</span>。此外，如果合并时只有一个运算，并且这个运算可以在线段树上做区间操作，那么所有元素都相等的区间也可以通过直接区间修改来合并以跳过重复运算。</p>
+              </div>
+              <section class="related">
+                <strong class="related-heading">星图关联节点</strong>
+                <div class="related-links">
+                  <a href="../reflection-inclusion-exclusion-dp/index.html" data-astra-note="reflection-inclusion-exclusion-dp" class="is-mutual"><span>反射容斥优化 DP 简介</span><span class="rel-label">计数 DP 优化</span></a>
+                <a href="../abc036d-nurie/index.html" data-astra-note="abc036d-nurie"><span>题解：AT_abc036_d [ABC036D] 塗り絵</span><span class="rel-label">树形计数 DP</span></a>
+                <a href="../max-value-divide-and-conquer/index.html" data-astra-note="max-value-divide-and-conquer"><span>最值分治简介</span><span class="rel-label">数据结构优化</span></a>
+                <span class="unresolved-chip"><span>动态 DP 与 DDP</span><span class="rel-label">待补全暗星</span></span>
+                <a href="../cf213b-numbers/index.html" data-astra-note="cf213b-numbers"><span>题解：CF213B Numbers</span><span class="rel-label">隐式语义 (35%)</span></a>
+                </div>
+              </section>
+            </article>
+          </div>
+        </section>
       </div>
-      <section class="related">
-        <strong class="related-heading">关联文章</strong>
-        <div class="related-links">
-          <a href="../group-theory-segtree-matmul/index.html"><span class="rel-title">群论，线段树，与广义矩阵乘法</span><span class="rel-label">线段树维护 DP</span></a>
-          <a href="../abc036d-nurie/index.html"><span class="rel-title">题解：AT_abc036_d [ABC036D] 塗り絵</span><span class="rel-label">树形计数 DP</span></a>
-          <a href="../reflection-inclusion-exclusion-dp/index.html"><span class="rel-title">反射容斥优化 DP 简介</span><span class="rel-label">计数 DP 优化</span></a>
-          <a href="../max-value-divide-and-conquer/index.html"><span class="rel-title">最值分治简介</span><span class="rel-label">数据结构优化</span></a>
+    </main>
+
+    <aside class="synapse-pane" id="synapsePane" aria-label="局部星图与反向链接">
+      <div class="local-graph-card">
+        <div class="local-graph-head">
+          <span class="local-graph-title">Local Synapse</span>
+          <div class="local-graph-actions">
+            <button type="button" class="mini-btn" id="hopToggleBtn" aria-pressed="false" aria-label="切换一跳或二跳邻域">1-hop</button>
+            <button type="button" class="mini-btn" id="expandGraphBtn" aria-label="展开全屏全局星图">展开</button>
+          </div>
         </div>
-      </section>
-    </article>
-  </main>
+        <div class="local-graph-box">
+          <canvas id="localGraphCanvas" class="astra-canvas" role="img" aria-label="当前笔记的局部关联星图"></canvas>
+        </div>
+      </div>
+
+      <div>
+        <div class="pane-section-label"><span>上下文反向链接</span></div>
+        <div class="backlinks-list" id="backlinksList"></div>
+      </div>
+    </aside>
+
+    <div class="drawer-scrim" id="drawerScrim"></div>
+  </div>
 
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/highlight.min.js" crossorigin="anonymous"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.10.0/languages/cpp.min.js" crossorigin="anonymous"></script>
-  <script>
-    (function () {
-      window.__techMathDone = false;
-      var KEY = "tm_tech_theme";
-      var root = document.documentElement;
-      var themeMeta = document.getElementById("themeMeta");
-      var btn = document.getElementById("themeToggleBtn");
-
-      function applyTheme(theme) {
-        if (theme === "dark") {
-          root.setAttribute("data-theme", "dark");
-          if (themeMeta) themeMeta.setAttribute("content", "#14151a");
-        } else {
-          root.removeAttribute("data-theme");
-          if (themeMeta) themeMeta.setAttribute("content", "#f4f6fa");
-        }
-        if (btn) btn.textContent = theme === "dark" ? "浅色模式" : "深色模式";
-      }
-
-      var saved = "light";
-      try { saved = localStorage.getItem(KEY) || "light"; } catch (e) {}
-      applyTheme(saved);
-      if (btn) {
-        btn.addEventListener("click", function () {
-          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-          try { localStorage.setItem(KEY, next); } catch (e) {}
-          applyTheme(next);
-        });
-      }
-
-      var KATEX_MACROS = {
-        "\\Complex": "\\mathbb{C}",
-        "\\Rarr": "\\Rightarrow",
-        "\\infin": "\\infty",
-        "\\reals": "\\mathbb{R}",
-        "\\N": "\\mathbb{N}",
-        "\\Z": "\\mathbb{Z}",
-        "\\R": "\\mathbb{R}",
-        "\\Q": "\\mathbb{Q}",
-        "\\C": "\\mathbb{C}"
-      };
-
-      function stripMathDelimiters(raw) {
-        var s = raw.trim();
-        if (s.startsWith("\\(") && s.endsWith("\\)")) return s.slice(2, -2).trim();
-        if (s.startsWith("\\[") && s.endsWith("\\]")) return s.slice(2, -2).trim();
-        if (s.startsWith("$$") && s.endsWith("$$") && s.length >= 4) return s.slice(2, -2).trim();
-        if (s.startsWith("$") && s.endsWith("$") && s.length >= 2) return s.slice(1, -1).trim();
-        return s;
-      }
-
-      function enhanceCodeBlocks(container) {
-        var pres = container.querySelectorAll("pre");
-        pres.forEach(function (pre) {
-          if (pre.parentElement && pre.parentElement.classList.contains("code-block")) return;
-          var code = pre.querySelector("code");
-          if (code && window.hljs && typeof window.hljs.highlightElement === "function") {
-            try { window.hljs.highlightElement(code); } catch (e) {}
-          }
-          var lang = "code";
-          if (code && code.className) {
-            var m = code.className.match(/language-([a-z0-9_+-]+)/i);
-            if (m) lang = m[1].toLowerCase();
-          }
-          var wrapper = document.createElement("div");
-          wrapper.className = "code-block";
-          var header = document.createElement("div");
-          header.className = "code-header";
-          var label = document.createElement("span");
-          label.textContent = lang;
-          var copyBtn = document.createElement("button");
-          copyBtn.type = "button";
-          copyBtn.className = "copy-code-btn";
-          copyBtn.textContent = "复制代码";
-          copyBtn.addEventListener("click", function () {
-            var text = code ? code.textContent : pre.textContent;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(text).then(function () {
-                copyBtn.textContent = "已复制";
-                setTimeout(function () { copyBtn.textContent = "复制代码"; }, 1400);
-              }).catch(function () {});
-            }
-          });
-          header.appendChild(label);
-          header.appendChild(copyBtn);
-          pre.parentNode.insertBefore(wrapper, pre);
-          wrapper.appendChild(header);
-          wrapper.appendChild(pre);
-        });
-      }
-
-      function renderMath(container) {
-        if (window.katex && typeof window.katex.render === "function") {
-          var nodes = container.querySelectorAll(".math.inline, .math.display");
-          nodes.forEach(function (el) {
-            var tex = stripMathDelimiters(el.textContent || "");
-            if (!tex) return;
-            var displayMode = el.classList.contains("display");
-            window.katex.render(tex, el, {
-              displayMode: displayMode,
-              throwOnError: false,
-              strict: "ignore",
-              macros: KATEX_MACROS
-            });
-          });
-        }
-        if (typeof window.renderMathInElement === "function") {
-          window.renderMathInElement(container, {
-            delimiters: [
-              { left: "$$", right: "$$", display: true },
-              { left: "\\[", right: "\\]", display: true },
-              { left: "$", right: "$", display: false },
-              { left: "\\(", right: "\\)", display: false }
-            ],
-            ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code"],
-            throwOnError: false,
-            strict: "ignore",
-            macros: KATEX_MACROS
-          });
-        }
-      }
-
-      function runEnhancements() {
-        var container = document.getElementById("postContent");
-        if (container) {
-          renderMath(container);
-          enhanceCodeBlocks(container);
-        }
-        window.__techMathDone = true;
-      }
-
-      if (document.readyState === "complete") {
-        runEnhancements();
-      } else {
-        window.addEventListener("load", runEnhancements);
-      }
-    })();
-  </script>
+  <script defer src="../astra-graph.js"></script>
+  <script defer src="../astra-app.js"></script>
 </body>
 </html>
