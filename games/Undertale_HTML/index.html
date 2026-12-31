@@ -655,7 +655,7 @@
             <button type="button" id="pauseToolbarBtn" class="back-home-btn" title="暂停游戏（Esc / P）">
               ⏸ 暂停
             </button>
-            <button type="button" id="mouseModeBtn" class="back-home-btn" aria-pressed="false" title="切换鼠标手势操作：移动鼠标控制方向，左键确认，右键取消，中键菜单">
+            <button type="button" id="mouseModeBtn" class="back-home-btn" aria-pressed="false" title="切换鼠标手势操作：移动鼠标控制 8 方向（斜角区域可斜向移动），左键确认，右键取消，中键菜单">
               🖱 鼠标操作：关
             </button>
             <button type="button" id="fullscreenBtn" class="back-home-btn" title="全屏切换">
@@ -728,7 +728,7 @@
             </div>
 
             <div class="undertale-gesture-hint" id="gestureHint" aria-hidden="true">
-              移动鼠标控制方向 · 左键确认 · 右键取消 · 中键菜单 · 回到中心停住
+              移动鼠标控制 8 方向（斜角区域可斜走）· 左键确认 · 右键取消 · 中键菜单 · 回到中心停住
             </div>
           </div>
         </section>
@@ -798,10 +798,11 @@
         var BUTTON_KEYS = { 0: "z", 1: "c", 2: "x" };
         var MOUSE_MODE_KEY = "tm-sharweek-undertale-mouse-mode";
         var DEAD_ZONE = 0.22;
+        var DIAGONAL_RATIO = Math.tan(Math.PI / 8);
         var mouseMode = false;
         var pressedKeys = {};
         var activeButtons = {};
-        var activeDirection = null;
+        var activeDirections = [];
         var hintTimer = -1;
         var directionTimer = -1;
         var repeatTimer = -1;
@@ -845,18 +846,23 @@
           stopDirectionRepeat();
           function pulse() {
             repeatTimer = -1;
-            if (!activeDirection || activeButtonsHeld()) return;
-            sendKey("keyup", activeDirection);
-            sendKey("keydown", activeDirection, false);
+            if (!activeDirections.length || activeButtonsHeld()) return;
+            activeDirections.slice().forEach(function (dir) {
+              if (!pressedKeys[dir]) return;
+              sendKey("keyup", dir);
+              sendKey("keydown", dir, false);
+            });
             repeatTimer = setTimeout(pulse, 500);
           }
           repeatTimer = setTimeout(pulse, 350);
         }
         function releaseDirections() {
           stopDirectionRepeat();
-          if (!activeDirection) return;
-          releaseKey(activeDirection);
-          activeDirection = null;
+          if (!activeDirections.length) return;
+          activeDirections.forEach(function (dir) {
+            releaseKey(dir);
+          });
+          activeDirections = [];
         }
         function releaseAllGestureKeys() {
           Object.keys(activeButtons).forEach(function (button) {
@@ -912,33 +918,41 @@
             directionTimer = -1;
           }
         }
-        function getDirectionFromPointer() {
-          if (!mouseMode || !canvas || !container) return null;
-          if (!lastPointer.known || lastPointer.type === "touch") return null;
-          if (activeButtonsHeld()) return null;
-          if (!document.hasFocus()) return null;
-          if (pauseMenu && !pauseMenu.hidden) return null;
-          if (loading && !loading.classList.contains("is-hidden")) return null;
-          if (!canvas.classList.contains("active")) return null;
+        function getDirectionsFromPointer() {
+          if (!mouseMode || !canvas || !container) return [];
+          if (!lastPointer.known || lastPointer.type === "touch") return [];
+          if (activeButtonsHeld()) return [];
+          if (!document.hasFocus()) return [];
+          if (pauseMenu && !pauseMenu.hidden) return [];
+          if (loading && !loading.classList.contains("is-hidden")) return [];
+          if (!canvas.classList.contains("active")) return [];
           var box = container.getBoundingClientRect();
-          if (!box.width || !box.height) return null;
+          if (!box.width || !box.height) return [];
           if (lastPointer.x < box.left || lastPointer.x > box.right ||
-              lastPointer.y < box.top || lastPointer.y > box.bottom) return null;
+              lastPointer.y < box.top || lastPointer.y > box.bottom) return [];
           var rect = canvas.getBoundingClientRect();
-          if (!rect.width || !rect.height) return null;
+          if (!rect.width || !rect.height) return [];
           var nx = ((lastPointer.x - rect.left) - rect.width / 2) / (rect.width / 2);
           var ny = ((lastPointer.y - rect.top) - rect.height / 2) / (rect.height / 2);
-          if (Math.sqrt(nx * nx + ny * ny) <= DEAD_ZONE) return null;
-          if (Math.abs(nx) >= Math.abs(ny)) return nx > 0 ? "right" : "left";
-          return ny > 0 ? "down" : "up";
+          if (Math.sqrt(nx * nx + ny * ny) <= DEAD_ZONE) return [];
+          var ax = Math.abs(nx);
+          var ay = Math.abs(ny);
+          var dirs = [];
+          if (ax >= ay * DIAGONAL_RATIO) dirs.push(nx > 0 ? "right" : "left");
+          if (ay >= ax * DIAGONAL_RATIO) dirs.push(ny > 0 ? "down" : "up");
+          return dirs;
         }
         function syncDirection() {
-          var next = getDirectionFromPointer();
-          if (next === activeDirection) return;
+          var next = getDirectionsFromPointer();
+          var unchanged = next.length === activeDirections.length &&
+            next.every(function (dir) { return activeDirections.indexOf(dir) !== -1; });
+          if (unchanged) return;
           releaseDirections();
-          if (next) {
-            activeDirection = next;
-            pressKey(next);
+          if (next.length) {
+            activeDirections = next.slice();
+            activeDirections.forEach(function (dir) {
+              pressKey(dir);
+            });
             startDirectionRepeat();
           }
         }
