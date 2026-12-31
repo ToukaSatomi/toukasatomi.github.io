@@ -149,7 +149,7 @@
         to { transform: rotate(360deg); }
       }
 
-      /* 加载界面：覆盖在游戏窗口内的浅色面板 */
+      /* 加载界面：覆盖在游戏窗口内的浅色面板（下载进度 / 下载内容，风格对齐 PvZ 缓存面板） */
       div.loading {
         position: absolute;
         inset: 0;
@@ -158,8 +158,11 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 12px;
-        padding: 24px;
+        justify-content: safe center;
+        gap: 10px;
+        padding: 20px 22px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
         text-align: center;
         background: rgba(248, 250, 252, 0.92);
         backdrop-filter: blur(18px);
@@ -173,13 +176,206 @@
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
       }
-      .undertale-brand {
-        font-family: var(--font-mono, "Lucida Console", Monaco, monospace);
-        font-size: 1.25rem;
+      .undertale-boot-badge {
+        flex: 0 0 auto;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 0.72rem;
         font-weight: 800;
-        letter-spacing: 0.12em;
-        color: var(--text-primary, #0f172a);
+        letter-spacing: 0.08em;
+        color: #b91c1c;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.28);
       }
+      .undertale-boot-title {
+        flex: 0 0 auto;
+        font-size: 1.12rem;
+        font-weight: 800;
+        line-height: 1.3;
+        color: #0f172a;
+      }
+      .undertale-progress-row {
+        flex: 0 0 auto;
+        width: min(440px, 92%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .undertale-progress-track {
+        flex: 1 1 auto;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.26);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        overflow: hidden;
+      }
+      .undertale-progress-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #ef4444, #f43f5e, #fb923c);
+        transition: width 0.2s ease;
+      }
+      .undertale-progress-pct {
+        flex: 0 0 auto;
+        min-width: 42px;
+        text-align: right;
+        font-family: var(--font-mono, "Lucida Console", Monaco, monospace);
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #be123c;
+        font-variant-numeric: tabular-nums;
+      }
+      .undertale-boot-detail {
+        flex: 0 0 auto;
+        margin: 0;
+        max-width: 500px;
+        font-size: 0.82rem;
+        line-height: 1.5;
+        color: #475569;
+      }
+      .undertale-download-panel {
+        flex: 0 0 auto;
+        width: min(520px, 100%);
+        padding: 9px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        text-align: left;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        background: rgba(255, 255, 255, 0.72);
+      }
+      .undertale-download-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #334155;
+      }
+      .undertale-download-head span:last-child {
+        font-weight: 500;
+        color: #64748b;
+        text-align: right;
+      }
+      .undertale-download-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .undertale-download-item {
+        padding: 5px 8px 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        border-radius: 8px;
+        background: rgba(248, 250, 252, 0.88);
+        border: 1px solid rgba(226, 232, 240, 0.95);
+      }
+      .undertale-download-item.is-cached,
+      .undertale-download-item.is-done {
+        background: rgba(240, 253, 244, 0.86);
+        border-color: rgba(134, 239, 172, 0.85);
+      }
+      .undertale-download-item.is-error {
+        background: rgba(254, 242, 242, 0.9);
+        border-color: rgba(252, 165, 165, 0.9);
+      }
+      .undertale-download-item-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.74rem;
+        line-height: 1.3;
+      }
+      .undertale-download-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-family: var(--font-mono, "Lucida Console", Monaco, monospace);
+        font-weight: 700;
+        color: #0f172a;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .undertale-download-size {
+        flex: 0 0 auto;
+        font-size: 0.68rem;
+        color: #64748b;
+        font-variant-numeric: tabular-nums;
+      }
+      .undertale-download-status {
+        flex: 0 0 auto;
+        min-width: 68px;
+        text-align: right;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: #64748b;
+        font-variant-numeric: tabular-nums;
+      }
+      .undertale-download-item.is-active .undertale-download-status { color: #be123c; }
+      .undertale-download-item.is-cached .undertale-download-status,
+      .undertale-download-item.is-done .undertale-download-status { color: #15803d; }
+      .undertale-download-item.is-error .undertale-download-status { color: #b91c1c; }
+      .undertale-download-bar {
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.22);
+        overflow: hidden;
+      }
+      .undertale-download-bar > i {
+        display: block;
+        width: 0%;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #f43f5e, #fb923c);
+        transition: width 0.2s ease;
+      }
+      .undertale-download-item.is-cached .undertale-download-bar > i,
+      .undertale-download-item.is-done .undertale-download-bar > i {
+        background: linear-gradient(90deg, #22c55e, #10b981);
+      }
+      .undertale-download-item.is-error .undertale-download-bar > i {
+        background: #ef4444;
+      }
+      .undertale-download-foot {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font-size: 0.68rem;
+        line-height: 1.45;
+        color: #64748b;
+      }
+      .undertale-boot-error {
+        display: none;
+        flex: 0 0 auto;
+        max-width: 500px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid rgba(239, 68, 68, 0.35);
+        color: #b91c1c;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        text-align: left;
+        word-break: break-word;
+      }
+      .undertale-boot-error.is-visible { display: block; }
+      .undertale-boot-actions {
+        flex: 0 0 auto;
+        display: none;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 2px;
+      }
+      .undertale-engine-line { display: none; }
       .spinner {
         width: 34px;
         height: 34px;
@@ -375,6 +571,12 @@
         resize: vertical;
       }
 
+      @media (max-height: 560px) and (min-width: 641px) {
+        div.loading {
+          justify-content: flex-start;
+        }
+      }
+
       @media (max-width: 640px) {
         .glass-main-frame.game-undertale-frame {
           padding: 10px 12px 12px;
@@ -384,6 +586,56 @@
         }
         .game-top-bar {
           gap: 6px;
+        }
+        div.loading {
+          justify-content: flex-start;
+          gap: 6px;
+          padding: 10px;
+        }
+        .undertale-boot-badge {
+          display: none;
+        }
+        .undertale-boot-title {
+          font-size: 0.96rem;
+        }
+        .undertale-progress-row {
+          width: 96%;
+        }
+        .undertale-boot-detail {
+          font-size: 0.72rem;
+          line-height: 1.35;
+        }
+        .undertale-download-panel {
+          padding: 6px 8px;
+          gap: 4px;
+        }
+        .undertale-download-head {
+          font-size: 0.64rem;
+        }
+        .undertale-download-list {
+          gap: 3px;
+        }
+        .undertale-download-item {
+          padding: 3px 6px 4px;
+          gap: 3px;
+        }
+        .undertale-download-item-top {
+          font-size: 0.64rem;
+          gap: 5px;
+        }
+        .undertale-download-size {
+          display: none;
+        }
+        .undertale-download-status {
+          min-width: 0;
+          font-size: 0.62rem;
+        }
+        .undertale-download-foot {
+          display: none;
+        }
+        .undertale-boot-error {
+          padding: 7px 10px;
+          font-size: 0.72rem;
         }
       }
     </style>
@@ -424,14 +676,36 @@
               tabindex="-1">
             </canvas>
 
-            <div class="loading" id="loading">
-              <div class="undertale-brand">UNDERTALE</div>
-              <div class="spinner" id="spinner"></div>
-              <div class="emscripten" id="status">正在加载 Undertale…</div>
-              <progress value="0" max="100" id="progress" hidden="1"></progress>
-              <div id="utBootActions" style="display: none; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px;">
+            <div class="loading" id="loading" role="status" aria-live="polite">
+              <span class="undertale-boot-badge">UNDERTALE · HTML5 PORT</span>
+              <div class="undertale-boot-title" id="utBootTitle">正在初始化 Undertale…</div>
+              <div class="undertale-progress-row">
+                <div class="undertale-progress-track" id="utProgressBar" role="progressbar" aria-label="资源下载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="undertale-progress-fill" id="utProgressFill"></div>
+                </div>
+                <span class="undertale-progress-pct" id="utProgressPct">0%</span>
+              </div>
+              <p class="undertale-boot-detail" id="utBootDetail">首次进入需下载约 95.3 MB 主资源包并永久缓存到本地 IndexedDB，之后再次进入无需重新下载。</p>
+              <div class="undertale-download-panel" id="utDownloadPanel">
+                <div class="undertale-download-head">
+                  <span>下载内容</span>
+                  <span id="utDownloadSummary">game.unx 主资源包 · 5 个分片 · 95.3 MB</span>
+                </div>
+                <ul class="undertale-download-list" id="utDownloadList"></ul>
+                <div class="undertale-download-foot">
+                  <span id="utEngineFoot">引擎运行时：index.js / runner.js / runner.wasm / runner.data（约 17.7 MB）随后加载</span>
+                  <span id="utAudioFoot">音效 / 音乐：211 首 .ogg，按需加载，不占用首次下载</span>
+                </div>
+              </div>
+              <div class="undertale-boot-error" id="utBootError"></div>
+              <div class="undertale-boot-actions" id="utBootActions">
                 <button type="button" id="utRetryBtn" class="back-home-btn is-primary">↻ 重新加载</button>
                 <button type="button" id="utClearCacheRetryBtn" class="back-home-btn">🗑 清理缓存并重试</button>
+              </div>
+              <div class="undertale-engine-line" aria-hidden="true">
+                <div class="spinner" id="spinner"></div>
+                <div class="emscripten" id="status"></div>
+                <progress value="0" max="100" id="progress" hidden="1"></progress>
               </div>
             </div>
 
@@ -842,7 +1116,9 @@
           document.addEventListener("gestureend", blockSafariGesture, { capture: true, passive: false });
 
           window.addEventListener("wheel", function (e) {
-            if (e.ctrlKey || (e.target && typeof e.target.closest === "function" && e.target.closest("#undertale-canvas-container"))) {
+            var inLoadingOverlay = loading && !loading.classList.contains("is-hidden") &&
+              e.target && typeof e.target.closest === "function" && e.target.closest("#loading");
+            if (e.ctrlKey || (!inLoadingOverlay && e.target && typeof e.target.closest === "function" && e.target.closest("#undertale-canvas-container"))) {
               e.preventDefault();
             }
           }, { capture: true, passive: false });
@@ -859,19 +1135,146 @@
         const GAME_UNX_EXPECTED_BYTES = 99957620;
         const GAME_UNX_MAGIC = [0x46, 0x4f, 0x52, 0x4d];
 
+        const UNX_PART_COUNT = 5;
+        const UNX_PART_EXPECTED_BYTES = Math.round(GAME_UNX_EXPECTED_BYTES / UNX_PART_COUNT);
+        const DOWNLOAD_PCT_START = 4;
+        const DOWNLOAD_PCT_END = 92;
+
         const statusEl = document.getElementById("status");
         const progressEl = document.getElementById("progress");
         const spinnerEl = document.getElementById("spinner");
         const utBootActions = document.getElementById("utBootActions");
         const utRetryBtn = document.getElementById("utRetryBtn");
         const utClearCacheRetryBtn = document.getElementById("utClearCacheRetryBtn");
+        const bootTitleEl = document.getElementById("utBootTitle");
+        const bootDetailEl = document.getElementById("utBootDetail");
+        const progressTrackEl = document.getElementById("utProgressBar");
+        const progressFillEl = document.getElementById("utProgressFill");
+        const progressPctEl = document.getElementById("utProgressPct");
+        const downloadSummaryEl = document.getElementById("utDownloadSummary");
+        const downloadListEl = document.getElementById("utDownloadList");
+        const engineFootEl = document.getElementById("utEngineFoot");
+        const bootErrorEl = document.getElementById("utBootError");
 
-        function setUtBootState(msg, pct) {
-          if (statusEl && typeof msg === "string") statusEl.textContent = msg;
-          if (progressEl && typeof pct === "number" && Number.isFinite(pct)) {
-            progressEl.hidden = false;
-            progressEl.value = Math.max(0, Math.min(100, pct));
+        let utPartRows = [];
+        let utLastPct = 0;
+
+        function formatUtMb(bytes) {
+          return (bytes / 1048576).toFixed(1) + " MB";
+        }
+
+        function setUtBootProgress(pct) {
+          const value = Math.max(0, Math.min(100, Number(pct) || 0));
+          const rounded = Math.round(value);
+          utLastPct = value;
+          if (progressFillEl) progressFillEl.style.width = value + "%";
+          if (progressPctEl) progressPctEl.textContent = rounded + "%";
+          if (progressTrackEl) progressTrackEl.setAttribute("aria-valuenow", String(rounded));
+          if (progressEl && !progressEl.hidden) {
+            progressEl.max = 100;
+            progressEl.value = value;
           }
+        }
+
+        function setUtBootState(title, detail, pct) {
+          if (bootTitleEl && typeof title === "string") bootTitleEl.textContent = title;
+          if (bootDetailEl && typeof detail === "string") bootDetailEl.textContent = detail;
+          if (typeof pct === "number" && Number.isFinite(pct)) setUtBootProgress(pct);
+        }
+
+        function setUtBootError(message) {
+          if (!bootErrorEl) return;
+          if (message) {
+            bootErrorEl.textContent = message;
+            bootErrorEl.classList.add("is-visible");
+          } else {
+            bootErrorEl.textContent = "";
+            bootErrorEl.classList.remove("is-visible");
+          }
+        }
+
+        function getPartBaseName(url) {
+          const clean = String(url || "").split("?")[0].split("#")[0];
+          return clean.substring(clean.lastIndexOf("/") + 1) || "part";
+        }
+
+        function setUtPartRowState(row, state, text, pct) {
+          if (!row) return;
+          row.li.classList.remove("is-pending", "is-active", "is-cached", "is-done", "is-error");
+          row.li.classList.add("is-" + state);
+          if (typeof text === "string") row.statusEl.textContent = text;
+          if (typeof pct === "number") row.fillEl.style.width = Math.max(0, Math.min(100, pct)) + "%";
+        }
+
+        function buildUtDownloadList(parts) {
+          utPartRows = [];
+          if (!downloadListEl) return;
+          downloadListEl.innerHTML = "";
+          parts.forEach(function (url, idx) {
+            const li = document.createElement("li");
+            li.className = "undertale-download-item is-pending";
+            const top = document.createElement("div");
+            top.className = "undertale-download-item-top";
+            const nameEl = document.createElement("span");
+            nameEl.className = "undertale-download-name";
+            nameEl.textContent = "分片 " + (idx + 1) + " · " + getPartBaseName(url);
+            nameEl.title = url;
+            const sizeEl = document.createElement("span");
+            sizeEl.className = "undertale-download-size";
+            sizeEl.textContent = formatUtMb(UNX_PART_EXPECTED_BYTES);
+            const statusElRow = document.createElement("span");
+            statusElRow.className = "undertale-download-status";
+            statusElRow.textContent = "等待中";
+            top.appendChild(nameEl);
+            top.appendChild(sizeEl);
+            top.appendChild(statusElRow);
+            const bar = document.createElement("div");
+            bar.className = "undertale-download-bar";
+            const fillEl = document.createElement("i");
+            bar.appendChild(fillEl);
+            li.appendChild(top);
+            li.appendChild(bar);
+            downloadListEl.appendChild(li);
+            utPartRows.push({
+              url: url,
+              li: li,
+              statusEl: statusElRow,
+              fillEl: fillEl,
+              lastPct: -1,
+              done: false
+            });
+          });
+        }
+
+        function updateUtPartProgress(idx, loaded, total, finished) {
+          const row = utPartRows[idx];
+          if (!row) return;
+          const rowTotal = total > 0 ? total : UNX_PART_EXPECTED_BYTES;
+          const pct = rowTotal > 0 ? Math.min(100, (loaded / rowTotal) * 100) : 0;
+          if (finished) {
+            row.done = true;
+            row.lastPct = 100;
+            setUtPartRowState(row, "done", "已完成 · " + formatUtMb(loaded || rowTotal), 100);
+            return;
+          }
+          const rounded = Math.floor(pct);
+          if (rounded === row.lastPct) return;
+          row.lastPct = rounded;
+          setUtPartRowState(row, "active", "下载中 " + rounded + "% · " + formatUtMb(loaded), pct);
+        }
+
+        function markUtPartsCached() {
+          utPartRows.forEach(function (row) {
+            row.done = true;
+            row.lastPct = 100;
+            setUtPartRowState(row, "cached", "已缓存 · 免下载", 100);
+          });
+        }
+
+        function markUtPartsFailed() {
+          utPartRows.forEach(function (row) {
+            if (!row.done) setUtPartRowState(row, "error", "已中断");
+          });
         }
 
         function openAssetDb() {
@@ -1012,35 +1415,70 @@
             const sizeOk = !expectedTotalBytes || cachedU8.byteLength === expectedTotalBytes;
             const magicOk = !magicBytes || hasMagicPrefix(cachedU8, magicBytes);
             if (sizeOk && magicOk) {
-              setUtBootState("已从本地缓存读取 " + label + " (" + (cachedU8.byteLength / 1048576).toFixed(1) + " MB)", 100);
+              markUtPartsCached();
+              if (downloadSummaryEl) downloadSummaryEl.textContent = "已命中本地缓存 · " + formatUtMb(cachedU8.byteLength) + " · 免下载";
+              if (engineFootEl) engineFootEl.textContent = "引擎运行时：index.js / runner.js / runner.wasm / runner.data（约 17.7 MB）位于站点，随后加载";
+              setUtBootState(
+                "已命中本地缓存，无需下载",
+                "已从 IndexedDB 秒速读取 " + label + "（" + formatUtMb(cachedU8.byteLength) + "），跳过 5 个分片下载",
+                100
+              );
               return cachedU8;
             }
             console.warn("[UT] Evicting invalid cached asset:", cacheKey, cachedU8.byteLength, "sizeOk=", sizeOk, "magicOk=", magicOk);
             await idbDeleteBlob(db, cacheKey);
             forceFresh = true;
+            if (downloadSummaryEl) downloadSummaryEl.textContent = "旧缓存校验失败，已清理 · 需重新下载 5 个分片";
           }
 
           const list = Array.isArray(urls) ? urls : [urls];
           const partLoaded = new Array(list.length).fill(0);
           const partTotals = new Array(list.length).fill(0);
+          let lastOverallPct = -1;
+
+          function refreshDownloadState(force) {
+            let loadedSum = 0;
+            let knownTotal = 0;
+            for (let i = 0; i < list.length; i++) {
+              loadedSum += partLoaded[i];
+              knownTotal += partTotals[i];
+            }
+            const totalEst = expectedTotalBytes || (partTotals.every(function (t) { return t > 0; }) ? knownTotal : 0);
+            const frac = totalEst > 0 ? Math.min(1, loadedSum / totalEst) : 0;
+            const pct = DOWNLOAD_PCT_START + frac * (DOWNLOAD_PCT_END - DOWNLOAD_PCT_START);
+            const rounded = Math.floor(pct);
+            if (!force && rounded === lastOverallPct) return;
+            lastOverallPct = rounded;
+            setUtBootState(
+              "正在下载 " + label + "…",
+              "已下载 " + formatUtMb(loadedSum) + " / " + formatUtMb(totalEst || knownTotal) +
+                "（" + Math.round(frac * 100) + "%）· 完成后永久缓存至本地，之后进入无需重新下载",
+              pct
+            );
+          }
+
+          if (downloadSummaryEl) downloadSummaryEl.textContent = label + " · " + list.length + " 个分片 · " + formatUtMb(expectedTotalBytes || 0);
+          setUtBootState("正在下载 " + label + "…", "正在连接资源服务器…", DOWNLOAD_PCT_START);
 
           const partBuffers = await Promise.all(list.map(function (u, idx) {
             return fetchStreamBytes(u, function (loaded, total) {
               partLoaded[idx] = loaded;
               if (total > 0) partTotals[idx] = total;
-              let loadedSum = 0;
-              let knownTotal = 0;
-              for (let i = 0; i < list.length; i++) {
-                loadedSum += partLoaded[i];
-                knownTotal += partTotals[i];
-              }
-              const totalEst = expectedTotalBytes || (partTotals.every(function (t) { return t > 0; }) ? knownTotal : 0);
-              const frac = totalEst > 0 ? Math.min(1, loadedSum / totalEst) : 0.5;
-              const mbDone = (loadedSum / 1048576).toFixed(1);
-              const mbTotal = totalEst > 0 ? " / " + (totalEst / 1048576).toFixed(1) + " MB" : " MB";
-              setUtBootState("首次下载 " + label + "：" + mbDone + mbTotal + "（完成后永久缓存）", Math.round(frac * 98));
-            }, forceFresh);
+              updateUtPartProgress(idx, loaded, total || partTotals[idx], false);
+              refreshDownloadState(false);
+            }, forceFresh).then(function (bytes) {
+              partLoaded[idx] = bytes.byteLength;
+              if (!partTotals[idx]) partTotals[idx] = bytes.byteLength;
+              updateUtPartProgress(idx, bytes.byteLength, partTotals[idx], true);
+              refreshDownloadState(false);
+              return bytes;
+            }, function (err) {
+              if (utPartRows[idx] && !utPartRows[idx].done) setUtPartRowState(utPartRows[idx], "error", "下载失败");
+              throw err;
+            });
           }));
+
+          setUtBootState("正在校验主资源包…", "校验文件大小与 FORM 文件头…", 93);
 
           let assembledLen = 0;
           for (let i = 0; i < partBuffers.length; i++) assembledLen += partBuffers[i].byteLength;
@@ -1058,11 +1496,19 @@
             throw new Error(label + " 文件头校验失败（可能下载损坏或返回了错误响应）");
           }
 
-          setUtBootState("正在写入本地缓存：" + label + "…", 99);
+          setUtBootState("正在写入本地缓存…", "将 " + formatUtMb(assembledLen) + " 保存到 IndexedDB，下次进入免下载…", 96);
           const cacheBuffer = resultBytes.byteOffset === 0 && resultBytes.byteLength === resultBytes.buffer.byteLength
             ? resultBytes.buffer
             : resultBytes.buffer.slice(0);
-          await idbPutBlob(db, cacheKey, cacheBuffer);
+          const saved = await idbPutBlob(db, cacheKey, cacheBuffer);
+          utPartRows.forEach(function (row) {
+            row.done = true;
+            row.lastPct = 100;
+            setUtPartRowState(row, "done", "已写入缓存 · 下次免下载", 100);
+          });
+          if (downloadSummaryEl) {
+            downloadSummaryEl.textContent = label + " · 已下载并写入本地缓存 · " + formatUtMb(assembledLen) + (saved ? "" : "（缓存写入失败，下次可能重新下载）");
+          }
           return resultBytes;
         }
 
@@ -1123,13 +1569,20 @@
         async function bootUndertale() {
           try {
             if (utBootActions) utBootActions.style.display = "none";
+            setUtBootError("");
             if (spinnerEl) spinnerEl.style.display = "";
-            setUtBootState("正在检查本地 IndexedDB 缓存…", 2);
+            const parts = getParts("game.unx", 1, 5);
+            buildUtDownloadList(parts);
+            setUtBootState(
+              "正在检查本地缓存…",
+              "检查 IndexedDB 中是否已有 Undertale 主资源包缓存（约 95.3 MB）…",
+              2
+            );
             const assetDb = await openAssetDb();
             const unxBytes = await fetchBinaryWithIdbCache(
               assetDb,
               GAME_UNX_CACHE_KEY,
-              getParts("game.unx", 1, 5),
+              parts,
               "Undertale 主资源包 (game.unx)",
               GAME_UNX_EXPECTED_BYTES,
               GAME_UNX_MAGIC
@@ -1137,8 +1590,12 @@
             const mergedBlob = new Blob([unxBytes], { type: "application/octet-stream" });
             window.gameUnxUrl = URL.createObjectURL(mergedBlob);
 
-            setUtBootState("正在启动 Undertale 引擎…", 100);
-            if (progressEl) progressEl.hidden = true;
+            setUtBootState(
+              "正在启动 Undertale 引擎…",
+              "正在加载引擎脚本 index.js / runner.js 与运行时 runner.wasm / runner.data…",
+              100
+            );
+            if (engineFootEl) engineFootEl.textContent = "引擎运行时：index.js / runner.js / runner.wasm / runner.data（约 17.7 MB）正在加载…";
 
             const originalFetch = window.fetch;
             window.fetch = async function (...args) {
@@ -1194,9 +1651,28 @@
             console.error("Failed to load Undertale assets:", error);
             if (spinnerEl) spinnerEl.style.display = "none";
             if (progressEl) progressEl.hidden = true;
-            if (statusEl) statusEl.textContent = "资源装载失败：" + (error && error.message ? error.message : String(error));
+            const message = "资源装载失败：" + (error && error.message ? error.message : String(error));
+            markUtPartsFailed();
+            setUtBootState("加载失败", "请检查网络连接后重试，或点击下方按钮清理缓存后重新下载。");
+            setUtBootError(message);
+            if (statusEl) statusEl.textContent = "";
             if (utBootActions) utBootActions.style.display = "flex";
           }
+        }
+
+        if (statusEl) {
+          new MutationObserver(function () {
+            const text = (statusEl.textContent || "").trim();
+            if (!text) return;
+            if (/^downloading/i.test(text)) {
+              setUtBootState("正在加载引擎运行时…", "正在请求 runner.wasm / runner.data（约 17.7 MB）…", 100);
+            } else if (/preparing/i.test(text)) {
+              setUtBootState("正在初始化引擎…", text, 100);
+            } else if (/^running/i.test(text)) {
+              setUtBootState("正在进入游戏…", "引擎已就绪，正在渲染 Undertale 画面…", 100);
+              if (engineFootEl) engineFootEl.textContent = "引擎运行时：index.js / runner.js / runner.wasm / runner.data（约 17.7 MB）已就绪";
+            }
+          }).observe(statusEl, { childList: true, characterData: true, subtree: true });
         }
 
         bootUndertale();
