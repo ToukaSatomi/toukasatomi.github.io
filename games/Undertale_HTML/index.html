@@ -798,7 +798,8 @@
         var BUTTON_KEYS = { 0: "z", 1: "c", 2: "x" };
         var MOUSE_MODE_KEY = "tm-sharweek-undertale-mouse-mode";
         var DEAD_ZONE = 0.22;
-        var DIAGONAL_RATIO = Math.tan(Math.PI / 8);
+        // 16 个 22.5° 扇区：轴向扇区（0/4/8/12）为直向，其余 3 个扇区为斜向。
+        var DIRECTION_SECTOR_RADIANS = Math.PI / 8;
         var mouseMode = false;
         var pressedKeys = {};
         var activeButtons = {};
@@ -932,15 +933,20 @@
               lastPointer.y < box.top || lastPointer.y > box.bottom) return [];
           var rect = canvas.getBoundingClientRect();
           if (!rect.width || !rect.height) return [];
-          var nx = ((lastPointer.x - rect.left) - rect.width / 2) / (rect.width / 2);
-          var ny = ((lastPointer.y - rect.top) - rect.height / 2) / (rect.height / 2);
+          var dx = lastPointer.x - (rect.left + rect.width / 2);
+          var dy = lastPointer.y - (rect.top + rect.height / 2);
+          var nx = dx / (rect.width / 2);
+          var ny = dy / (rect.height / 2);
           if (Math.sqrt(nx * nx + ny * ny) <= DEAD_ZONE) return [];
-          var ax = Math.abs(nx);
-          var ay = Math.abs(ny);
-          var dirs = [];
-          if (ax >= ay * DIAGONAL_RATIO) dirs.push(nx > 0 ? "right" : "left");
-          if (ay >= ax * DIAGONAL_RATIO) dirs.push(ny > 0 ? "down" : "up");
-          return dirs;
+          var sector = Math.round(Math.atan2(dy, dx) / DIRECTION_SECTOR_RADIANS);
+          sector = ((sector % 16) + 16) % 16;
+          if (sector % 4 === 0) {
+            if (sector === 0) return ["right"];
+            if (sector === 4) return ["down"];
+            if (sector === 8) return ["left"];
+            return ["up"];
+          }
+          return [dx > 0 ? "right" : "left", dy > 0 ? "down" : "up"];
         }
         function syncDirection() {
           var next = getDirectionsFromPointer();
