@@ -1413,7 +1413,7 @@
       e.preventDefault();
     });
   </script>
-  <script src="pvz-portable.js?v=20261229c" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
+  <script src="pvz-portable.js?v=20261229e" async onerror="window._pvzEngineScriptFailed = true; window._rejectModuleReady && window._rejectModuleReady(new Error('无法加载游戏引擎脚本 pvz-portable.js，请检查网络连接后重试'));"></script>
   <script>
     (function initPvzPortablePage() {
       "use strict";
@@ -1562,7 +1562,7 @@
         const f = MOD_FEATURES[i];
         f._searchText = (f.name + "\n" + f.meta + "\n" + f.desc).toLowerCase();
       }
-      const CURRENT_WASM_KEY = "wasm_v49";
+      const CURRENT_WASM_KEY = "wasm_v51";
       const CURRENT_PAK_KEY = "pak_v4";
       const CURRENT_ZIP_KEY = "zip_v8";
       window._pvzCurrentWasmKey = CURRENT_WASM_KEY;
@@ -2619,11 +2619,11 @@
           const wasmBytes = await fetchBinaryWithIdbCache(
             assetDb,
             CURRENT_WASM_KEY,
-            "./pvz-portable.wasm?v=20261229c",
+            "./pvz-portable.wasm?v=20261229e",
             "WASM 核心",
             5,
             18,
-            8265987,
+            8271056,
             [0x00, 0x61, 0x73, 0x6d]
           );
           window._resolveWasmBytes(wasmBytes);
